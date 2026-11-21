@@ -161,6 +161,7 @@ test('screens: the setup rows and sub-page, the "who has the phone?" picker, wri
   assert(play.includes('סיבוב 1 — בלי להגיד את המילים!')&&play.includes('סיבוב 2 — מילה אחת בלבד!')&&play.includes('אפשר להגיד רק מילה אחת כרמז')&&play.includes('data-action="gm-correct">נכון!')&&play.includes('data-action="gm-skip">דילוג')&&play.includes('data-action="gm-remove">הסרת המשפט')&&play.includes('data-action="gm-end-round">סיום הסיבוב'),'round chips and the four actions');
   assert(fn('gmBar').includes("teamName('A')}: <b>${session.scores.A}</b>")&&play.split('gmBar(session,').length===3,'the live cumulative scoreboard on the turn-start screen and the play screen');
   assert.match(css,/\.gm-bar\{display:flex/);assert.match(css,/\.gm-chip\.r2\{background:#C86442\}/);
+  const fix=fn('gmFixDraftTeams');assert(fix.includes("if(draft.assignment==='manual')for(const id of order)if(!draft.teams.A.includes(id)&&!draft.teams.B.includes(id))(draft.teams.A.length<=draft.teams.B.length?draft.teams.A:draft.teams.B).push(id)")&&app.includes("else if(action==='game-setup-all'){gameSetupDraft.ids=pantomimeActiveIds();gmFixDraftTeams();render()}"),'manual teams follow the participant list: a re-ticked participant joins the smaller team (found live: they were left unassigned and "שמירה" stayed disabled)');
 });
 
 test('offline: nothing in play needs the network -- the session is plain data saved after every action',()=>{

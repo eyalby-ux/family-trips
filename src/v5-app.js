@@ -1110,6 +1110,12 @@ function gameSetupView(game){
 // TIMER is not saved -- reopening mid-turn lands on that turn's start screen again, with the sentence still in the pool. UI-only state: who holds the phone (gmWho) and which
 // screen they are on (gmMode), the sentence being edited, the running turn (gmTurn = {endsAt}), the just-finished result, and the history view.
 let gmWho=null,gmMode='menu',gmEditId=null,gmTurn=null,gmTimerHandle=null,gmResult=null,gmHistoryOpen=false,gmHistoryId=null;
+// Manual teams follow the participant list: someone unticked leaves their team, someone ticked again (or newly picked) joins the smaller one.
+function gmFixDraftTeams(){
+  const draft=gameSetupDraft,order=pantomimeActiveIds().filter(id=>draft.ids.includes(id));
+  draft.teams={A:draft.teams.A.filter(id=>order.includes(id)),B:draft.teams.B.filter(id=>order.includes(id))};
+  if(draft.assignment==='manual')for(const id of order)if(!draft.teams.A.includes(id)&&!draft.teams.B.includes(id))(draft.teams.A.length<=draft.teams.B.length?draft.teams.A:draft.teams.B).push(id);
+}
 function gmStopTimer(){if(gmTimerHandle){clearInterval(gmTimerHandle);gmTimerHandle=null}}
 function gmReset(){gmWho=null;gmMode='menu';gmEditId=null;gmStopTimer();gmTurn=null;gmResult=null;gmHistoryOpen=false;gmHistoryId=null}
 const gmGame=()=>state.games.find(candidate=>candidate.id===GUESS_MOMENTS_ID);
@@ -2779,12 +2785,12 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='pantomime-replay'){const game=state.games.find(x=>x.id===button.dataset.id);game.pantomimeState=newPantomimeStateFor(game,game.deck);game.started=true;pantomimeOpenRound();save();render()}
   else if(action==='game-setup-open'){const game=state.games.find(x=>x.id===button.dataset.id);if(game){gameSetup=game.id;gameSetupDraft={ids:pantomimePlayerList(game).map(person=>person.id),rounds:clampRounds(game.roundsPerPlayer),count:clampQuestionCount(game.questionCount),sentences:clampSentences(game.sentencesPerPlayer),secs:clampTurnSeconds(game.turnSeconds),assignment:game.teamAssignment==='manual'?'manual':'random',teams:{A:[...(game.manualTeams?.A||[])],B:[...(game.manualTeams?.B||[])]}};render()}}
   else if(action==='game-setup-back'){gameSetup=null;render()}
-  else if(action==='game-setup-toggle'){const id=button.dataset.participant;gameSetupDraft.ids=gameSetupDraft.ids.includes(id)?gameSetupDraft.ids.filter(x=>x!==id):[...gameSetupDraft.ids,id];gameSetupDraft.teams={A:gameSetupDraft.teams.A.filter(x=>gameSetupDraft.ids.includes(x)),B:gameSetupDraft.teams.B.filter(x=>gameSetupDraft.ids.includes(x))};render()}
+  else if(action==='game-setup-toggle'){const id=button.dataset.participant;gameSetupDraft.ids=gameSetupDraft.ids.includes(id)?gameSetupDraft.ids.filter(x=>x!==id):[...gameSetupDraft.ids,id];gmFixDraftTeams();render()}
   else if(action==='game-setup-sentences'){gameSetupDraft.sentences=clampSentences(button.dataset.sentences);render()}
   else if(action==='game-setup-secs'){gameSetupDraft.secs=clampTurnSeconds(button.dataset.secs);render()}
   else if(action==='game-setup-assign'){gameSetupDraft.assignment=button.dataset.assign==='manual'?'manual':'random';if(gameSetupDraft.assignment==='manual'&&!gameSetupDraft.teams.A.length&&!gameSetupDraft.teams.B.length){const split=splitRandom(pantomimeActiveIds().filter(id=>gameSetupDraft.ids.includes(id)),()=>0.999);gameSetupDraft.teams={A:split.A,B:split.B}}render()}
   else if(action==='game-setup-team'){const id=button.dataset.participant,team=button.dataset.team==='B'?'B':'A',other=team==='A'?'B':'A';gameSetupDraft.teams[team]=[...gameSetupDraft.teams[team].filter(x=>x!==id),id];gameSetupDraft.teams[other]=gameSetupDraft.teams[other].filter(x=>x!==id);render()}
-  else if(action==='game-setup-all'){gameSetupDraft.ids=pantomimeActiveIds();render()}
+  else if(action==='game-setup-all'){gameSetupDraft.ids=pantomimeActiveIds();gmFixDraftTeams();render()}
   else if(action==='game-setup-rounds'){gameSetupDraft.rounds=clampRounds(button.dataset.rounds);render()}
   else if(action==='game-setup-count'){gameSetupDraft.count=clampQuestionCount(button.dataset.count);render()}
   else if(action==='game-setup-save'){const game=state.games.find(x=>x.id===button.dataset.id),active=pantomimeActiveIds(),ids=active.filter(id=>gameSetupDraft.ids.includes(id));if(game&&ids.length>=gameSetupMin(game)){
