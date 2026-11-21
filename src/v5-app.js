@@ -1190,7 +1190,7 @@ function gmHistoryView(game){
   const top=backRow('games','','',`${tabler('dice')} משחקים קודמים`,'gm-history-back');
   if(chosen&&gmSentencesOpen){
     const list=chosen.sentences.map(sentence=>`<p class="gm-past-sentence"><span>${esc(sentence.text)}</span><small class="muted">${esc(gmName(sentence.authorId))}</small></p>`).join('');
-    return `<section class="card">${backRow('games','','',`${tabler('dice')} המשפטים · ${gmDate(chosen.playedAt)}`,'gm-history-back')}<p class="muted small">${chosen.sentences.length} משפטים — מי שמשחק שוב לא צריך לראות אותם.</p><div class="list gm-past-sentences">${list}</div></section>`;
+    return `<section class="card">${backRow('games','','',`${tabler('dice')} המשפטים · ${gmDate(chosen.playedAt)}`,'gm-history-back')}<p class="muted small">${chosen.sentences.length} משפטים</p><div class="list gm-past-sentences">${list}</div></section>`;
   }
   if(chosen){
     const teams=['A','B'].map(key=>`<p class="muted small">${teamName(key)}: ${(key==='A'?chosen.teamA:chosen.teamB).ids.map(id=>esc(gmName(id))).join(', ')}</p>`).join('');
