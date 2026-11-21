@@ -39,6 +39,7 @@ test('the settings: 3/5/8/10 sentences (default 5), 30/60/90/120 seconds (defaul
 
 test('a sentence is 2-10 words, checked live and again on save and on edit',()=>{
   assert.equal(MIN_WORDS,2);assert.equal(MAX_WORDS,10);
+  assert(app.includes("const gmWords=count=>count===1?'מילה אחת':`${count} מילים`;")&&app.includes('counter.textContent=`${gmWords(words)} ')&&app.includes("left===1?'עוד משפט אחד לא נכתב עדיין'"),'singular copy: "מילה אחת" / "עוד משפט אחד" (found live: "1 מילים")');
   assert.equal(countWords('  שלום   עולם '),2);assert.equal(countWords(''),0);assert.equal(countWords('\n'),0);
   assert.equal(sentenceValid('מילה'),false);assert.equal(sentenceValid('שתי מילים'),true);assert.equal(sentenceValid('אחת שתיים שלוש ארבע חמש שש שבע שמונה תשע עשר'),true);assert.equal(sentenceValid('אחת שתיים שלוש ארבע חמש שש שבע שמונה תשע עשר אחתעשרה'),false);
   const s=newSession({playerIds:['a','b','c','d'],sentencesPerPlayer:3});

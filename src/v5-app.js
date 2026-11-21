@@ -1118,6 +1118,7 @@ function gmFixDraftTeams(){
 }
 function gmStopTimer(){if(gmTimerHandle){clearInterval(gmTimerHandle);gmTimerHandle=null}}
 function gmReset(){gmWho=null;gmMode='menu';gmEditId=null;gmStopTimer();gmTurn=null;gmResult=null;gmHistoryOpen=false;gmHistoryId=null}
+const gmWords=count=>count===1?'מילה אחת':`${count} מילים`;
 const gmGame=()=>state.games.find(candidate=>candidate.id===GUESS_MOMENTS_ID);
 const gmName=id=>state.participants.find(person=>person.id===id)?.name||'—';
 const gmTop=(game,action)=>backRow('games','','',`${tabler('dice')} ${esc(game.title)}`,action);
@@ -1148,14 +1149,14 @@ function gmWritingView(game,session){
     return `<section class="card">${top}<h2 class="gm-title">מי מחזיק/ה בטלפון?</h2><p class="muted">בחרו את עצמכם לפני שממשיכים — כך המשפטים של כל אחד נשארים חבויים מהשאר, גם אם כמה מכם כותבים בכמה טלפונים במקביל.</p><div class="gm-tiles">${tiles}</div>${done}</section>`;
   }
   const name=gmName(gmWho),progress=progressOf(session,gmWho),full=quotaFull(session,gmWho);
-  if(gmMode==='write'&&!full)return `<section class="card">${top}<span class="q-label">משפט <bdi dir="ltr">${progress.written+1} מ-${progress.total}</bdi></span><p class="gm-prompt">כתבו משהו שקרה, ראיתם, או היה מצחיק/יפה/מעניין בטיול:</p><textarea id="gm-text" class="gm-text" data-gm-input rows="3" maxlength="200" dir="rtl" aria-label="המשפט"></textarea><p id="gm-count" class="gm-count">0 מילים (${MIN_WORDS}–${MAX_WORDS})</p><button class="btn game-primary" type="button" data-gm-submit data-action="gm-next" disabled>הבא →</button><button class="btn ghost game-secondary" type="button" data-action="gm-menu">ביטול</button></section>`;
+  if(gmMode==='write'&&!full)return `<section class="card">${top}<span class="q-label">משפט <bdi dir="ltr">${progress.written+1} מ-${progress.total}</bdi></span><p class="gm-prompt">כתבו משהו שקרה, ראיתם, או היה מצחיק/יפה/מעניין בטיול:</p><textarea id="gm-text" class="gm-text" data-gm-input rows="3" maxlength="200" dir="rtl" aria-label="המשפט"></textarea><p id="gm-count" class="gm-count">${gmWords(0)} (${MIN_WORDS}–${MAX_WORDS})</p><button class="btn game-primary" type="button" data-gm-submit data-action="gm-next" disabled>הבא →</button><button class="btn ghost game-secondary" type="button" data-action="gm-menu">ביטול</button></section>`;
   if(gmMode==='review'){
     const mine=writtenBy(session,gmWho);
     const rows=mine.map(sentence=>gmEditId===sentence.id
-      ?`<div class="gm-sentence editing"><textarea id="gm-text" class="gm-text" data-gm-input rows="3" maxlength="200" dir="rtl" aria-label="עריכת המשפט">${esc(sentence.text)}</textarea><p id="gm-count" class="gm-count ok">${countWords(sentence.text)} מילים ✓ (${MIN_WORDS}–${MAX_WORDS})</p><div class="gm-row"><button class="btn game-primary" type="button" data-gm-submit data-action="gm-edit-save" data-id="${sentence.id}">שמירה</button><button class="btn ghost" type="button" data-action="gm-edit-cancel">ביטול</button></div></div>`
+      ?`<div class="gm-sentence editing"><textarea id="gm-text" class="gm-text" data-gm-input rows="3" maxlength="200" dir="rtl" aria-label="עריכת המשפט">${esc(sentence.text)}</textarea><p id="gm-count" class="gm-count ok">${gmWords(countWords(sentence.text))} ✓ (${MIN_WORDS}–${MAX_WORDS})</p><div class="gm-row"><button class="btn game-primary" type="button" data-gm-submit data-action="gm-edit-save" data-id="${sentence.id}">שמירה</button><button class="btn ghost" type="button" data-action="gm-edit-cancel">ביטול</button></div></div>`
       :`<div class="gm-sentence"><span>${esc(sentence.text)}</span><button class="icon-btn" type="button" data-action="gm-edit" data-id="${sentence.id}" aria-label="עריכת המשפט">${tabler('pencil')}</button></div>`).join('');
     const left=progress.total-progress.written;
-    return `<section class="card">${top}<h2 class="gm-title">המשפטים של <bdi>${esc(name)}</bdi></h2><p class="muted small">רק את/ה יכולים לראות את המסך הזה · ${progress.written} מתוך ${progress.total} נכתבו</p><div class="gm-sentences">${rows||'<p class="muted">עוד לא נכתבו משפטים.</p>'}</div>${left>0?`<p class="muted small">עוד ${left} משפטים לא נכתבו עדיין</p><button class="btn game-primary" type="button" data-action="gm-write">כתיבת המשפט הבא</button>`:''}<button class="btn ${left>0?'ghost game-secondary':'game-primary'}" type="button" data-action="gm-switch">סיום — העברת הטלפון</button></section>`;
+    return `<section class="card">${top}<h2 class="gm-title">המשפטים של <bdi>${esc(name)}</bdi></h2><p class="muted small">רק את/ה יכולים לראות את המסך הזה · ${progress.written} מתוך ${progress.total} נכתבו</p><div class="gm-sentences">${rows||'<p class="muted">עוד לא נכתבו משפטים.</p>'}</div>${left>0?`<p class="muted small">${left===1?'עוד משפט אחד לא נכתב עדיין':`עוד ${left} משפטים לא נכתבו עדיין`}</p><button class="btn game-primary" type="button" data-action="gm-write">כתיבת המשפט הבא</button>`:''}<button class="btn ${left>0?'ghost game-secondary':'game-primary'}" type="button" data-action="gm-switch">סיום — העברת הטלפון</button></section>`;
   }
   return `<section class="card">${top}<h2 class="gm-title"><bdi>${esc(name)}</bdi> נבחר/ה</h2><p class="gm-privacy">ודאו ששאר המשתתפים לא מביטים במסך</p><p class="muted small"><bdi dir="ltr">${progress.written}/${progress.total}</bdi> משפטים נכתבו</p>${full?'':'<button class="btn game-primary" type="button" data-action="gm-write">כתיבת משפט חדש</button>'}<button class="btn ${full?'game-primary':'ghost game-secondary'}" type="button" data-action="gm-review">צפייה ועריכה של המשפטים שלי</button><button class="btn ghost game-secondary" type="button" data-action="gm-switch">מישהו אחר מחזיק בטלפון</button></section>`;
 }
@@ -1212,7 +1213,7 @@ function gmTick(){
 addEventListener('input',event=>{
   const field=event.target.closest?.('[data-gm-input]');if(!field)return;
   const words=countWords(field.value),valid=sentenceValid(field.value),counter=document.querySelector('#gm-count');
-  if(counter){counter.textContent=`${words} מילים ${valid?'✓ ':''}(${MIN_WORDS}–${MAX_WORDS})`;counter.classList.toggle('ok',valid)}
+  if(counter){counter.textContent=`${gmWords(words)} ${valid?'✓ ':''}(${MIN_WORDS}–${MAX_WORDS})`;counter.classList.toggle('ok',valid)}
   document.querySelectorAll('[data-gm-submit]').forEach(button=>{button.disabled=!valid});
 });
 async function buildPantomime(gameId){
