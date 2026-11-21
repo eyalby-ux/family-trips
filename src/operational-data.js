@@ -2,6 +2,7 @@ const BINGO_INSTRUCTIONS='בוחרים מקום, ומחפשים בעולם הא�
 const OLD_BINGO_TITLE='בינגו שדה תעופה',OLD_BINGO_INSTRUCTIONS='חפשו מזוודה אדומה, מטוס, מדים, מסוע, לוח המראות ושער עלייה.',OLD_BINGO_ITEMS='פתק או טלפון';
 const REMIND_ME_INSTRUCTIONS='שני אופנים לשחק: (1) מילים — משתתף ראשון אומר מילה, הבא אומר מילה שמזכירה לו את הקודמת, וממשיכים כך סביב המשתתפים. (2) שירים — משתתף ראשון בוחר שיר ומשמיע אותו, הבא בוחר שיר שמזכיר לו את השיר הקודם (מילה דומה בשם השיר, נושא דומה או מילה דומה משיר) ומשמיע אותו, וממשיכים כך. אם כולם מסכימים, אפשר לדלג לשיר הבא לפני שנגמר השיר הנוכחי, או להמשיך להאזין עד הסוף.';
 const OLD_REMIND_ME_INSTRUCTIONS='שני אופנים לשחק: (1) מילים — משתתף ראשון אומר מילה, הבא אומר מילה שהמילה הקודמת מזכירה לו, וממשיכים כך סביב המשתתפים. (2) שירים — משתתף ראשון בוחר שיר ומשמיע אותו, הבא בוחר שיר שמזכיר לו את השיר הקודם (מילה דומה בשם השיר, נושא דומה, או מילה דומה במילים) ומשמיע אותו, וממשיכים כך. אם כולם מסכימים, אפשר לדלג לשיר הבא באמצע או להמשיך להאזין עד הסוף.';
+const GUESS_MOMENTS_INSTRUCTIONS='כל משתתף כותב משפטים קצרים על רגעים מהטיול — דברים שקרו, מקומות יפים, רגעים מצחיקים. מתחלקים לשתי קבוצות: סיבוב אחד בלי להגיד את המילים, סיבוב שני במילה אחת בלבד.';
 const PANTOMIME_INSTRUCTIONS='ביטויים על מקומות, תרבות וחיי היומיום ביעד, לחיקוי בלי מילים ובלי קול — נבנים במיוחד בשביל הטיול. מתאים לכל המשפחה כשכולם נמצאים יחד.';
 const TRIVIA_INSTRUCTIONS='שאלות על מקומות, תרבות וחיי היומיום ביעד, שנבנות במיוחד בשביל הטיול — כולל המלונות והפעילויות שכבר הוספתם. מתאים לכל המשפחה, כולל הקטנים.';
 const TWENTY_QUESTIONS_INSTRUCTIONS='אדם אחד בוחר אדם, דמות, מקום או חפץ. האחרים שואלים שאלות כן/לא — עד 20 שאלות, או עד שמישהו מנחש.';
@@ -21,6 +22,8 @@ export const BUILTIN_GAMES=[
   {id:'game-pantomime',interactive:true,title:'פנטומימה',instructions:PANTOMIME_INSTRUCTIONS,items:'ללא ציוד',participants:'2 ומעלה',duration:'20 דקות',roundsPerPlayer:2,playerIds:[],deck:[],askedPhrases:[],pantomimeState:{order:[],position:0,scores:{},actorOrder:[],rounds:2}},
   // 0.9.3: מזכיר לי -- a free-form game (word chain / song chain) with one optional AI smart start; a brand-new id, pushed by push-if-missing, no backfill.
   {id:'game-remind-me',onTheGo:true,title:'מזכיר לי',instructions:REMIND_ME_INSTRUCTIONS,items:'ללא ציוד (למצב השירים: טלפון עם נגן מוזיקה)',participants:'2 ומעלה',duration:'לפי הצורך',remindMeMode:'',smartStart:{word:'',song:{title:'',artist:''}},askedStarts:{words:[],songs:[]}},
+  // 0.9.4: ניחוש הרגעים -- a brand-new id, pushed into every saved trip by push-if-missing (no backfill). The family's own sentences are the content: no AI, no quota. Needs everyone together, so no onTheGo.
+  {id:'game-guess-moments',interactive:true,title:'ניחוש הרגעים',instructions:GUESS_MOMENTS_INSTRUCTIONS,items:'ללא ציוד',participants:'4 ומעלה',duration:'20–30 דקות',playerIds:[],sentencesPerPlayer:5,turnSeconds:60,teamAssignment:'random',manualTeams:{A:[],B:[]},activeSession:null,sessions:[]},
 ];
 
 // 0.7.2: Firestore subcollection sync logic, extracted here (dependency-free) rather than left

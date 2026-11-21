@@ -194,7 +194,7 @@ test('(A) P93-P6 participants (and Trivia\'s question count) for every relevant 
   const trivia=BUILTIN_GAMES.find(g=>g.id===TRIVIA_ID),bingo=BUILTIN_GAMES.find(g=>g.id==='game-airport-bingo'),others=BUILTIN_GAMES.filter(g=>['game-20-questions',REMIND_ME_ID].includes(g.id));
   assert.deepEqual(trivia.playerIds,[]);assert.equal(trivia.questionCount,10);assert.deepEqual(bingo.playerIds,[]);assert(bingo.questionCount===undefined&&bingo.roundsPerPlayer===undefined,'Bingo has no number option');assert(others.every(g=>g.playerIds===undefined),'20 שאלות and מזכיר לי are out of scope');
   // wiring: the shared rows and sub-page
-  assert(app.includes('const gameSetupMin=game=>game.id===PANTOMIME_ID?2:1;')&&app.includes("if(game.id===TRIVIA_ID)rows.push(row('כמה שאלות במשחק'"),'Trivia gets a question-count row, Bingo only the participants row');
+  assert(app.includes('const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:1;')&&app.includes("if(game.id===TRIVIA_ID)rows.push(row('כמה שאלות במשחק'"),'Trivia gets a question-count row, Bingo only the participants row');
   const setup=fn('gameSetupView');assert(setup.includes("isTrivia?'משתתפים ושאלות':'משתתפים'")&&setup.includes('TRIVIA_QUESTION_COUNTS')&&setup.includes("'game-setup-count'")&&setup.includes('לכל משתתף לוח משלו')&&setup.includes('בחרו לפחות משתתף אחד.'),'the sub-page adapts: title, question chips, Bingo summary, minimum one');
   assert(!setup.includes('שמירה והתחלה')&&!/startsGame/.test(setup),'"שמירה והתחלה" is gone: the sub-page never starts a game (P93-P7)');
   const saveH=app.slice(app.indexOf("else if(action==='game-setup-save')"),app.indexOf("else if(action==='pantomime-exit')"));assert(saveH.includes('game.questionCount=clampQuestionCount(gameSetupDraft.count)')&&saveH.includes('newTriviaStateFor(game,game.deck)'),'saved on the game');
@@ -476,7 +476,7 @@ test('sync baseline: a built-in game that is NEW to a trip is created in Firesto
   // the user builds a Pantomime deck: the next save must CREATE the game (set), not update a document that does not exist
   const pantomime=state.games.find(game=>game.id===PANTOMIME_ID);pantomime.deck=[{id:'p1',text:'פיל שרוחץ בנהר'}];
   const diff=diffById(baseline.games,state.games);
-  assert.deepEqual(diff.toCreate.map(game=>game.id).sort(),['game-20-questions','game-airport-bingo','game-pantomime','game-remind-me'],'every built-in that Firestore lacks (here also two this test trip never had) is created, with its full record');
+  assert.deepEqual(diff.toCreate.map(game=>game.id).sort(),['game-20-questions','game-airport-bingo','game-guess-moments','game-pantomime','game-remind-me'],'every built-in that Firestore lacks (here also three this test trip never had) is created, with its full record');
   assert.equal(diff.toCreate.find(game=>game.id===PANTOMIME_ID).deck.length,1);
   assert.deepEqual(diff.toDelete,['game-photo-hunt'],'the folded-in game\'s document is deleted');
   assert.equal(diff.toUpdate.find(entry=>entry.id===PANTOMIME_ID),undefined,'NEVER an update of a document that was never created');
