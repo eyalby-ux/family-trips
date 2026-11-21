@@ -1,7 +1,7 @@
 # Beta 0.9.4 — summary for the QA agent (ניחוש הרגעים)
 
-**Build to test:** `0.9.4-a0932a8a` on `https://qa--familytripz.netlify.app` — qa only, **not** Production (Production runs `0.9.3.3-5cf52fda`). Settings → אודות shows `0.9.4`. Real phone, 360 and 390px; **needs at least 4 participants** (the QA Test Trip has 5). Report: `IMPLEMENTATION_REPORT_V1.md`; scope `V23`, mockup `v2` (10 frames). **No AI and no daily quota is used by this game.**
-**Note:** the developer could not click through the screens live (the sign-in expired), so treat everything below as untested in a browser.
+**Build to test:** `0.9.4-cbc99515` on `https://qa--familytripz.netlify.app` — qa only, **not** Production (Production runs `0.9.3.3-5cf52fda`). Settings → אודות shows `0.9.4`. Real phone, 360 and 390px; **needs at least 4 participants** (the QA Test Trip has 5). Report: `IMPLEMENTATION_REPORT_V1.md`; scope `V23`, mockup `v2` (10 frames). **No AI and no daily quota is used by this game.**
+**Developer's live check (360px, QA trip):** the whole flow was clicked through — setup sub-page incl. manual teams, the picker, writing / review / edit, resume after a reload, turn start, the countdown, the timeout passing the turn, round 1 → 2 with the full pool reset, the end, the winner animation naming the team, the history, the abandon confirm. Not exercised: "סיום הסיבוב", a tie, offline with the network off, two real phones, a real phone. The QA trip has a finished game in the history and one unfinished writing session ("המשך כתיבה").
 
 ## Flow to check
 1. **Game page** "ניחוש הרגעים" (4 ומעלה · 20–30 דקות): description, facts, four setup rows (משתתפים, משפטים לכל משתתף, זמן לכל תור, חלוקה לקבוצות), "משחק חדש". With fewer than 4 participants the button is disabled with a hint.
