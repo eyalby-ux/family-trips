@@ -939,3 +939,8 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .gm-row{display:flex;gap:8px;margin:8px 0}.gm-row .btn{flex:1 1 0}.gm-row.small{margin-top:14px}.gm-danger{color:#C86442;border-color:#C86442}
 .team-row{cursor:default}.team-btns{display:flex;gap:6px}.team-btns .trivia-chip{min-width:44px;padding:0}
 .gm-past{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:right}
+
+/* 0.9.4 P94-P2: the sentences of a finished game */
+.gm-past-sentences{display:grid;gap:6px;margin-bottom:12px}
+.gm-past-sentence{display:flex;justify-content:space-between;gap:12px;margin:0;padding:8px 0;border-bottom:1px solid var(--line,#e6e6e6)}
+.gm-past-sentence small{flex:none}

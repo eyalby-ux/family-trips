@@ -119,3 +119,12 @@ export function finalize(session,now=Date.now()){
   return {id:session.id,playedAt:session.startedAt,finishedAt:new Date(now).toISOString(),teamA:{ids:session.teamA.ids},teamB:{ids:session.teamB.ids},sentences:session.sentences,scores:{...session.scores},winner:winnerOf(session.scores)};
 }
 export const winnerText=winner=>winner==='tie'?'שתי הקבוצות':`${teamName(winner)} ניצחה`;
+
+// P94-P2: play a finished game again with the SAME sentences (no writing round). The record's players who still exist play; teams come from the game's settings
+// (random unless the organiser picked manual teams that still fit). Null when fewer than MIN_PLAYERS of them remain.
+export function replaySession(record,{existingIds,turnSeconds,teamAssignment,manualTeams},now=Date.now(),random=Math.random){
+  const ids=[...record.teamA.ids,...record.teamB.ids].filter(id=>existingIds.includes(id));
+  if(ids.length<MIN_PLAYERS)return null;
+  const sentences=record.sentences.filter(sentence=>ids.includes(sentence.authorId)),per=sentences.filter(sentence=>sentence.authorId===ids[0]).length;
+  return startPlay({...newSession({playerIds:ids,sentencesPerPlayer:per,turnSeconds,teamAssignment,manualTeams},now),sentencesPerPlayer:per,sentences},random);
+}

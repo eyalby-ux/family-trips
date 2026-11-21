@@ -6,7 +6,7 @@ import {COUNTER_ABOVE,arrowKeyTarget,carouselSlots,participantLayout,positionInd
 import {normalizeProposalLifecycle,rejectProposal} from './proposal-lifecycle.js';
 import {GAME_FILTERS,PANTOMIME_ID,REMIND_ME_ID,REMIND_ME_MODES,TRIVIA_ID,applyRemindMeResult,chooseRemindMeMode,remindMeHistory,remindMeSuggestion,PANTOMIME_MAX_ROUNDS,TRIVIA_QUESTION_COUNTS,capHistory,clampQuestionCount,clampRounds,gamePlayers,songSearchLinks,triviaSummaryLine,pantomimeActor,pantomimePlayers,pantomimeSummaryLine,pantomimeBuildCount,pantomimeTurns,gameBuildGate,newPantomimeDeck,newPantomimeState,pantomimeFinished,pantomimeNext,pantomimePhrase,pantomimePlayable,filterGames,gamePrimaryAction,newTriviaDeck,newTriviaState,readMoreUrl,toggleCorrect,triviaBuildGate,triviaFinished,triviaNext,triviaQuestion,triviaTally,triviaWinners} from './games.js';
 import {generatePantomime,generateRemindMeStart,generateTrivia} from './game-content-client.js';
-import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
+import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,foundCount,freshCompletions,pendingPhotos,pruneCelebrated,syncPendingPhotos} from './bingo.js';
 import {deleteLocalPhoto,getLocalPhoto,putLocalPhoto} from './local-photos.js';
@@ -1116,6 +1116,13 @@ function gmFixDraftTeams(){
   draft.teams={A:draft.teams.A.filter(id=>order.includes(id)),B:draft.teams.B.filter(id=>order.includes(id))};
   if(draft.assignment==='manual')for(const id of order)if(!draft.teams.A.includes(id)&&!draft.teams.B.includes(id))(draft.teams.A.length<=draft.teams.B.length?draft.teams.A:draft.teams.B).push(id);
 }
+// P94-P1: at 0:00 only (no warnings before it) -- a short beep and a vibration. The AudioContext is created on the "התחילו" tap (a user gesture) so phones allow it later.
+let gmAudio=null;
+function gmUnlockAudio(){try{gmAudio=gmAudio||new (window.AudioContext||window.webkitAudioContext)();gmAudio.resume?.()}catch{gmAudio=null}}
+function gmTimeUp(){
+  try{navigator.vibrate?.([400,150,400,150,400])}catch{}
+  try{if(!gmAudio)return;const ctx=gmAudio,t0=ctx.currentTime;[0,0.35,0.7].forEach(offset=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='square';osc.frequency.value=880;gain.gain.setValueAtTime(0.25,t0+offset);gain.gain.setValueAtTime(0,t0+offset+0.25);osc.connect(gain);gain.connect(ctx.destination);osc.start(t0+offset);osc.stop(t0+offset+0.28)})}catch{}
+}
 function gmStopTimer(){if(gmTimerHandle){clearInterval(gmTimerHandle);gmTimerHandle=null}}
 function gmReset(){gmWho=null;gmMode='menu';gmEditId=null;gmStopTimer();gmTurn=null;gmResult=null;gmHistoryOpen=false;gmHistoryId=null}
 const gmWords=count=>count===1?'מילה אחת':`${count} מילים`;
@@ -1183,7 +1190,7 @@ function gmHistoryView(game){
   const top=backRow('games','','',`${tabler('dice')} משחקים קודמים`,'gm-history-back');
   if(chosen){
     const teams=['A','B'].map(key=>`<p class="muted small">${teamName(key)}: ${(key==='A'?chosen.teamA:chosen.teamB).ids.map(id=>esc(gmName(id))).join(', ')}</p>`).join('');
-    return `<section class="card">${top}<div class="trivia-end"><b>${winnerText(chosen.winner)}</b><p class="muted">${gmDate(chosen.playedAt)} · ${new Date(chosen.playedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</p><div class="tally"><div class="tally-row${chosen.winner==='A'?' first':''}"><span class="tally-name">${teamName('A')}</span><span class="tally-score">${chosen.scores.A}</span></div><div class="tally-row${chosen.winner==='B'?' first':''}"><span class="tally-name">${teamName('B')}</span><span class="tally-score">${chosen.scores.B}</span></div></div>${teams}<p class="muted small">${chosen.sentences.length} משפטים נכתבו</p></div></section>`;
+    return `<section class="card">${top}<div class="trivia-end"><b>${winnerText(chosen.winner)}</b><p class="muted">${gmDate(chosen.playedAt)} · ${new Date(chosen.playedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</p><div class="tally"><div class="tally-row${chosen.winner==='A'?' first':''}"><span class="tally-name">${teamName('A')}</span><span class="tally-score">${chosen.scores.A}</span></div><div class="tally-row${chosen.winner==='B'?' first':''}"><span class="tally-name">${teamName('B')}</span><span class="tally-score">${chosen.scores.B}</span></div></div>${teams}<p class="muted small">${chosen.sentences.length} משפטים נכתבו</p></div><h3>המשפטים</h3><div class="list gm-past-sentences">${chosen.sentences.map(sentence=>`<p class="gm-past-sentence"><span>${esc(sentence.text)}</span><small class="muted">${esc(gmName(sentence.authorId))}</small></p>`).join('')}</div><button class="btn game-primary" type="button" data-action="gm-replay">לשחק שוב עם המשפטים האלה</button></section>`;
   }
   const rows=sessions.map(item=>`<button class="row gm-past" type="button" data-action="gm-history-open" data-id="${item.id}"><span class="row-main"><b>${gmDate(item.playedAt)}</b><small class="muted">${winnerText(item.winner)} · <bdi dir="ltr">${item.scores.A}:${item.scores.B}</bdi></small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional"')}</button>`).join('');
   return `<section class="card">${top}<div class="list">${rows||'<p class="muted">עוד לא שוחק משחק.</p>'}</div></section>`;
@@ -1207,7 +1214,7 @@ function gmTick(){
   if(!game||gamePlaying!==game.id||!gmTurn||!game.activeSession){gmStopTimer();return}
   const left=Math.ceil((gmTurn.endsAt-Date.now())/1000),clock=document.querySelector('.gm-timer');
   if(clock)clock.textContent=clockText(left);
-  if(left<=0){gmStopTimer();gmTurn=null;game.activeSession=endTurn(game.activeSession).session;save();render();notify('נגמר הזמן! התור עובר לקבוצה השנייה.',3200)}
+  if(left<=0){gmStopTimer();gmTurn=null;game.activeSession=endTurn(game.activeSession).session;save();render();gmTimeUp();notify('נגמר הזמן! התור עובר לקבוצה השנייה.',3200)}
 }
 // Live word count while typing (no re-render, so the keyboard and the caret stay put).
 addEventListener('input',event=>{
@@ -2817,13 +2824,19 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='gm-edit-cancel'){gmEditId=null;render()}
   else if(action==='gm-edit-save'){const game=gmGame(),next=game?.activeSession&&gmWho?editSentence(game.activeSession,button.dataset.id,gmWho,document.querySelector('#gm-text')?.value||''):null;if(next){game.activeSession=next;gmEditId=null;save();render()}}
   else if(action==='gm-start-play'){const game=gmGame(),next=game?.activeSession?startPlay(game.activeSession):null;if(next){game.activeSession=next;gmWho=null;gmMode='menu';gmEditId=null;gmTurn=null;save();render()}}
-  else if(action==='gm-go'){const game=gmGame();if(game?.activeSession?.stage==='playing'){gmTurn={endsAt:Date.now()+game.activeSession.turnSeconds*1000};gmStopTimer();gmTimerHandle=setInterval(gmTick,250);render()}}
+  else if(action==='gm-go'){const game=gmGame();if(game?.activeSession?.stage==='playing'){gmUnlockAudio();gmTurn={endsAt:Date.now()+game.activeSession.turnSeconds*1000};gmStopTimer();gmTimerHandle=setInterval(gmTick,250);render()}}
   else if(action==='gm-correct'){const game=gmGame();if(game?.activeSession&&gmTurn)gmApply(game,markCorrect(game.activeSession))}
   else if(action==='gm-skip'){const game=gmGame();if(game?.activeSession&&gmTurn)gmApply(game,skipSentence(game.activeSession))}
   else if(action==='gm-remove'){const game=gmGame();if(game?.activeSession&&gmTurn&&confirm('להסיר את המשפט הזה מהסיבוב? הוא לא יחזור עד תחילת הסיבוב השני.'))gmApply(game,removeSentence(game.activeSession))}
   else if(action==='gm-end-round'){const game=gmGame();if(game?.activeSession&&confirm(game.activeSession.round===1?'לסיים את סיבוב 1 עכשיו? המשפטים שנשארו לא יישחקו בסיבוב הזה.':'לסיים את סיבוב 2 ואת המשחק עכשיו?'))gmApply(game,endRound(game.activeSession))}
   else if(action==='gm-end-done'){gmReset();gamePlaying=null;render()}
   else if(action==='gm-history'){gmHistoryOpen=true;gmHistoryId=null;render()}
+  else if(action==='gm-replay'){
+    const game=gmGame(),record=game?.sessions?.find(item=>item.id===gmHistoryId);
+    const next=record&&replaySession(record,{existingIds:pantomimeActiveIds(),turnSeconds:game.turnSeconds,teamAssignment:game.teamAssignment,manualTeams:game.manualTeams});
+    if(!next)notify('אין מספיק משתתפים מהמשחק הזה — צריך לפחות ארבעה.',3500);
+    else if(!game.activeSession||confirm('להתחיל משחק חדש? המשחק שבאמצע יימחק ולא יישמר.')){gmReset();game.activeSession=next;game.started=true;gamePlaying=game.id;save();render()}
+  }
   else if(action==='gm-history-open'){gmHistoryId=button.dataset.id;render()}
   else if(action==='gm-history-back'){if(gmHistoryId)gmHistoryId=null;else gmHistoryOpen=false;render()}
   else if(action==='pantomime-exit'){gamePlaying=null;render()}

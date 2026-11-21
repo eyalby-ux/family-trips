@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {BUILTIN_GAMES,normalizeOperationalState} from '../src/operational-data.js';
-import {DEFAULT_SENTENCES,DEFAULT_TURN_SECONDS,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,poolOf,progressOf,quotaFull,removeSentence,resolveTeams,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,turnLabel,winnerOf,winnerText,writingComplete,writtenBy} from '../src/guess-moments.js';
+import {DEFAULT_SENTENCES,DEFAULT_TURN_SECONDS,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,poolOf,progressOf,quotaFull,removeSentence,replaySession,resolveTeams,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,turnLabel,winnerOf,winnerText,writingComplete,writtenBy} from '../src/guess-moments.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/v5-app.js'),css=read('../src/styles.css'),rules=read('../src/guess-moments.js');
@@ -172,6 +172,25 @@ test('offline: nothing in play needs the network -- the session is plain data sa
   assert(fn('gmApply').includes('save();render();')&&fn('gmTick').includes('save();render();'),'every play action and the timeout save the session');
   assert(app.includes("participantDeleteArmed=null;gameSetup=null;gmReset();"),'leaving the game stops the timer');
   assert.equal(JSON.stringify(JSON.parse(JSON.stringify(startPlay(written(),seeded(3))))),JSON.stringify(startPlay(written(),seeded(3))),'a session survives a save and reload unchanged');
+});
+
+test('P94-P1: sound and vibration only when the time runs out (no warning before), the audio is unlocked by the "התחילו" tap',()=>{
+  const tick=fn('gmTick'),up=fn('gmTimeUp');
+  assert(tick.includes('if(left<=0){')&&tick.indexOf('gmTimeUp()')>tick.indexOf('if(left<=0){'),'gmTimeUp runs inside the timeout branch');
+  assert.equal((app.match(/gmTimeUp()/g)||[]).length,2,'defined once, called once -- no warning sounds');
+  assert(up.includes('navigator.vibrate?.(')&&up.includes('createOscillator'),'vibrates and beeps');
+  assert(app.includes("else if(action==='gm-go'){const game=gmGame();if(game?.activeSession?.stage==='playing'){gmUnlockAudio();"),'the AudioContext is created on the user tap');
+});
+test('P94-P2: a finished game lists its sentences and can be played again with the SAME sentences (no writing round)',()=>{
+  const rec=finalize(startPlay(written(['a','b','c','d'],3),seeded(5)),1700000900000);
+  const s=replaySession(rec,{existingIds:['a','b','c','d','e'],turnSeconds:90,teamAssignment:'random',manualTeams:{A:[],B:[]}},1700001000000,seeded(9));
+  assert.equal(s.stage,'playing');assert.equal(s.round,1);assert.deepEqual(s.scores,{A:0,B:0});assert.equal(s.turnSeconds,90);
+  assert.deepEqual(s.sentences.map(x=>x.text).sort(),rec.sentences.map(x=>x.text).sort(),'same sentences');assert.equal(s.remaining1.length,12,'full pool');assert.notEqual(s.id,rec.id,'a new session');
+  const left=replaySession(rec,{existingIds:['a','b','c'],turnSeconds:60,teamAssignment:'random'});assert.equal(left,null,'fewer than four of the original players left -> nothing to replay');
+  assert.equal(replaySession(rec,{existingIds:['a','b','c','d','e'],turnSeconds:60,teamAssignment:'random',manualTeams:{A:[],B:[]}}).teamA.ids.length+0>=2,true);
+  const hist=fn('gmHistoryView');assert(hist.includes('chosen.sentences.map(')&&hist.includes('data-action="gm-replay"'),'the detail lists the sentences and offers "play again"');
+  assert(app.includes("else if(action==='gm-replay'){")&&app.includes('replaySession(record,'),'wired');
+  assert(app.includes("confirm('להתחיל משחק חדש? המשחק שבאמצע יימחק ולא יישמר.')){gmReset();game.activeSession=next"),'asks before abandoning an unfinished game');
 });
 
 let failed=0;
