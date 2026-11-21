@@ -188,7 +188,9 @@ test('P94-P2: a finished game lists its sentences and can be played again with t
   assert.deepEqual(s.sentences.map(x=>x.text).sort(),rec.sentences.map(x=>x.text).sort(),'same sentences');assert.equal(s.remaining1.length,12,'full pool');assert.notEqual(s.id,rec.id,'a new session');
   const left=replaySession(rec,{existingIds:['a','b','c'],turnSeconds:60,teamAssignment:'random'});assert.equal(left,null,'fewer than four of the original players left -> nothing to replay');
   assert.equal(replaySession(rec,{existingIds:['a','b','c','d','e'],turnSeconds:60,teamAssignment:'random',manualTeams:{A:[],B:[]}}).teamA.ids.length+0>=2,true);
-  const hist=fn('gmHistoryView');assert(hist.includes('chosen.sentences.map(')&&hist.includes('data-action="gm-replay"'),'the detail lists the sentences and offers "play again"');
+  const hist=fn('gmHistoryView');const detail=hist.slice(hist.indexOf('if(chosen){'));assert(!detail.includes('chosen.sentences.map(')&&detail.includes('data-action="gm-replay"')&&detail.includes('data-action="gm-sentences"'),'the first (detail) page does NOT show the sentences: it offers "play again" and a button to the sentences page');
+  assert(hist.slice(0,hist.indexOf('if(chosen){')).includes('gmSentencesOpen')&&hist.includes('chosen.sentences.map('),'the sentences live on their own page');
+  assert(app.includes('if(gmSentencesOpen)gmSentencesOpen=false;else if(gmHistoryId)gmHistoryId=null;')&&fn('gmReset').includes('gmSentencesOpen=false'),'back returns from the sentences page to the detail');
   assert(app.includes("else if(action==='gm-replay'){")&&app.includes('replaySession(record,'),'wired');
   assert(app.includes("confirm('להתחיל משחק חדש? המשחק שבאמצע יימחק ולא יישמר.')){gmReset();game.activeSession=next"),'asks before abandoning an unfinished game');
 });

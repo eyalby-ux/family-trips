@@ -1109,7 +1109,7 @@ function gameSetupView(game){
 // The rules live in guess-moments.js; this is the screens. The session (game.activeSession) is saved after every action, so closing the app never loses it; the turn
 // TIMER is not saved -- reopening mid-turn lands on that turn's start screen again, with the sentence still in the pool. UI-only state: who holds the phone (gmWho) and which
 // screen they are on (gmMode), the sentence being edited, the running turn (gmTurn = {endsAt}), the just-finished result, and the history view.
-let gmWho=null,gmMode='menu',gmEditId=null,gmTurn=null,gmTimerHandle=null,gmResult=null,gmHistoryOpen=false,gmHistoryId=null;
+let gmWho=null,gmMode='menu',gmEditId=null,gmTurn=null,gmTimerHandle=null,gmResult=null,gmHistoryOpen=false,gmHistoryId=null,gmSentencesOpen=false;
 // Manual teams follow the participant list: someone unticked leaves their team, someone ticked again (or newly picked) joins the smaller one.
 function gmFixDraftTeams(){
   const draft=gameSetupDraft,order=pantomimeActiveIds().filter(id=>draft.ids.includes(id));
@@ -1124,7 +1124,7 @@ function gmTimeUp(){
   try{if(!gmAudio)return;const ctx=gmAudio,t0=ctx.currentTime;[0,0.35,0.7].forEach(offset=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='square';osc.frequency.value=880;gain.gain.setValueAtTime(0.25,t0+offset);gain.gain.setValueAtTime(0,t0+offset+0.25);osc.connect(gain);gain.connect(ctx.destination);osc.start(t0+offset);osc.stop(t0+offset+0.28)})}catch{}
 }
 function gmStopTimer(){if(gmTimerHandle){clearInterval(gmTimerHandle);gmTimerHandle=null}}
-function gmReset(){gmWho=null;gmMode='menu';gmEditId=null;gmStopTimer();gmTurn=null;gmResult=null;gmHistoryOpen=false;gmHistoryId=null}
+function gmReset(){gmWho=null;gmMode='menu';gmEditId=null;gmStopTimer();gmTurn=null;gmResult=null;gmHistoryOpen=false;gmHistoryId=null;gmSentencesOpen=false}
 const gmWords=count=>count===1?'מילה אחת':`${count} מילים`;
 const gmGame=()=>state.games.find(candidate=>candidate.id===GUESS_MOMENTS_ID);
 const gmName=id=>state.participants.find(person=>person.id===id)?.name||'—';
@@ -1188,9 +1188,13 @@ function gmEndView(game){
 function gmHistoryView(game){
   const sessions=[...(game.sessions||[])].reverse(),chosen=gmHistoryId&&sessions.find(item=>item.id===gmHistoryId);
   const top=backRow('games','','',`${tabler('dice')} משחקים קודמים`,'gm-history-back');
+  if(chosen&&gmSentencesOpen){
+    const list=chosen.sentences.map(sentence=>`<p class="gm-past-sentence"><span>${esc(sentence.text)}</span><small class="muted">${esc(gmName(sentence.authorId))}</small></p>`).join('');
+    return `<section class="card">${backRow('games','','',`${tabler('dice')} המשפטים · ${gmDate(chosen.playedAt)}`,'gm-history-back')}<p class="muted small">${chosen.sentences.length} משפטים — מי שמשחק שוב לא צריך לראות אותם.</p><div class="list gm-past-sentences">${list}</div></section>`;
+  }
   if(chosen){
     const teams=['A','B'].map(key=>`<p class="muted small">${teamName(key)}: ${(key==='A'?chosen.teamA:chosen.teamB).ids.map(id=>esc(gmName(id))).join(', ')}</p>`).join('');
-    return `<section class="card">${top}<div class="trivia-end"><b>${winnerText(chosen.winner)}</b><p class="muted">${gmDate(chosen.playedAt)} · ${new Date(chosen.playedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</p><div class="tally"><div class="tally-row${chosen.winner==='A'?' first':''}"><span class="tally-name">${teamName('A')}</span><span class="tally-score">${chosen.scores.A}</span></div><div class="tally-row${chosen.winner==='B'?' first':''}"><span class="tally-name">${teamName('B')}</span><span class="tally-score">${chosen.scores.B}</span></div></div>${teams}<p class="muted small">${chosen.sentences.length} משפטים נכתבו</p></div><h3>המשפטים</h3><div class="list gm-past-sentences">${chosen.sentences.map(sentence=>`<p class="gm-past-sentence"><span>${esc(sentence.text)}</span><small class="muted">${esc(gmName(sentence.authorId))}</small></p>`).join('')}</div><button class="btn game-primary" type="button" data-action="gm-replay">לשחק שוב עם המשפטים האלה</button></section>`;
+    return `<section class="card">${top}<div class="trivia-end"><b>${winnerText(chosen.winner)}</b><p class="muted">${gmDate(chosen.playedAt)} · ${new Date(chosen.playedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</p><div class="tally"><div class="tally-row${chosen.winner==='A'?' first':''}"><span class="tally-name">${teamName('A')}</span><span class="tally-score">${chosen.scores.A}</span></div><div class="tally-row${chosen.winner==='B'?' first':''}"><span class="tally-name">${teamName('B')}</span><span class="tally-score">${chosen.scores.B}</span></div></div>${teams}<p class="muted small">${chosen.sentences.length} משפטים נכתבו</p></div><button class="btn game-primary" type="button" data-action="gm-replay">לשחק שוב עם המשפטים האלה</button><button class="btn ghost game-secondary" type="button" data-action="gm-sentences">צפייה במשפטים</button></section>`;
   }
   const rows=sessions.map(item=>`<button class="row gm-past" type="button" data-action="gm-history-open" data-id="${item.id}"><span class="row-main"><b>${gmDate(item.playedAt)}</b><small class="muted">${winnerText(item.winner)} · <bdi dir="ltr">${item.scores.A}:${item.scores.B}</bdi></small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional"')}</button>`).join('');
   return `<section class="card">${top}<div class="list">${rows||'<p class="muted">עוד לא שוחק משחק.</p>'}</div></section>`;
@@ -2837,8 +2841,9 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
     if(!next)notify('אין מספיק משתתפים מהמשחק הזה — צריך לפחות ארבעה.',3500);
     else if(!game.activeSession||confirm('להתחיל משחק חדש? המשחק שבאמצע יימחק ולא יישמר.')){gmReset();game.activeSession=next;game.started=true;gamePlaying=game.id;save();render()}
   }
-  else if(action==='gm-history-open'){gmHistoryId=button.dataset.id;render()}
-  else if(action==='gm-history-back'){if(gmHistoryId)gmHistoryId=null;else gmHistoryOpen=false;render()}
+  else if(action==='gm-history-open'){gmHistoryId=button.dataset.id;gmSentencesOpen=false;render()}
+  else if(action==='gm-sentences'){gmSentencesOpen=true;render()}
+  else if(action==='gm-history-back'){if(gmSentencesOpen)gmSentencesOpen=false;else if(gmHistoryId)gmHistoryId=null;else gmHistoryOpen=false;render()}
   else if(action==='pantomime-exit'){gamePlaying=null;render()}
   else if(action==='game-start'&&button.dataset.id===PANTOMIME_ID){const game=state.games.find(x=>x.id===PANTOMIME_ID);if(game?.deck?.length&&pantomimePlayable(pantomimePlayerList(game))){game.started=true;gamePlaying=PANTOMIME_ID;pantomimeOpenRound();save();render()}}
   else if(action==='game-start'&&button.dataset.id===TRIVIA_ID){const game=state.games.find(x=>x.id===TRIVIA_ID);if(game?.deck?.length){game.started=true;gamePlaying=TRIVIA_ID;triviaRevealed=false;triviaMarked=[];save();render()}}
