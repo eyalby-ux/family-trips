@@ -772,7 +772,7 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .row-main b.email{font-size:16px;font-weight:600;overflow-wrap:anywhere}
 /* Beta 0.8 Phase 3.1 (P3-F15): ציר הזמן -- mode control, month calendar with stay bands, day agenda, ribbon. */
 /* Beta 0.9.4.1: ציר הזמן redesign -- header + one mode control, then the trip calendar (bands + icon chips), the week matrix, or the day timeline. */
-.timeline-card{padding:12px}
+.timeline-card{padding:12px 8px}
 .tl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
 .tl-head h2{margin:0;font-size:26px;line-height:1.2}
 .tl-head p{margin:4px 0 0}
@@ -789,7 +789,7 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .tl-stat{min-width:58px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;border-radius:12px;color:var(--ink)}
 .tl-stat-n{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700}
 .tl-stat-l{font-size:11.5px}
-.timeline-calendar{margin:0 0 12px;padding:12px 8px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);touch-action:pan-y}
+.timeline-calendar{margin:0 0 12px;padding:12px 4px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);touch-action:pan-y}
 .tl-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 6px}
 .tl-cal-head.solo{align-items:baseline}
 .tl-cal-head.solo b{font-size:17px}

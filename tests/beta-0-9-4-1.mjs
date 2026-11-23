@@ -2,6 +2,8 @@
 // the screens in v5-app.js / styles.css are asserted from source. UI only: no data, Firestore or rules change.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
+import * as view from '../src/timeline-view.js';
 import {CATEGORY,TRIP_GRID_MAX_ROWS,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayPart,durationText,entryMinutes,entryStates,isFreeDay,nextEntry,stayList,tripProgress,tripStats,tripWeekRows,weekMatrix,weekBands} from '../src/timeline-view.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
@@ -181,6 +183,74 @@ test('wiring: the control, the three views, the next-up card, the "לכל הטי
   assert(fn('tlHead').includes('tlInTrip(todayKey)')&&fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'),'the today button only inside the trip');
 });
 
+test('the day timeline names its state variable `phase` consistently (a render-time ReferenceError in 0.9.4.1-f39a6132 slipped past the source pins)',()=>{
+  const day=fn('tlDayView');
+  assert(day.includes(',phase=states[index],')&&!/state===/.test(day)&&!day.includes('state=states'),'one name');
+  assert(day.includes("phase==='next'")&&day.includes("phase==='done'"));
+  assert.equal(app.split('tlPlans(').length-1,4,'singular "תוכנית אחת" everywhere a count is spoken');
+});
+
+// Renders the real view code (the block of v5-app.js between TL_MODES and the documents section) against the sample trip, with a fixed clock: Wed 16 Dec 2026, 11:50.
+const NOW='2026-12-16T11:50:00';
+const render=(mode,cursor,items=ITEMS,trip=TRIP)=>{
+  const state={trip:{name:'תאילנד',...trip},items,timelineMode:mode,timelineCursor:cursor,modal:null};
+  const context=vm.createContext({...view,state,Date:class extends Date{constructor(...args){args.length?super(...args):super(NOW)}},
+    today:()=>'2026-12-16',tabler:name=>'<svg class="ti" data-i="'+name+'"></svg>',esc:value=>String(value),empty:()=>'EMPTY',emptyState:(icon,headline)=>'<div class="empty-state">'+headline+'</div>',
+    itemRow:entry=>'<button class="row" data-id="'+entry.id+'"></button>',relativeTimeLabel:()=>'בעוד 40 דק׳',mapsUrl:value=>value?'https://maps/'+value:'',availableTimelineModes:()=>['all','month','week','day']});
+  const source=app.slice(app.indexOf('const TL_MODES='),app.indexOf('// Beta 0.8 Phase 3.1 (P3-F13)'));
+  return vm.runInContext(source+';timeline()',context);
+};
+const RENDER_ITEMS=[...ITEMS,item('lunch-spot','restaurant','2026-12-16T12:30',{location:'Somtam Nua'})];
+const noGarbage=html=>assert(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('[object'),'no NaN / undefined in the markup');
+test('render, trip view: header, today strip, the calendar with chips, bands and legend, the next-up card, the whole-trip row',()=>{
+  const html=render('all','2026-12-14',RENDER_ITEMS);
+  assert(html.includes('<h2>ציר הזמן</h2>')&&html.includes('תאילנד')&&html.includes('data-action="timeline-today"'));
+  assert(html.includes('יום 3 <span>מתוך 14</span>')&&html.includes('עוד 11 ימים')&&html.includes('>טיסות<')&&html.includes('>חופשיים<'));
+  assert.equal((html.match(/class="tl-week"/g)||[]).length,3,'three week rows');
+  assert(html.includes('class="tl-cell today live"'),'today is marked and may move');
+  assert(html.includes('aria-label="יום רביעי, 16 בדצמבר, 3 תוכניות"'),'the day cell says what is on it');
+  assert(html.includes('class="tl-band round-start round-end"')&&html.includes('<bdi>hotel-bkk</bdi>'),'the Bangkok band is rounded at both ends and labelled (4 days wide)');
+  assert(html.includes('class="tl-next live"')&&html.includes('הדבר הבא · היום')&&html.includes('בעוד 40 דק׳')&&html.includes('data-date="2026-12-16"'),'the next-up card opens today');
+  assert(html.includes('לכל הטיול · 1')&&html.includes('data-action="timeline-entire"'));
+  assert(html.includes('class="tl-legend"')&&html.includes('יום חופשי')&&html.includes('class="tl-cal-head solo"'),'a legend with the free day, no month arrows on the whole-trip calendar');
+  noGarbage(html);
+});
+test('render, week view: day rows, three parts, "+N", stay header, the trip days only, a disabled arrow at the trip start',()=>{
+  const html=render('week','2026-12-15');
+  assert(html.includes('שבוע 1 · <bdi>13–19 בדצמבר</bdi>'));
+  assert(html.includes('<span>בוקר</span><span>צהריים</span><span>ערב</span>'));
+  assert(html.includes('<i class="wk-more">+1</i>'),'noodles and the boat share the noon slot');
+  assert(html.includes('class="wk-stay"')&&html.includes('<bdi>hotel-bkk</bdi>')&&html.includes('3 לילות'));
+  assert(html.includes('class="wk-row today live"'));
+  assert.equal((html.match(/class="wk-row/g)||[]).length,6,'only the trip days (14 to 19) have rows');
+  assert(html.includes('aria-label="השבוע הקודם" disabled'),'no week before the trip');
+  noGarbage(html);
+});
+test('render, day view: strip, header, night, timeline states, free time, the next card with its buttons, tomorrow, an empty day',()=>{
+  const html=render('day','2026-12-16',RENDER_ITEMS);
+  assert.equal((html.match(/class="dy-day/g)||[]).length,7,'seven days in the strip');
+  assert(html.includes('class="dy-day on is-today"'));
+  assert(html.includes('יום רביעי, 16 בדצמבר')&&html.includes('יום 3 מתוך 14')&&html.includes('tl-today-pill'));
+  assert(html.includes('לינה הלילה:')&&html.includes('לילה 3 מ־3'));
+  assert(html.includes('class="dy-row next live"')&&html.includes('class="tl-badge">בעוד 40 דק׳'),'the next item has the countdown');
+  assert(html.includes('class="dy-actions"')&&html.includes('data-id="lunch">פרטים<')&&html.includes('href="https://maps/Somtam Nua"')===false,'details button; no map button for an item without a location');
+  const withLocation=render('day','2026-12-16',[...ITEMS.filter(entry=>entry.id!=='lunch'),item('lunch','restaurant','2026-12-16T12:30',{endAt:'2026-12-16T14:00',location:'Somtam Nua'})]);
+  assert(withLocation.includes('class="dy-nav" href="https://maps/Somtam Nua"')&&withLocation.includes('target="_blank" rel="noopener"'),'ניווט only when there is a location');
+  assert(render('day','2026-12-16').includes('זמן פנוי · שעה'),'lunch ends 14:00, the shop is at 15:00');
+  assert(html.includes('class="dy-tomorrow"')&&html.includes('מחר · '),'the tomorrow teaser reads "מחר" on today');
+  noGarbage(html);
+  const other=render('day','2026-12-15');
+  assert(!other.includes('class="dy-row next')&&!other.includes('class="dy-row done'),'another day has no done or next');
+  assert(render('day','2026-12-18').includes('אין תוכניות ביום הזה'),'an empty day');
+});
+test('render, a long trip pages by month with arrows; חודש does too; the control carries the four modes',()=>{
+  const long={startDate:'2026-12-01',endDate:'2027-01-20'};
+  const all=render('all','2026-12-16',[],long);
+  assert(all.includes('class="tl-cal-head"')&&all.includes('data-dir="-1"')&&all.includes('data-dir="1"')&&all.includes('דצמבר 2026'),'paged: arrows and the month title');
+  assert(render('month','2026-12-16').includes('data-mode="month"')&&render('month','2026-12-16').includes('data-dir="-1"'));
+  const control=render('all','2026-12-16').match(/data-action="timeline-mode" data-mode="(\w+)"/g).map(part=>part.split('"')[3]);
+  assert.deepEqual(control,['all','month','week','day']);
+});
 test('Phase A only (O1): no activityKind, no item-form change, no data or rules change',()=>{
   assert(!app.includes('activityKind'));
   for(const path of ['../firestore.rules','../src/operational-data.js'])assert(!read(path).includes('activityKind'),path);
