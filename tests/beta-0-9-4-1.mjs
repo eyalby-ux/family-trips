@@ -183,6 +183,11 @@ test('wiring: the control, the three views, the next-up card, the "לכל הטי
   assert(fn('tlHead').includes('tlInTrip(todayKey)')&&fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'),'the today button only inside the trip');
 });
 
+test('the today strip keeps "עוד N ימים" visible: only the stay title is clipped',()=>{
+  assert(css.includes('.tl-strip-small{display:flex;')&&css.includes('.tl-strip-small>span{flex:none}')&&css.includes('.tl-clip{min-width:0;overflow:hidden;text-overflow:ellipsis}'));
+  assert(fn('tlStrip').includes('<bdi class="tl-clip">'));
+});
+
 test('the day timeline names its state variable `phase` consistently (a render-time ReferenceError in 0.9.4.1-f39a6132 slipped past the source pins)',()=>{
   const day=fn('tlDayView');
   assert(day.includes(',phase=states[index],')&&!/state===/.test(day)&&!day.includes('state=states'),'one name');

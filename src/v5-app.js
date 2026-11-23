@@ -632,12 +632,12 @@ function tlStrip(items,stays){
   let small,big;
   if(progress.phase==='during'){
     const stay=nightStay(stays,today())?.stay,left=progress.left;
-    small=[left===0?'':'היום',stay?`<bdi>${esc(stay.title)}</bdi>`:'',left===0?'היום האחרון':left===1?'עוד יום אחד':`עוד ${left} ימים`].filter(Boolean).join(' · ');
+    small=[left===0?'':'<span>היום</span>',stay?`<bdi class="tl-clip">${esc(stay.title)}</bdi>`:'',`<span>${left===0?'היום האחרון':left===1?'עוד יום אחד':`עוד ${left} ימים`}</span>`].filter(Boolean).join('<span aria-hidden="true">·</span>');
     big=`יום ${progress.day} <span>מתוך ${progress.total}</span>`;
-  }else if(progress.phase==='before'){small=trip.name?esc(trip.name):'';big=progress.until===1?'הטיול מתחיל מחר':`הטיול מתחיל בעוד ${progress.until} ימים`}
-  else{small=trip.name?esc(trip.name):'';big='הטיול הסתיים'}
+  }else if(progress.phase==='before'){small=trip.name?`<bdi class="tl-clip">${esc(trip.name)}</bdi>`:'';big=progress.until===1?'הטיול מתחיל מחר':`הטיול מתחיל בעוד ${progress.until} ימים`}
+  else{small=trip.name?`<bdi class="tl-clip">${esc(trip.name)}</bdi>`:'';big='הטיול הסתיים'}
   const tile=(category,value,label)=>`<span class="tl-stat" style="background:${CATEGORY[category].tint}"><span class="tl-stat-n">${tlIcon(category,14)}${value}</span><span class="tl-stat-l">${label}</span></span>`;
-  return `<div class="tl-strip"><div class="tl-strip-text">${small?`<span class="muted small">${small}</span>`:''}<b class="tl-strip-big">${big}</b></div><div class="tl-stats">${tile('flight',stats.flights,'טיסות')}${tile('hotel',stats.hotels,'מלונות')}${tile('free',stats.free,'חופשיים')}</div></div>`;
+  return `<div class="tl-strip"><div class="tl-strip-text">${small?`<span class="muted small tl-strip-small">${small}</span>`:''}<b class="tl-strip-big">${big}</b></div><div class="tl-stats">${tile('flight',stats.flights,'טיסות')}${tile('hotel',stats.hotels,'מלונות')}${tile('free',stats.free,'חופשיים')}</div></div>`;
 }
 // The month-style calendar of the trip view (and of חודש): stays as labelled bands under their dates, an icon chip per item, one legend.
 function timelineCalendar(items,stays){
