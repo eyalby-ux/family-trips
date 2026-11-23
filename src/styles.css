@@ -937,7 +937,7 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .gm-turn{margin:12px 0;text-align:center}.gm-turn h2{margin:10px 0;font-size:20px}
 .gm-who{text-align:center;margin:6px 0}
 .gm-row{display:flex;gap:8px;margin:8px 0}.gm-row .btn{flex:1 1 0}.gm-row.small{margin-top:14px}.gm-danger{color:#C86442;border-color:#C86442}
-.team-row{cursor:default;touch-action:pan-y;user-select:none}.team-badge{min-width:76px;padding:0 12px;color:#fff;border-color:transparent}.team-badge.a{background:var(--ink)}.team-badge.b{background:#C86442}
+.team-row{cursor:default;touch-action:pan-y;user-select:none}.team-btns{display:flex;gap:6px}.team-btns .trivia-chip{min-width:44px;padding:0}
 .gm-past{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:right}
 
 /* 0.9.4 P94-P2: the sentences of a finished game */
