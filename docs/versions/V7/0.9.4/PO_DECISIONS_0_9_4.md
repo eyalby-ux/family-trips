@@ -89,3 +89,4 @@
 - Round 3, item 6, writing counter (PO screenshot, 2026-11-23 19:00): "משפט 1 מתוך 3" (quota is 3 sentences per participant in this session). PASS for the counter order (number before "מתוך"). Next counts ("משפט 2 מתוך 3") not yet shown.
 - Round 3, item 7 (winner animation twice; no sideways scroll on setup rows and team list) (PO, 2026-11-23 19:01): "both pass". PASS.
 - Round 3 status: items 1, 2, 3, 5, 6, 7 pass; item 4 passes for the installed app on Samsung, and the browser-without-app check is left open by the PO. Item 6 counter next counts not shown (order verified).
+- Finding: duration row reads "30–20 דקות" (inverted range) — CLOSED by the PO (2026-11-23 19:05): "not relevant". No fix needed; not logged as a defect.

@@ -41,3 +41,6 @@ Date: 2026-11-23. Build tested: `0.9.4-5b5524bd` on `qa` (not promoted; Producti
 - P94-P7 (round lines): PASS.
 - P94-P8 (turn-start text): PASS.
 - P94-F5 (counter order): PASS.
+
+## Update (PO, 2026-11-23 19:05)
+- The duration-row finding ("30–20 דקות") is closed by the PO as not relevant. No fix.
