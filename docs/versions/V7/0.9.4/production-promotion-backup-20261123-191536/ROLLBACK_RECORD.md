@@ -11,7 +11,12 @@
 - **Snapshot saved in this directory:** `production-index-before-promotion.html`.
 
 ## New Production state
-(filled in after the deploy)
+- **Build identifier:** `0.9.4-5b5524bd`
+- **Deploy ID:** `6b047500b37cd131676841e7` (context `production`, state `ready`)
+- **Deployed:** 2026-11-23T17:17:01Z — `netlify deploy --dir dist --prod --no-build`, run by the Development Agent at the Product Owner's explicit instruction.
+- **Verified (fresh cache-bypassed fetches):** `build-version` reads `0.9.4-5b5524bd`; all 11 files of `dist/` return HTTP 200 and are byte-identical to the local `dist/` (identical=11, different=0); the three functions (`/api/familytrips-game-content`, `-smart-import`, `-admin-delete-account`) answer an unauthenticated POST with HTTP 401. **Not done:** no real trip was opened or written on Production (the same code ran on `qa` and was tested on real phones).
+- **Backend:** no `firestore.rules` / `storage.rules` / function change.
+- **Known, carried:** the browser-without-app vibration and beep was not tested (left open by the PO); the turn timer is not saved across closing the app (by design); the commits since `7b32ab1` are local until pushed from the owner's machine.
 
 ## Artifact
 The exact, untouched `dist/` that is on `qa`: before the deploy `qa` and the local `dist/` were compared file by file (11 of 11 byte-identical, build `0.9.4-5b5524bd`, built from commit `5b5524b`; only documentation commits since).
