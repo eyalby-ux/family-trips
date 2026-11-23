@@ -212,7 +212,7 @@ bdi,.bidi{unicode-bidi:isolate}
 .game-star .ti{width:22px;height:22px}
 .game-star.on{background:var(--teal-soft);border-color:var(--ink)}
 .game-star.on .ti{stroke-width:2.4}
-.game-description{margin:8px 0 16px;font-size:16px;line-height:1.6}
+.game-description{margin:8px 0 16px;font-size:16px;line-height:1.6;white-space:pre-line}
 .game-primary{width:100%;min-height:52px;font-size:17px}
 /* Beta 0.9.2 (P91-F3): the shared winner animation -- four directions, random; the name in the middle; reduced motion keeps only the card. */
 #winner-host{position:fixed;inset:0;z-index:85;pointer-events:none}
@@ -932,12 +932,12 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .gm-sentences{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .gm-sentence{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:15px}
 .gm-sentence.editing{display:block;border-color:#2E7D52}.gm-sentence.big{display:block;text-align:center;padding:22px 14px;margin:12px 0;background:#F9ECE7;border-color:#F0D9D0}.gm-sentence.big p{margin:0 0 6px;font-size:24px;font-weight:700;line-height:1.35;color:var(--ink)}
-.gm-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:10px 14px;border-radius:12px;background:#0F3134;color:#fff;font-size:14px}.gm-bar b{font-size:16px}.gm-bar .gm-timer{font-size:20px;font-variant-numeric:tabular-nums}
+.gm-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:10px 14px;border-radius:12px;background:#0F3134;color:#fff;font-size:14px}.gm-bar b{font-size:16px}.gm-bar .gm-timer{font-size:20px;font-variant-numeric:tabular-nums}.gm-bar .gm-timer.gm-low{color:#FF5A5A}
 .gm-chip{display:inline-block;margin:4px 0;padding:4px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}.gm-chip.r2{background:#C86442}
 .gm-turn{margin:12px 0;text-align:center}.gm-turn h2{margin:10px 0;font-size:20px}
 .gm-who{text-align:center;margin:6px 0}
 .gm-row{display:flex;gap:8px;margin:8px 0}.gm-row .btn{flex:1 1 0}.gm-row.small{margin-top:14px}.gm-danger{color:#C86442;border-color:#C86442}
-.team-row{cursor:default}.team-btns{display:flex;gap:6px}.team-btns .trivia-chip{min-width:44px;padding:0}
+.team-row{cursor:default;touch-action:pan-y;user-select:none}.team-badge{min-width:76px;padding:0 12px;color:#fff;border-color:transparent}.team-badge.a{background:var(--ink)}.team-badge.b{background:#C86442}
 .gm-past{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:right}
 
 /* 0.9.4 P94-P2: the sentences of a finished game */

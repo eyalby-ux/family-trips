@@ -1100,7 +1100,7 @@ function gameSetupView(game){
   const rows=active.map(person=>{const on=draft.ids.includes(person.id);return `<button class="pick-row${on?' on':''}" type="button" role="checkbox" aria-checked="${on}" data-action="game-setup-toggle" data-participant="${person.id}"><span class="pick-box" aria-hidden="true">${on?'✓':''}</span><span class="pick-name">${esc(person.name)}</span></button>`}).join('');
   const chipRow=(values,current,action,attr)=>values.map(n=>`<button class="trivia-chip${n===current?' on':''}" type="button" data-action="${action}" data-${attr}="${n}" aria-pressed="${n===current}">${n}</button>`).join('');
   const number=isPantomime?`<div class="rounds-picker"><h3>כמה סיבובים לכל משתתף?</h3><div class="trivia-chips">${chipRow(Array.from({length:PANTOMIME_MAX_ROUNDS},(_,index)=>index+1),draft.rounds,'game-setup-rounds','rounds')}</div></div>`:isTrivia?`<div class="rounds-picker"><h3>כמה שאלות במשחק?</h3><div class="trivia-chips">${chipRow(TRIVIA_QUESTION_COUNTS,draft.count,'game-setup-count','count')}</div></div>`:'';
-  const gmNumber=isGm?`<div class="rounds-picker"><h3>משפטים לכל משתתף</h3><div class="trivia-chips">${chipRow(SENTENCE_COUNTS,draft.sentences,'game-setup-sentences','sentences')}</div><p class="muted small">כל משתתף יכתוב ${draft.sentences} משפטים, ${MIN_WORDS}–${MAX_WORDS} מילים כל אחד</p></div><div class="rounds-picker"><h3>זמן לכל תור</h3><div class="trivia-chips">${TURN_SECONDS_OPTIONS.map(n=>`<button class="trivia-chip${n===draft.secs?' on':''}" type="button" data-action="game-setup-secs" data-secs="${n}" aria-pressed="${n===draft.secs}">${turnLabel(n)}</button>`).join('')}</div></div><div class="rounds-picker"><h3>איך מתחלקים לקבוצות?</h3><div class="trivia-chips"><button class="trivia-chip${draft.assignment==='random'?' on':''}" type="button" data-action="game-setup-assign" data-assign="random" aria-pressed="${draft.assignment==='random'}">חלוקה אקראית</button><button class="trivia-chip${draft.assignment==='manual'?' on':''}" type="button" data-action="game-setup-assign" data-assign="manual" aria-pressed="${draft.assignment==='manual'}">אני אבחר</button></div><p class="muted small">${draft.assignment==='manual'?'בוחרים מי בכל קבוצה — לפחות שניים בכל קבוצה':'האפליקציה מחלקת כשהמשחק מתחיל'}</p>${draft.assignment==='manual'?`<div class="pick-list">${pickedIds.map(id=>`<div class="pick-row team-row"><span class="pick-name">${esc(gmName(id))}</span><span class="team-btns"><button class="trivia-chip${draft.teams.A.includes(id)?' on':''}" type="button" data-action="game-setup-team" data-participant="${id}" data-team="A" aria-pressed="${draft.teams.A.includes(id)}">א</button><button class="trivia-chip${draft.teams.B.includes(id)?' on':''}" type="button" data-action="game-setup-team" data-participant="${id}" data-team="B" aria-pressed="${draft.teams.B.includes(id)}">ב</button></span></div>`).join('')}</div>`:''}</div>`:'';
+  const gmNumber=isGm?`<div class="rounds-picker"><h3>משפטים לכל משתתף</h3><div class="trivia-chips">${chipRow(SENTENCE_COUNTS,draft.sentences,'game-setup-sentences','sentences')}</div><p class="muted small">כל משתתף יכתוב ${draft.sentences} משפטים, ${MIN_WORDS}–${MAX_WORDS} מילים כל אחד</p></div><div class="rounds-picker"><h3>זמן לכל תור</h3><div class="trivia-chips">${TURN_SECONDS_OPTIONS.map(n=>`<button class="trivia-chip${n===draft.secs?' on':''}" type="button" data-action="game-setup-secs" data-secs="${n}" aria-pressed="${n===draft.secs}">${turnLabel(n)}</button>`).join('')}</div></div><div class="rounds-picker"><h3>איך מתחלקים לקבוצות?</h3><div class="trivia-chips"><button class="trivia-chip${draft.assignment==='random'?' on':''}" type="button" data-action="game-setup-assign" data-assign="random" aria-pressed="${draft.assignment==='random'}">חלוקה אקראית</button><button class="trivia-chip${draft.assignment==='manual'?' on':''}" type="button" data-action="game-setup-assign" data-assign="manual" aria-pressed="${draft.assignment==='manual'}">אני אבחר</button></div><p class="muted small">${draft.assignment==='manual'?'החליקו ימינה או שמאלה על שם כדי להעביר אותו בין הקבוצות — לפחות שניים בכל קבוצה':'האפליקציה מחלקת כשהמשחק מתחיל'}</p>${draft.assignment==='manual'?`<div class="pick-list">${pickedIds.map(id=>`<div class="pick-row team-row"><span class="pick-name">${esc(gmName(id))}</span><button class="trivia-chip team-badge ${draft.teams.A.includes(id)?'a':'b'}" type="button" data-action="game-setup-team" data-participant="${id}">${teamName(draft.teams.A.includes(id)?'A':'B')}</button></div>`).join('')}</div>`:''}</div>`:'';
   const summary=isGm?summaryLine(picked,draft.sentences,draft.secs):isPantomime?pantomimeSummaryLine(picked,draft.rounds):isTrivia?triviaSummaryLine(picked,draft.count):`${picked} משתתפים — לכל משתתף לוח משלו`;
   const needText=isGm?(picked<min?'בחרו לפחות ארבעה משתתפים.':'חלקו את כל המשתתפים לשתי קבוצות — לפחות שניים בכל קבוצה.'):min===1?'בחרו לפחות משתתף אחד.':'בחרו לפחות שני משתתפים.';
   return `<section class="card"><div class="setup-top">${backRow('games','','',`${tabler('dice')} ${title}`,'game-setup-back')}</div><div class="pick-head"><h3>מי משחק?</h3><button class="link-btn" type="button" data-action="game-setup-all">בחירת כולם</button></div><div class="pick-list">${rows}</div>${number}${gmNumber}<p class="setup-summary">${summary}</p>${ok?'':`<p class="muted small game-hint">${needText}</p>`}${shortLine}<button class="btn game-primary" type="button" data-action="game-setup-save" data-id="${game.id}"${short?' data-build="1"':''}${ok&&(!short||canBuild)?'':' disabled'}>${short?'שמירה ובניית משחק חדש':'שמירה'}</button></section>`;
@@ -1122,6 +1122,11 @@ function gmUnlockAudio(){try{gmAudio=gmAudio||new (window.AudioContext||window.w
 function gmTimeUp(){
   try{navigator.vibrate?.([400,150,400,150,400])}catch{}
   try{if(!gmAudio)return;const ctx=gmAudio,t0=ctx.currentTime;[0,0.35,0.7].forEach(offset=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='square';osc.frequency.value=880;gain.gain.setValueAtTime(0.25,t0+offset);gain.gain.setValueAtTime(0,t0+offset+0.25);osc.connect(gain);gain.connect(ctx.destination);osc.start(t0+offset);osc.stop(t0+offset+0.28)})}catch{}
+}
+// P94-P5: a short fanfare with the winner animation -- for a winner only, never a tie.
+function gmCelebrate(){
+  try{gmUnlockAudio();if(!gmAudio)return;const ctx=gmAudio,t0=ctx.currentTime;
+    [[523.25,0,0.16],[659.25,0.16,0.16],[783.99,0.32,0.16],[1046.5,0.48,0.7]].forEach(([freq,at,len])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='triangle';osc.frequency.value=freq;gain.gain.setValueAtTime(0.3,t0+at);gain.gain.exponentialRampToValueAtTime(0.001,t0+at+len);osc.connect(gain);gain.connect(ctx.destination);osc.start(t0+at);osc.stop(t0+at+len+0.02)})}catch{}
 }
 function gmStopTimer(){if(gmTimerHandle){clearInterval(gmTimerHandle);gmTimerHandle=null}}
 function gmReset(){gmWho=null;gmMode='menu';gmEditId=null;gmStopTimer();gmTurn=null;gmResult=null;gmHistoryOpen=false;gmHistoryId=null;gmSentencesOpen=false}
@@ -1156,7 +1161,7 @@ function gmWritingView(game,session){
     return `<section class="card">${top}<h2 class="gm-title">מי מחזיק/ה בטלפון?</h2><p class="muted">בחרו את עצמכם לפני שממשיכים — כך המשפטים של כל אחד נשארים חבויים מהשאר, גם אם כמה מכם כותבים בכמה טלפונים במקביל.</p><div class="gm-tiles">${tiles}</div>${done}</section>`;
   }
   const name=gmName(gmWho),progress=progressOf(session,gmWho),full=quotaFull(session,gmWho);
-  if(gmMode==='write'&&!full)return `<section class="card">${top}<span class="q-label">משפט <bdi dir="ltr">${progress.written+1} מ-${progress.total}</bdi></span><p class="gm-prompt">כתבו משהו שקרה, ראיתם, או היה מצחיק/יפה/מעניין בטיול:</p><textarea id="gm-text" class="gm-text" data-gm-input rows="3" maxlength="200" dir="rtl" aria-label="המשפט"></textarea><p id="gm-count" class="gm-count">${gmWords(0)} (${MIN_WORDS}–${MAX_WORDS})</p><button class="btn game-primary" type="button" data-gm-submit data-action="gm-next" disabled>הבא →</button><button class="btn ghost game-secondary" type="button" data-action="gm-menu">ביטול</button></section>`;
+  if(gmMode==='write'&&!full)return `<section class="card">${top}<span class="q-label">משפט ${progress.written+1} מתוך ${progress.total}</span><p class="gm-prompt">כתבו משהו שקרה, ראיתם, או היה מצחיק/יפה/מעניין בטיול:</p><textarea id="gm-text" class="gm-text" data-gm-input rows="3" maxlength="200" dir="rtl" aria-label="המשפט"></textarea><p id="gm-count" class="gm-count">${gmWords(0)} (${MIN_WORDS}–${MAX_WORDS})</p><button class="btn game-primary" type="button" data-gm-submit data-action="gm-next" disabled>הבא →</button><button class="btn ghost game-secondary" type="button" data-action="gm-menu">ביטול</button></section>`;
   if(gmMode==='review'){
     const mine=writtenBy(session,gmWho);
     const rows=mine.map(sentence=>gmEditId===sentence.id
@@ -1168,14 +1173,15 @@ function gmWritingView(game,session){
   return `<section class="card">${top}<h2 class="gm-title"><bdi>${esc(name)}</bdi> נבחר/ה</h2><p class="gm-privacy">ודאו ששאר המשתתפים לא מביטים במסך</p><p class="muted small"><bdi dir="ltr">${progress.written}/${progress.total}</bdi> משפטים נכתבו</p>${full?'':'<button class="btn game-primary" type="button" data-action="gm-write">כתיבת משפט חדש</button>'}<button class="btn ${full?'game-primary':'ghost game-secondary'}" type="button" data-action="gm-review">צפייה ועריכה של המשפטים שלי</button><button class="btn ghost game-secondary" type="button" data-action="gm-switch">מישהו אחר מחזיק בטלפון</button></section>`;
 }
 // ---- Stage 3: play ----
-function gmBar(session,seconds){return `<div class="gm-bar"><span>${teamName('A')}: <b>${session.scores.A}</b></span><b class="gm-timer">${clockText(seconds)}</b><span>${teamName('B')}: <b>${session.scores.B}</b></span></div>`}
+const GM_LOW_SECONDS=10;
+function gmBar(session,seconds){return `<div class="gm-bar"><span>${teamName('A')}: <b>${session.scores.A}</b></span><b class="gm-timer${seconds<=GM_LOW_SECONDS?' gm-low':''}">${clockText(seconds)}</b><span>${teamName('B')}: <b>${session.scores.B}</b></span></div>`}
 function gmPlayView(game,session){
   const team=session.turnTeam,describer=gmName(describerFor(session)),round2=session.round===2;
   const chip=`<span class="gm-chip${round2?' r2':''}">${round2?'סיבוב 2 — מילה אחת בלבד!':'סיבוב 1 — בלי להגיד את המילים!'}</span>`;
   const top=gmTop(game,'gm-exit');
   if(!gmTurn){
     const members=teamOf(session,team).ids.map(id=>esc(gmName(id))).join(', ');
-    return `<section class="card gm-card">${top}${gmBar(session,session.turnSeconds)}${chip}<div class="gm-turn"><span class="auto-pick-badge">הבא/ה בתור בקבוצה</span><h2>תורה של ${teamName(team)} — <bdi>${esc(describer)}</bdi> מתאר/ת!</h2><p class="muted small">${members}</p><p class="muted">שאר הקבוצה מנחשים בקול. ${teamName(otherTeam(team))} — אפשר לא להקשיב. הטיימר והמשפט הראשון יתחילו כשתלחצו "התחילו".</p></div><button class="btn game-primary" type="button" data-action="gm-go">התחילו!</button></section>`;
+    return `<section class="card gm-card">${top}${gmBar(session,session.turnSeconds)}${chip}<div class="gm-turn"><span class="auto-pick-badge">הבא/ה בתור בקבוצה</span><h2>תורה של ${teamName(team)} — <bdi>${esc(describer)}</bdi> מתאר/ת!</h2><p class="muted small">${members}</p><p class="muted">שאר חברי הקבוצה מנחשים. הטיימר והמשפט הראשון יתחילו כשתלחצו "התחילו".</p></div><button class="btn game-primary" type="button" data-action="gm-go">התחילו!</button></section>`;
   }
   const sentence=currentSentence(session),left=Math.ceil((gmTurn.endsAt-Date.now())/1000);
   return `<section class="card gm-card">${top}${gmBar(session,left)}${chip}<p class="muted small gm-who"><bdi>${esc(describer)}</bdi> מתאר/ת, ${teamName(team)} מנחשת</p><div class="gm-sentence big"><p>${esc(sentence?sentence.text:'')}</p>${round2?'<span class="muted small">אפשר להגיד רק מילה אחת כרמז</span>':''}</div><div class="gm-row"><button class="btn game-primary" type="button" data-action="gm-correct">נכון!</button><button class="btn ghost" type="button" data-action="gm-skip">דילוג</button></div><div class="gm-row small"><button class="btn ghost small-btn gm-danger" type="button" data-action="gm-remove">הסרת המשפט</button><button class="btn ghost small-btn" type="button" data-action="gm-end-round">סיום הסיבוב</button></div></section>`;
@@ -1183,7 +1189,7 @@ function gmPlayView(game,session){
 function gmEndView(game){
   const result=gmResult,winner=result.winner;
   const teams=['A','B'].map(key=>`<p class="muted small">${teamName(key)}: ${(key==='A'?result.teamA:result.teamB).ids.map(id=>esc(gmName(id))).join(', ')}</p>`).join('');
-  return `<section class="card">${gmTop(game,'gm-end-done')}<div class="trivia-end"><b>${winnerText(winner)}!</b><p class="muted">המשחק הסתיים</p><div class="tally"><div class="tally-row${winner==='A'?' first':''}"><span class="tally-name">${teamName('A')}</span><span class="tally-score">${result.scores.A}</span></div><div class="tally-row${winner==='B'?' first':''}"><span class="tally-name">${teamName('B')}</span><span class="tally-score">${result.scores.B}</span></div></div>${teams}</div><button class="btn game-primary" type="button" data-action="gm-end-done">סיום</button><button class="btn ghost game-secondary" type="button" data-action="gm-history">משחקים קודמים</button></section>`;
+  return `<section class="card">${gmTop(game,'gm-end-done')}<div class="trivia-end"><b>${winner==='tie'?'ניצחון משותף!':`${winnerText(winner)}!`}</b><p class="muted">המשחק הסתיים</p><div class="tally"><div class="tally-row${winner==='A'?' first':''}"><span class="tally-name">${teamName('A')}</span><span class="tally-score">${result.scores.A}</span></div><div class="tally-row${winner==='B'?' first':''}"><span class="tally-name">${teamName('B')}</span><span class="tally-score">${result.scores.B}</span></div></div>${teams}</div><button class="btn game-primary" type="button" data-action="gm-end-done">סיום</button><button class="btn ghost game-secondary" type="button" data-action="gm-history">משחקים קודמים</button></section>`;
 }
 function gmHistoryView(game){
   const sessions=[...(game.sessions||[])].reverse(),chosen=gmHistoryId&&sessions.find(item=>item.id===gmHistoryId);
@@ -1204,6 +1210,7 @@ function gmFinish(game){
   const result=finalize(game.activeSession);
   game.sessions=[...(game.sessions||[]),result];game.activeSession=null;gmResult=result;
   save();render();
+  if(result.winner!=='tie')gmCelebrate();
   fireWinner({name:result.winner==='tie'?`${teamName('A')} · ${teamName('B')}`:teamName(result.winner),caption:result.winner==='tie'?'ניצחון משותף!':'ניצחון!',big:true,times:WINNER_REPEATS});
 }
 // One play action. 'round2' and 'finished' come back from the rules when a round's pool runs out (or "סיום הסיבוב"); the turn ends with the round.
@@ -1217,7 +1224,7 @@ function gmTick(){
   const game=gmGame();
   if(!game||gamePlaying!==game.id||!gmTurn||!game.activeSession){gmStopTimer();return}
   const left=Math.ceil((gmTurn.endsAt-Date.now())/1000),clock=document.querySelector('.gm-timer');
-  if(clock)clock.textContent=clockText(left);
+  if(clock){clock.textContent=clockText(left);clock.classList.toggle('gm-low',left<=GM_LOW_SECONDS)}
   if(left<=0){gmStopTimer();gmTurn=null;game.activeSession=endTurn(game.activeSession).session;save();render();gmTimeUp();notify('נגמר הזמן! התור עובר לקבוצה השנייה.',3200)}
 }
 // Live word count while typing (no re-render, so the keyboard and the caret stay put).
@@ -1227,6 +1234,12 @@ addEventListener('input',event=>{
   if(counter){counter.textContent=`${gmWords(words)} ${valid?'✓ ':''}(${MIN_WORDS}–${MAX_WORDS})`;counter.classList.toggle('ok',valid)}
   document.querySelectorAll('[data-gm-submit]').forEach(button=>{button.disabled=!valid});
 });
+// P94-P4: a horizontal swipe (either way) on a participant's row moves them to the other team; a tap on the team badge does the same.
+let gmSwipeStart=null,gmSwipedAt=0;
+function gmFlipTeam(id){const teams=gameSetupDraft.teams,from=teams.A.includes(id)?'A':'B',to=from==='A'?'B':'A';teams[from]=teams[from].filter(x=>x!==id);teams[to]=[...teams[to],id];render()}
+addEventListener('pointerdown',event=>{const row=event.target.closest?.('.team-row');gmSwipeStart=row&&gameSetupDraft?{id:row.querySelector('[data-participant]')?.dataset.participant,x:event.clientX,y:event.clientY}:null});
+addEventListener('pointerup',event=>{const start=gmSwipeStart;gmSwipeStart=null;if(!start?.id)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.5){gmSwipedAt=Date.now();gmFlipTeam(start.id)}});
+addEventListener('pointercancel',()=>{gmSwipeStart=null});
 async function buildPantomime(gameId){
   const game=state.games.find(candidate=>candidate.id===gameId);
   if(!game||pantomimeBuilding||!gameBuildGate(state.trip,'פנטומימה').allowed)return;
@@ -2801,7 +2814,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='game-setup-sentences'){gameSetupDraft.sentences=clampSentences(button.dataset.sentences);render()}
   else if(action==='game-setup-secs'){gameSetupDraft.secs=clampTurnSeconds(button.dataset.secs);render()}
   else if(action==='game-setup-assign'){gameSetupDraft.assignment=button.dataset.assign==='manual'?'manual':'random';if(gameSetupDraft.assignment==='manual'&&!gameSetupDraft.teams.A.length&&!gameSetupDraft.teams.B.length){const split=splitRandom(pantomimeActiveIds().filter(id=>gameSetupDraft.ids.includes(id)),()=>0.999);gameSetupDraft.teams={A:split.A,B:split.B}}render()}
-  else if(action==='game-setup-team'){const id=button.dataset.participant,team=button.dataset.team==='B'?'B':'A',other=team==='A'?'B':'A';gameSetupDraft.teams[team]=[...gameSetupDraft.teams[team].filter(x=>x!==id),id];gameSetupDraft.teams[other]=gameSetupDraft.teams[other].filter(x=>x!==id);render()}
+  else if(action==='game-setup-team'){if(Date.now()-gmSwipedAt>400)gmFlipTeam(button.dataset.participant)}
   else if(action==='game-setup-all'){gameSetupDraft.ids=pantomimeActiveIds();gmFixDraftTeams();render()}
   else if(action==='game-setup-rounds'){gameSetupDraft.rounds=clampRounds(button.dataset.rounds);render()}
   else if(action==='game-setup-count'){gameSetupDraft.count=clampQuestionCount(button.dataset.count);render()}

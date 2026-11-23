@@ -2,7 +2,8 @@ const BINGO_INSTRUCTIONS='בוחרים מקום, ומחפשים בעולם הא�
 const OLD_BINGO_TITLE='בינגו שדה תעופה',OLD_BINGO_INSTRUCTIONS='חפשו מזוודה אדומה, מטוס, מדים, מסוע, לוח המראות ושער עלייה.',OLD_BINGO_ITEMS='פתק או טלפון';
 const REMIND_ME_INSTRUCTIONS='שני אופנים לשחק: (1) מילים — משתתף ראשון אומר מילה, הבא אומר מילה שמזכירה לו את הקודמת, וממשיכים כך סביב המשתתפים. (2) שירים — משתתף ראשון בוחר שיר ומשמיע אותו, הבא בוחר שיר שמזכיר לו את השיר הקודם (מילה דומה בשם השיר, נושא דומה או מילה דומה משיר) ומשמיע אותו, וממשיכים כך. אם כולם מסכימים, אפשר לדלג לשיר הבא לפני שנגמר השיר הנוכחי, או להמשיך להאזין עד הסוף.';
 const OLD_REMIND_ME_INSTRUCTIONS='שני אופנים לשחק: (1) מילים — משתתף ראשון אומר מילה, הבא אומר מילה שהמילה הקודמת מזכירה לו, וממשיכים כך סביב המשתתפים. (2) שירים — משתתף ראשון בוחר שיר ומשמיע אותו, הבא בוחר שיר שמזכיר לו את השיר הקודם (מילה דומה בשם השיר, נושא דומה, או מילה דומה במילים) ומשמיע אותו, וממשיכים כך. אם כולם מסכימים, אפשר לדלג לשיר הבא באמצע או להמשיך להאזין עד הסוף.';
-const GUESS_MOMENTS_INSTRUCTIONS='כל משתתף כותב משפטים קצרים על רגעים מהטיול — דברים שקרו, מקומות יפים, רגעים מצחיקים. מתחלקים לשתי קבוצות: סיבוב אחד בלי להגיד את המילים, סיבוב שני במילה אחת בלבד.';
+const OLD_GUESS_MOMENTS_INSTRUCTIONS='כל משתתף כותב משפטים קצרים על רגעים מהטיול — דברים שקרו, מקומות יפים, רגעים מצחיקים. מתחלקים לשתי קבוצות: סיבוב אחד בלי להגיד את המילים, סיבוב שני במילה אחת בלבד.';
+const GUESS_MOMENTS_INSTRUCTIONS='כל משתתף כותב משפטים קצרים על רגעים מהטיול — דברים שקרו, מקומות יפים, רגעים מצחיקים. מתחלקים לשתי קבוצות.\nסיבוב אחד - לתאר את המשפט ללא שימוש במילים הספציפיות\nסיבוב שני - תיאור המשפט במילה אחת בלבד';
 const PANTOMIME_INSTRUCTIONS='ביטויים על מקומות, תרבות וחיי היומיום ביעד, לחיקוי בלי מילים ובלי קול — נבנים במיוחד בשביל הטיול. מתאים לכל המשפחה כשכולם נמצאים יחד.';
 const TRIVIA_INSTRUCTIONS='שאלות על מקומות, תרבות וחיי היומיום ביעד, שנבנות במיוחד בשביל הטיול — כולל המלונות והפעילויות שכבר הוספתם. מתאים לכל המשפחה, כולל הקטנים.';
 const TWENTY_QUESTIONS_INSTRUCTIONS='אדם אחד בוחר אדם, דמות, מקום או חפץ. האחרים שואלים שאלות כן/לא — עד 20 שאלות, או עד שמישהו מנחש.';
@@ -119,6 +120,8 @@ export function backfillBuiltinGames(games){
   for(const game of games){
     if(game.id==='game-airport-bingo')backfillBingo(game);
     // 0.9.3: the PO's reworded מזכיר לי text replaces the first draft on a trip that already holds it (a family's own text is kept)
+    // 0.9.4 (P94-P7): the PO's two round lines replace the first draft on a trip that already holds the game
+    if(game.id==='game-guess-moments'&&game.instructions===OLD_GUESS_MOMENTS_INSTRUCTIONS)game.instructions=GUESS_MOMENTS_INSTRUCTIONS;
     if(game.id==='game-remind-me'&&game.instructions===OLD_REMIND_ME_INSTRUCTIONS)game.instructions=REMIND_ME_INSTRUCTIONS;
     if(game.id==='game-20-questions'&&(!game.instructions||game.instructions===OLD_20Q_INSTRUCTIONS))game.instructions=TWENTY_QUESTIONS_INSTRUCTIONS;
     if(game.id!=='game-thailand-trivia')continue;

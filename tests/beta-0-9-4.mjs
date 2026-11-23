@@ -20,8 +20,8 @@ test('the game is a brand-new built-in: no AI, no quota -- pushed into every sav
   assert(entry&&entry.interactive===true&&entry.title==='ניחוש הרגעים'&&entry.items==='ללא ציוד'&&entry.participants==='4 ומעלה'&&entry.duration==='20–30 דקות');
   assert.equal(entry.onTheGo,undefined,'needs everybody together: not "בנסיעה"');
   assert.deepEqual({players:entry.playerIds,per:entry.sentencesPerPlayer,secs:entry.turnSeconds,assign:entry.teamAssignment,manual:entry.manualTeams,active:entry.activeSession,sessions:entry.sessions},{players:[],per:5,secs:60,assign:'random',manual:{A:[],B:[]},active:null,sessions:[]});
-  assert(entry.instructions.includes('סיבוב אחד בלי להגיד את המילים, סיבוב שני במילה אחת בלבד'));
-  const odSource=read('../src/operational-data.js');assert(!/game-guess-moments/.test(odSource.slice(odSource.indexOf('export function backfillBuiltinGames'),odSource.indexOf('const freshBuiltin='))),'no backfill');
+  assert(entry.instructions.includes('סיבוב אחד - לתאר את המשפט ללא שימוש במילים הספציפיות\nסיבוב שני - תיאור המשפט במילה אחת בלבד'),'P94-P7: the two round lines');
+  const odSource=read('../src/operational-data.js');const backfill=odSource.slice(odSource.indexOf('export function backfillBuiltinGames'),odSource.indexOf('const freshBuiltin='));assert((backfill.match(/game-guess-moments/g)||[]).length===1&&backfill.includes('OLD_GUESS_MOMENTS_INSTRUCTIONS'),'the only backfill is the instructions text of the first draft (P94-P7); no fields are added');
   const before={games:[{id:'game-road-story',title:'סיפור בהמשכים',favorite:true}],trip:{id:'t1'},items:[]};
   normalizeOperationalState(before);assert(before.games.some(game=>game.id===GUESS_MOMENTS_ID&&game.favorite===false),'pushed, not starred');
   const kept=normalizeOperationalState({games:[{...structuredClone(entry),sessions:[{id:'x'}],activeSession:{stage:'writing'}}],trip:{id:'t'},items:[]}).games.find(game=>game.id===GUESS_MOMENTS_ID);
@@ -106,7 +106,7 @@ test('timer: the turn ends exactly when the seconds run out, passes to the other
   assert.notEqual(currentSentence(t.session).id,currentSentence(scored).id,'the sentence on screen when time ran out is not shown straight away to the other team, but stays in the pool');assert(t.session.remaining1.includes(currentSentence(scored).id));
   const block=fn('gmTick');assert(block.includes('const left=Math.ceil((gmTurn.endsAt-Date.now())/1000)')&&block.includes('if(left<=0){')&&block.includes('endTurn(game.activeSession).session'),'the tick ends the turn at zero');
   assert(app.includes("gmTurn={endsAt:Date.now()+game.activeSession.turnSeconds*1000};gmStopTimer();gmTimerHandle=setInterval(gmTick,250)"),'"התחילו!" starts the countdown for turnSeconds');
-  assert(app.includes("<b class=\"gm-timer\">${clockText(seconds)}</b>"));
+  assert(app.includes("<b class=\"gm-timer${seconds<=GM_LOW_SECONDS?' gm-low':''}\">${clockText(seconds)}</b>"));
 });
 
 test('round 1 -> round 2: the pool is rebuilt IN FULL (even sentences already guessed), the score carries on, the turn order continues; "סיום הסיבוב" ends a round at once',()=>{
@@ -147,7 +147,7 @@ test('the end: a winner (or a tie), the shared winner animation naming the TEAM,
 test('screens: the setup rows and sub-page, the "who has the phone?" picker, write / review split, minimum four, the scoreboard bar',()=>{
   assert(app.includes('const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:1;'));
   assert(app.includes("row('משפטים לכל משתתף'")&&app.includes("row('זמן לכל תור',turnLabel(game.turnSeconds))")&&app.includes("row('חלוקה לקבוצות',game.teamAssignment==='manual'?'ידנית':'אקראית')"),'three rows beyond the participants row');
-  const setup=fn('gameSetupView');assert(setup.includes("isGm?'הגדרת משחק'")&&setup.includes("'game-setup-sentences','sentences'")&&setup.includes('data-action="game-setup-secs"')&&setup.includes('data-action="game-setup-assign"')&&setup.includes('data-assign="random"')&&setup.includes('data-assign="manual"')&&setup.includes('data-action="game-setup-team"')&&setup.includes('summaryLine(picked,draft.sentences,draft.secs)')&&setup.includes('manualTeamsValid(pickedIds,draft.teams)'),'sentences, seconds, random / manual teams (a two-column tap-to-assign list), the summary line; manual must be valid to save');
+  const setup=fn('gameSetupView');assert(setup.includes("isGm?'הגדרת משחק'")&&setup.includes("'game-setup-sentences','sentences'")&&setup.includes('data-action="game-setup-secs"')&&setup.includes('data-action="game-setup-assign"')&&setup.includes('data-assign="random"')&&setup.includes('data-assign="manual"')&&setup.includes('data-action="game-setup-team"')&&!setup.includes('data-team="A"')&&setup.includes('summaryLine(picked,draft.sentences,draft.secs)')&&setup.includes('manualTeamsValid(pickedIds,draft.teams)'),'sentences, seconds, random / manual teams (a two-column tap-to-assign list), the summary line; manual must be valid to save');
   const save=app.slice(app.indexOf("else if(action==='game-setup-save')"),app.indexOf("else if(action==='gm-new')"));assert(save.includes('game.sentencesPerPlayer=clampSentences(gameSetupDraft.sentences)')&&save.includes('game.turnSeconds=clampTurnSeconds(gameSetupDraft.secs)')&&save.includes("game.teamAssignment=gameSetupDraft.assignment==='manual'?'manual':'random'")&&save.includes('game.manualTeams='),'saved on the game');
   const home=fn('gmHomeView');assert(home.includes('players.length>=MIN_PLAYERS')&&home.includes('ניחוש הרגעים צריך לפחות ארבעה משתתפים')&&home.includes("${enough?'':' disabled'}"),'minimum four participants');
   const write=fn('gmWritingView');
@@ -193,6 +193,46 @@ test('P94-P2: a finished game lists its sentences and can be played again with t
   assert(app.includes('if(gmSentencesOpen)gmSentencesOpen=false;else if(gmHistoryId)gmHistoryId=null;')&&fn('gmReset').includes('gmSentencesOpen=false'),'back returns from the sentences page to the detail');
   assert(app.includes("else if(action==='gm-replay'){")&&app.includes('replaySession(record,'),'wired');
   assert(app.includes("confirm('להתחיל משחק חדש? המשחק שבאמצע יימחק ולא יישמר.')){gmReset();game.activeSession=next"),'asks before abandoning an unfinished game');
+});
+
+test('item 6: describer rotation over a LONG game (timeouts, correct answers, the round change): each team cycles through its members once, then repeats the same order -- nobody is skipped, for any team size',()=>{
+  const ids=['a','b','c','d','e','f','g','h','i','j'];
+  for(const players of [4,5,6,7,8,9,10]){
+    const who=ids.slice(0,players);let cur=startPlay(written(who,3),seeded(players*13));const seq={A:[],B:[]};
+    for(let turn=0;turn<80;turn++){
+      seq[cur.turnTeam].push(describerFor(cur));
+      const mix=turn%3;cur=(mix===0?endTurn(cur,seeded(turn+1)):mix===1?markCorrect(cur,seeded(turn+1)):endRound(cur,seeded(turn+1))).session;
+      if(mix!==0&&mix!==2){cur=endTurn(cur,seeded(turn+2)).session}
+      if(cur.round===2&&!cur.remaining2.length)break;
+    }
+    for(const key of ['A','B']){
+      const team=(key==='A'?startPlay(written(who,3),seeded(players*13)).teamA:startPlay(written(who,3),seeded(players*13)).teamB),n=team.ids.length,run=seq[key];
+      assert(run.length>=n*2,players+' players, team '+key+': enough turns to see two laps ('+run.length+')');
+      assert.deepEqual([...run.slice(0,n)].sort(),[...team.ids].sort(),players+' players, team '+key+': the first lap holds every member exactly once');
+      run.forEach((id,i)=>assert.equal(id,run[i%n],players+' players, team '+key+': turn '+i+' repeats the first-lap order'));
+    }
+  }
+});
+test('P94-P3..P8 and F5: red countdown (last 10 s), swipe between teams, celebration sound for a winner only, tie headline, the three copy changes, the sentence counter order',()=>{
+  // P3
+  assert(app.includes('const GM_LOW_SECONDS=10;')&&fn('gmTick').includes("clock.classList.toggle('gm-low',left<=GM_LOW_SECONDS)")&&/.gm-timer.gm-low{color:#FF5A5A}/.test(css),'the timer turns red at 10 seconds and below, in the first paint and on every tick');
+  // P4
+  const setup=fn('gameSetupView');assert(!setup.includes('data-team="A"')&&!setup.includes('data-team="B"')&&setup.includes('team-badge'),'one badge per participant instead of the two buttons');
+  assert(app.includes("addEventListener('pointerup'")&&app.includes('Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.5')&&/.team-row{[^}]*touch-action:pan-y/.test(css),'a horizontal swipe flips the team; vertical scrolling is left alone');
+  assert(fn('gmFlipTeam').includes("teams[from]=teams[from].filter(x=>x!==id);teams[to]=[...teams[to],id]"),'a participant is in exactly one team after a flip');
+  // P5
+  const fin=fn('gmFinish');assert(fin.includes("if(result.winner!=='tie')gmCelebrate();")&&fin.indexOf('gmCelebrate()')<fin.indexOf('fireWinner('),'the fanfare goes with the winner animation, never for a tie');
+  assert(fn('gmCelebrate').includes('createOscillator'));
+  // P6
+  assert(fn('gmEndView').includes("winner==='tie'?'ניצחון משותף!':"),'the tie headline matches the animation');
+  assert.equal(winnerText('tie'),'שתי הקבוצות','the history row keeps its own wording');
+  // P7, P8, F5
+  assert(rules.length>0&&read('../src/operational-data.js').includes('סיבוב אחד - לתאר את המשפט ללא שימוש במילים הספציפיות')&&read('../src/operational-data.js').includes('סיבוב שני - תיאור המשפט במילה אחת בלבד'));
+  assert(app.includes('שאר חברי הקבוצה מנחשים. הטיימר והמשפט הראשון יתחילו כשתלחצו "התחילו".')&&!app.includes('אפשר לא להקשיב'),'P94-P8');
+  assert(app.includes('משפט ${progress.written+1} מתוך ${progress.total}')&&!app.includes('<bdi dir="ltr">${progress.written+1}'),'F5: "משפט 2 מתוך 5" reads in order');
+  assert(/.game-description{[^}]*white-space:pre-line/.test(css),'the two round lines show on separate lines');
+  const old=normalizeOperationalState({games:[{id:'game-guess-moments',interactive:true,title:'ניחוש הרגעים',instructions:'כל משתתף כותב משפטים קצרים על רגעים מהטיול — דברים שקרו, מקומות יפים, רגעים מצחיקים. מתחלקים לשתי קבוצות: סיבוב אחד בלי להגיד את המילים, סיבוב שני במילה אחת בלבד.',activeSession:null,sessions:[]}]}).games.find(g=>g.id==='game-guess-moments');
+  assert(old.instructions.includes('סיבוב אחד - לתאר'),'a trip that holds the first draft gets the new text');
 });
 
 let failed=0;
