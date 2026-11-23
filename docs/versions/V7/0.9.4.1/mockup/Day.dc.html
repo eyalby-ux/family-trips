@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ציר הזמן · יום</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #216B50;outline-offset:2px}
+.ico{transform-box:fill-box;transform-origin:center}
+@keyframes fly{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(2px,-2px) rotate(-8deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-2px) rotate(6deg)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes wave{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes stir{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(33,107,80,.45)}100%{box-shadow:0 0 0 12px rgba(33,107,80,0)}}
+.live .ani-fly,a:hover .ani-fly{animation:fly 2.2s ease-in-out infinite}
+.live .ani-bob,a:hover .ani-bob{animation:bob 2s ease-in-out infinite}
+.live .ani-pop,a:hover .ani-pop{animation:pop 1.6s ease-in-out infinite}
+.live .ani-wave,a:hover .ani-wave{animation:wave 1.6s ease-in-out infinite}
+.live .ani-glow,a:hover .ani-glow{animation:glow 2s ease-in-out infinite}
+.live .ani-stir,a:hover .ani-stir{animation:stir 1.4s ease-in-out infinite}
+.ring{animation:ring 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" lang="he" style="width: 390px; height: 1380px; display: flex; flex-direction: column; padding: 20px 16px 0; background: #F5F7FA; color: #14223A; font-family: Heebo, system-ui, sans-serif">
+
+<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700">ציר הזמן</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #5B6676">תאילנד · <bdi>14–27</bdi> בדצמבר 2026</p>
+</div>
+</header>
+
+<nav aria-label="תצוגה" style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #E8EDF2">
+<a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #14223A; font-size: 15px; font-weight: 600">טיול</a>
+<a href="Week.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #14223A; font-size: 15px; font-weight: 600">שבוע</a>
+<a href="Day.dc.html" aria-current="page" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #14223A; color: #FFFFFF; font-size: 15px; font-weight: 600">יום</a>
+</nav>
+
+<div style="margin-top: 14px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{strip}}" as="s" hint-placeholder-count="7">
+<a href="Day.dc.html" style="min-height: 72px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; background: {{s.bg}}; color: {{s.ink}}">
+<span style="font-size: 12px; line-height: 1.2">{{s.wd}}</span>
+<span style="font-size: 19px; line-height: 1.15; font-weight: 700"><bdi>{{s.num}}</bdi></span>
+<span aria-hidden="true" style="height: 6px; display: flex; gap: 3px">
+<sc-for list="{{s.dots}}" as="x" hint-placeholder-count="2"><i style="width: 5px; height: 5px; border-radius: 50%; background: {{s.dot}}"></i></sc-for>
+</span>
+</a>
+</sc-for>
+</div>
+
+<div style="margin-top: 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+<div>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700">יום רביעי, <bdi>16</bdi> בדצמבר</h2>
+<p style="margin: 4px 0 0; font-size: 14px; color: #5B6676"><span style="display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; border-radius: 50%; background: #2F6B8F"></span>בנגקוק · יום 3 מתוך 14</p>
+</div>
+<span style="padding: 5px 12px; border-radius: 999px; background: #216B50; color: #FFFFFF; font-size: 13px; font-weight: 600">היום</span>
+</div>
+
+<div style="margin-top: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E3E9EF; border-radius: 16px">
+<span aria-hidden="true" style="width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #5B49B01F">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B49B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5M3 10h16a2 2 0 0 1 2 2v7M3 16h18M7 10v6"/></svg>
+</span>
+<div style="min-width: 0">
+<div style="font-size: 15px; font-weight: 600">הלילה · ריבר פארק, בנגקוק</div>
+<div style="margin-top: 1px; font-size: 13px; color: #5B6676">לילה אחרון בבנגקוק · צ'ק-אאוט מחר <bdi>11:00</bdi></div>
+</div>
+</div>
+
+<div style="margin-top: 18px">
+<sc-for list="{{entries}}" as="e" hint-placeholder-count="7">
+<sc-if value="{{e.isGap}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 50px 30px minmax(0, 1fr); column-gap: 10px; min-height: 36px">
+<div></div>
+<div style="position: relative"><div style="position: absolute; inset-inline-start: 14px; top: 0; bottom: 0; width: 2px; background: #D5DDE5"></div></div>
+<div style="display: flex; align-items: center; font-size: 13px; color: #5B6676">{{e.text}}</div>
+</div>
+</sc-if>
+<sc-if value="{{e.isItem}}" hint-placeholder-val="{{ true }}">
+<div class="{{e.cls}}" style="display: grid; grid-template-columns: 50px 30px minmax(0, 1fr); column-gap: 10px">
+<div style="padding-top: 9px">
+<div dir="ltr" style="text-align: end; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: {{e.timeInk}}">{{e.time}}</div>
+<div style="font-size: 12px; color: #5B6676">{{e.duration}}</div>
+</div>
+<div style="position: relative">
+<div style="position: absolute; inset-inline-start: 14px; top: {{e.lineTop}}; bottom: {{e.lineBottom}}; width: 2px; background: #D5DDE5"></div>
+<div class="{{e.ringCls}}" style="position: relative; margin-top: 6px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: {{e.color}}; opacity: {{e.circleOpacity}}">
+<svg class="ico {{e.anim}}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{e.path}}"/></svg>
+</div>
+<sc-if value="{{e.isDone}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; top: 24px; inset-inline-start: 18px; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #216B50; border: 2px solid #F5F7FA">
+<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+</span>
+</sc-if>
+</div>
+<div style="margin-bottom: 4px; padding: 11px 13px; min-width: 0; border-radius: 16px; background: {{e.cardBg}}; border: {{e.cardBorder}}; border-inline-start: 5px solid {{e.color}}; box-shadow: {{e.cardShadow}}">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div style="font-size: 16px; line-height: 1.3; font-weight: 600; color: {{e.titleInk}}">{{e.title}}</div>
+<sc-if value="{{e.isNext}}" hint-placeholder-val="{{ false }}">
+<span style="flex: none; padding: 2px 9px; border-radius: 999px; background: #216B50; color: #FFFFFF; font-size: 12.5px; font-weight: 600; white-space: nowrap">בעוד 40 דק׳</span>
+</sc-if>
+</div>
+<div style="margin-top: 4px; display: flex; align-items: center; gap: 5px; font-size: 13px; color: #5B6676">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><path d="M12 8v4"/></svg>
+<span>{{e.place}}</span>
+</div>
+<div style="margin-top: 6px; display: inline-block; padding: 1px 9px; border-radius: 999px; background: {{e.bg}}; font-size: 12.5px; font-weight: 500; color: #14223A">{{e.meta}}</div>
+<sc-if value="{{e.isNext}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<a href="Day.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; background: #216B50; color: #FFFFFF; font-size: 14px; font-weight: 600">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8z"/></svg>
+<span>ניווט</span>
+</a>
+<a href="Day.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF; border: 1px solid #CFD8E1; color: #14223A; font-size: 14px; font-weight: 600">פרטים</a>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</sc-for>
+</div>
+
+<a href="Day.dc.html" style="margin-top: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; border: 1px dashed #BCC8D4; border-radius: 16px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; color: #5B6676">מחר · יום חמישי, <bdi>17.12</bdi> · בדרך לצ'יאנג מאי</div>
+<div style="margin-top: 2px; font-size: 14px; font-weight: 600"><bdi>11:00</bdi> צ'ק-אאוט · <bdi>13:20</bdi> טיסה · <bdi>16:00</bdi> צ'ק-אין</div>
+</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+</a>
+
+<nav aria-label="ניווט ראשי" style="margin: auto -16px 0; padding: 8px 8px 14px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: #FFFFFF; border-top: 1px solid #E3E9EF">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<sc-if value="{{n.isPlus}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; justify-content: center">
+<span aria-label="הוספה" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #216B50; box-shadow: 0 6px 14px rgba(33, 107, 80, 0.3)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+</span>
+</span>
+</sc-if>
+<sc-if value="{{n.isTab}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; border-radius: 12px; background: {{n.bg}}; color: {{n.ink}}; font-size: 11.5px; font-weight: 600">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{n.ink}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.path}}"/></svg>
+<span>{{n.label}}</span>
+</span>
+</sc-if>
+</sc-for>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const K = {
+      boat: { anim: "ani-bob", path: "M12 3v11M12 5c3 1 5 4 6 9h-6M5 17h14l-2 3H7z", color: "#0B7C93", bg: "#0B7C931F" },
+      food: { anim: "ani-pop", path: "M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1-4 4-4 8 0 2 1 3 4 3", color: "#C23B33", bg: "#C23B3320" },
+      market: { anim: "ani-wave", path: "M3 9l2-5h14l2 5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8", color: "#B02A6F", bg: "#B02A6F1F" }
+    };
+    const item = (kind, state, time, duration, title, place, meta, first, last) => {
+      const k = K[kind], done = state === "done", next = state === "next";
+      return {
+        isItem: true, isGap: false, isDone: done, isNext: next,
+        time, duration, title, place, meta,
+        path: k.path, anim: k.anim, color: k.color, bg: k.bg,
+        cls: next ? "live" : "",
+        ringCls: next ? "ring" : "",
+        circleOpacity: done ? "0.55" : "1",
+        timeInk: done ? "#5B6676" : "#14223A",
+        titleInk: done ? "#5B6676" : "#14223A",
+        cardBg: done ? "#F0F3F7" : "#FFFFFF",
+        cardBorder: next ? "2px solid " + k.color : "1px solid #E3E9EF",
+        cardShadow: next ? "0 10px 24px rgba(20, 34, 58, 0.12)" : "none",
+        lineTop: first ? "22px" : "0",
+        lineBottom: last ? "auto" : "0"
+      };
+    };
+    const gap = text => ({ isGap: true, isItem: false, text });
+    const entries = [
+      item("boat", "done", "09:30", "שעתיים", "שוק צף", "דמנואן סדואק", "הושלם", true, false),
+      gap("נסיעה · 40 דק׳"),
+      item("food", "next", "12:30", "שעה וחצי", "ארוחת צהריים · סומטם", "סומטם נאם, סילום", "שולחן ל־5", false, false),
+      gap("נסיעה · 20 דק׳"),
+      item("market", "up", "15:00", "כ־3 שעות", "שוק צ'טוצ'אק", "צ'טוצ'אק, בנגקוק", "קניות ומזכרות", false, false),
+      gap("חזרה למלון · זמן פנוי כשעה"),
+      item("food", "up", "19:00", "שעתיים", "ארוחת ערב על הגג", "מסעדה על נהר צ'או פראיה", "הזמנה מאושרת", false, true)
+    ];
+    const dayDef = [["ב׳", 14, 2], ["ג׳", 15, 4], ["ד׳", 16, 4], ["ה׳", 17, 3], ["ו׳", 18, 2], ["ש׳", 19, 2], ["א׳", 20, 2]];
+    const strip = dayDef.map(([wd, num, n]) => {
+      const sel = num === 16;
+      return { wd, num: String(num), bg: sel ? "#14223A" : "#FFFFFF", ink: sel ? "#FFFFFF" : "#14223A", dot: sel ? "#FFFFFF" : "#8A97A8", dots: Array.from({ length: n }, () => 1) };
+    });
+    const nav = [
+      { isTab: true, label: "היום", path: "M3 11l9-8 9 8M5 10v10h14V10", ink: "#5B6676", bg: "transparent" },
+      { isTab: true, label: "ציר הזמן", path: "M9 6h11M9 12h11M9 18h6M4.5 6h.01M4.5 12h.01M4.5 18h.01", ink: "#216B50", bg: "#E6F4EC" },
+      { isPlus: true },
+      { isTab: true, label: "מרכז הטיול", path: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", ink: "#5B6676", bg: "transparent" },
+      { isTab: true, label: "אריזה", path: "M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2", ink: "#5B6676", bg: "transparent" }
+    ];
+    return { entries, strip, nav };
+  }
+}
+</script>
+</body>
+</html>

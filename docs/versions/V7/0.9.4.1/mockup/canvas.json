@@ -1,0 +1,17 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-23T20:00:00Z" },
+  "title": "Timeline Redesign",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 940, "title": "טיול — מבט על", "is_interactive": true },
+    "Week.dc.html": { "x": 470, "y": 0, "w": 390, "h": 1240, "title": "שבוע", "is_interactive": true },
+    "Day.dc.html": { "x": 940, "y": 0, "w": 390, "h": 1380, "title": "יום", "is_interactive": true }
+  },
+  "order": ["Main.dc.html", "Week.dc.html", "Day.dc.html"],
+  "notes": {
+    "t1": { "x": 0, "y": -260, "text": "ציר הזמן — טיול · שבוע · יום", "kind": "title1", "maxW": 1330 }
+  },
+  "designSystems": []
+}

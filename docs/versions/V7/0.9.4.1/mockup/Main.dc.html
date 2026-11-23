@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ציר הזמן · טיול</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #216B50;outline-offset:2px}
+.ico{transform-box:fill-box;transform-origin:center}
+@keyframes fly{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(2px,-2px) rotate(-8deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-2px) rotate(6deg)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes wave{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes stir{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(33,107,80,.5)}100%{box-shadow:0 0 0 10px rgba(33,107,80,0)}}
+.live .ani-fly,a:hover .ani-fly{animation:fly 2.2s ease-in-out infinite}
+.live .ani-bob,a:hover .ani-bob{animation:bob 2s ease-in-out infinite}
+.live .ani-pop,a:hover .ani-pop{animation:pop 1.6s ease-in-out infinite}
+.live .ani-wave,a:hover .ani-wave{animation:wave 1.6s ease-in-out infinite}
+.live .ani-glow,a:hover .ani-glow{animation:glow 2s ease-in-out infinite}
+.live .ani-stir,a:hover .ani-stir{animation:stir 1.4s ease-in-out infinite}
+.pulse{animation:pulse 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div dir="rtl" lang="he" style="width: 390px; height: 940px; display: flex; flex-direction: column; padding: 20px 16px 0; background: #F5F7FA; color: #14223A; font-family: Heebo, system-ui, sans-serif">
+
+<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700">ציר הזמן</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #5B6676">תאילנד · <bdi>14–27</bdi> בדצמבר 2026</p>
+</div>
+<a href="Day.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; background: #E6F4EC; color: #216B50; font-size: 14px; font-weight: 600">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#216B50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+<span>היום</span>
+</a>
+</header>
+
+<nav aria-label="תצוגה" style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #E8EDF2">
+<a href="Main.dc.html" aria-current="page" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #14223A; color: #FFFFFF; font-size: 15px; font-weight: 600">טיול</a>
+<a href="Week.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #14223A; font-size: 15px; font-weight: 600">שבוע</a>
+<a href="Day.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #14223A; font-size: 15px; font-weight: 600">יום</a>
+</nav>
+
+<div style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<div>
+<div style="font-size: 13px; color: #5B6676">היום · בנגקוק · עוד 11 ימים</div>
+<div style="margin-top: 1px; font-size: 24px; line-height: 1.15; font-weight: 700">יום 3 <span style="font-size: 16px; font-weight: 500; color: #5B6676">מתוך 14</span></div>
+</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
+<div style="min-width: 58px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 1px; border-radius: 12px; background: {{s.bg}}">
+<span style="display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{s.color}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.path}}"/></svg>
+<span>{{s.value}}</span>
+</span>
+<span style="font-size: 11.5px; color: #3F4B5C">{{s.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<section aria-label="לוח הטיול" style="margin-top: 12px; padding: 12px 8px 12px; background: #FFFFFF; border: 1px solid #E3E9EF; border-radius: 20px; box-shadow: 0 8px 24px rgba(20, 34, 58, 0.06)">
+<div style="padding: 0 8px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">דצמבר 2026</h2>
+<span style="font-size: 12.5px; color: #5B6676">הטיול: <bdi>14.12</bdi> – <bdi>27.12</bdi> · 14 ימים</span>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; font-size: 12px; font-weight: 600; color: #5B6676">
+<span>א׳</span><span>ב׳</span><span>ג׳</span><span>ד׳</span><span>ה׳</span><span>ו׳</span><span>ש׳</span>
+</div>
+
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="3">
+<div style="margin-top: 4px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7">
+<sc-if value="{{c.blank}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 82px"></div>
+</sc-if>
+<sc-if value="{{c.isDay}}" hint-placeholder-val="{{ true }}">
+<a href="Day.dc.html" class="{{c.cls}}" aria-label="{{c.aria}}" style="min-height: 82px; padding: 5px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 12px; background: {{c.bg}}">
+<span style="width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: {{c.numBg}}; color: {{c.numInk}}; font-size: 14px; font-weight: 700"><bdi>{{c.num}}</bdi></span>
+<span aria-hidden="true" style="width: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; opacity: {{c.chipOpacity}}">
+<sc-for list="{{c.kinds}}" as="k" hint-placeholder-count="3">
+<span style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: {{k.bg}}">
+<svg class="ico {{k.anim}}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{k.color}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{k.path}}"/></svg>
+</span>
+</sc-for>
+</span>
+</a>
+</sc-if>
+</sc-for>
+</div>
+<div aria-hidden="true" style="margin: 2px 0 6px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{w.bands}}" as="b" hint-placeholder-count="2">
+<div style="grid-column: {{b.col}}; height: 20px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: {{b.radius}}; background: {{b.hue}}; color: #FFFFFF; font-size: 11.5px; font-weight: 600; white-space: nowrap">{{b.label}}</div>
+</sc-for>
+</div>
+</sc-for>
+
+<div aria-label="מקרא" style="margin-top: 8px; padding: 10px 6px 0; display: flex; flex-wrap: wrap; gap: 5px; border-top: 1px solid #E9EEF3">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="8">
+<span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; background: {{l.bg}}; font-size: 12px; font-weight: 500">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{l.color}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{l.path}}"/></svg>
+<span>{{l.label}}</span>
+</span>
+</sc-for>
+</div>
+</section>
+
+<a href="Day.dc.html" class="live" style="margin-top: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 2px solid #C23B33; border-radius: 18px; box-shadow: 0 8px 20px rgba(20, 34, 58, 0.08)">
+<span aria-hidden="true" style="width: 42px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #C23B33">
+<svg class="ico ani-pop" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1-4 4-4 8 0 2 1 3 4 3"/></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 12.5px; color: #5B6676">הדבר הבא · היום <bdi>12:30</bdi></span>
+<span style="display: block; font-size: 16px; font-weight: 600">ארוחת צהריים · סומטם</span>
+</span>
+<span style="flex: none; padding: 3px 10px; border-radius: 999px; background: #216B50; color: #FFFFFF; font-size: 12.5px; font-weight: 600; white-space: nowrap">בעוד 40 דק׳</span>
+</a>
+
+<nav aria-label="ניווט ראשי" style="margin: auto -16px 0; padding: 8px 8px 14px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: #FFFFFF; border-top: 1px solid #E3E9EF">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<sc-if value="{{n.isPlus}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; justify-content: center">
+<span aria-label="הוספה" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #216B50; box-shadow: 0 6px 14px rgba(33, 107, 80, 0.3)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+</span>
+</span>
+</sc-if>
+<sc-if value="{{n.isTab}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; border-radius: 12px; background: {{n.bg}}; color: {{n.ink}}; font-size: 11.5px; font-weight: 600">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{n.ink}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.path}}"/></svg>
+<span>{{n.label}}</span>
+</span>
+</sc-if>
+</sc-for>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const K = {
+      flight: { label: "טיסה", anim: "ani-fly", path: "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z", color: "#1F5FA8", bg: "#1F5FA81F" },
+      hotel: { label: "לינה", anim: "ani-glow", path: "M3 19V5M3 10h16a2 2 0 0 1 2 2v7M3 16h18M7 10v6", color: "#5B49B0", bg: "#5B49B01F" },
+      culture: { label: "תרבות", anim: "ani-glow", path: "M3 21h18M5 21V11M19 21V11M9 21v-5h6v5M12 3l9 6H3z", color: "#9A6A0C", bg: "#C58A1426" },
+      wildlife: { label: "טבע", anim: "ani-pop", path: "M8.5 9.5h.01M15.5 9.5h.01M5 13.5h.01M19 13.5h.01M12 12c-3 0-5 3-5 5.5 0 1.5 1.5 2 3 1.5 1-.3 1.5-.5 2-.5s1 .2 2 .5c1.5.5 3 0 3-1.5 0-2.5-2-5.5-5-5.5z", color: "#2A7D44", bg: "#2A7D441F" },
+      jeep: { label: "טבע", anim: "ani-wave", path: "M4 16l1.5-5h13L20 16M3 16h18v3H3zM7 19v1.5M17 19v1.5M9 11l1-3h4l1 3", color: "#2A7D44", bg: "#2A7D441F" },
+      boat: { label: "מים", anim: "ani-bob", path: "M12 3v11M12 5c3 1 5 4 6 9h-6M5 17h14l-2 3H7z", color: "#0B7C93", bg: "#0B7C931F" },
+      food: { label: "אוכל", anim: "ani-pop", path: "M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1-4 4-4 8 0 2 1 3 4 3", color: "#C23B33", bg: "#C23B3320" },
+      cooking: { label: "אוכל", anim: "ani-stir", path: "M6 14a4 4 0 0 1 2-7.4 4 4 0 0 1 8 0A4 4 0 0 1 18 14v6H6zM6 17h12", color: "#C23B33", bg: "#C23B3320" },
+      market: { label: "קניות", anim: "ani-wave", path: "M3 9l2-5h14l2 5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8", color: "#B02A6F", bg: "#B02A6F1F" },
+      wellness: { label: "פינוק", anim: "ani-pop", path: "M12 20c-4-1-7-4-8-9 3 0 5 1 8 5 3-4 5-5 8-5-1 5-4 8-8 9zM12 16c-2-3-2-7 0-11 2 4 2 8 0 11z", color: "#C2631C", bg: "#E07B3926" },
+      free: { label: "חופשי", anim: "ani-glow", path: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4", color: "#5B6676", bg: "#EEF1F5" }
+    };
+    const legend = ["flight", "hotel", "culture", "wildlife", "boat", "food", "market", "wellness"].map(k => K[k]);
+    const kindsByDay = {
+      14: ["flight", "hotel"], 15: ["culture", "food", "boat", "market"], 16: ["boat", "food", "market", "food"],
+      17: ["hotel", "flight", "hotel"], 18: ["wildlife", "food"], 19: ["culture", "wellness"], 20: ["cooking", "market"],
+      21: ["flight", "hotel"], 22: ["free"], 23: ["boat", "food"], 24: ["free"], 25: ["jeep", "food"], 26: ["free"], 27: ["hotel", "flight"]
+    };
+    const WD = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+    const TODAY = 16;
+    const CITIES = [
+      { name: "בנגקוק", hue: "#2F6B8F", from: 14, to: 16 },
+      { name: "צ'יאנג מאי", hue: "#9C4F6E", from: 17, to: 20 },
+      { name: "קו סמוי", hue: "#5E7A3A", from: 21, to: 27 }
+    ];
+    const cityOf = d => CITIES.findIndex(c => d >= c.from && d <= c.to);
+    const cell = (d, i) => {
+      if (d == null || !kindsByDay[d]) return { blank: true, isDay: false };
+      const today = d === TODAY, past = d < TODAY, free = kindsByDay[d][0] === "free";
+      return {
+        blank: false, isDay: true, num: String(d),
+        kinds: kindsByDay[d].map(k => K[k]),
+        cls: today ? "live" : "",
+        aria: WD[i] + " " + d + (free ? " · יום חופשי" : " · " + kindsByDay[d].length + " תוכניות"),
+        bg: today ? "#E6F4EC" : "transparent",
+        numBg: today ? "#216B50" : "transparent",
+        numInk: today ? "#FFFFFF" : past ? "#5B6676" : "#14223A",
+        chipOpacity: past ? "0.6" : "1"
+      };
+    };
+    const bandsOf = week => {
+      const out = [];
+      week.forEach((d, i) => {
+        if (d == null || !kindsByDay[d]) return;
+        const c = cityOf(d), last = out[out.length - 1];
+        if (last && last.c === c && last.end === i - 1) { last.end = i; last.lastDay = d; }
+        else out.push({ c, start: i, end: i, firstDay: d, lastDay: d });
+      });
+      return out.map(s => {
+        const city = CITIES[s.c], span = s.end - s.start + 1;
+        const rs = s.firstDay === city.from, re = s.lastDay === city.to;
+        const r = n => (n ? "10px" : "0");
+        return { col: (s.start + 1) + " / span " + span, hue: city.hue, label: span >= 3 ? city.name : "", radius: [r(re), r(rs), r(rs), r(re)].join(" ") };
+      });
+    };
+    const rowsOfDays = [[13, 14, 15, 16, 17, 18, 19], [20, 21, 22, 23, 24, 25, 26], [27, null, null, null, null, null, null]];
+    const weeks = rowsOfDays.map(w => ({ cells: w.map(cell), bands: bandsOf(w) }));
+    const stats = [
+      { value: "4", label: "טיסות", path: K.flight.path, color: K.flight.color, bg: K.flight.bg },
+      { value: "3", label: "מלונות", path: K.hotel.path, color: K.hotel.color, bg: K.hotel.bg },
+      { value: "3", label: "חופשיים", path: K.free.path, color: K.free.color, bg: K.free.bg }
+    ];
+    const nav = [
+      { isTab: true, label: "היום", path: "M3 11l9-8 9 8M5 10v10h14V10", ink: "#5B6676", bg: "transparent" },
+      { isTab: true, label: "ציר הזמן", path: "M9 6h11M9 12h11M9 18h6M4.5 6h.01M4.5 12h.01M4.5 18h.01", ink: "#216B50", bg: "#E6F4EC" },
+      { isPlus: true },
+      { isTab: true, label: "מרכז הטיול", path: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", ink: "#5B6676", bg: "transparent" },
+      { isTab: true, label: "אריזה", path: "M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2", ink: "#5B6676", bg: "transparent" }
+    ];
+    return { weeks, legend, stats, nav };
+  }
+}
+</script>
+</body>
+</html>
