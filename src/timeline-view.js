@@ -34,7 +34,20 @@ export const stayList=items=>(items||[]).filter(isStay).sort((a,b)=>String(a.sta
 // Muted hues for stays (distinct from the colours the kinds use for their dots).
 export const STAY_HUES=['#2F6B8F','#6E5A8C','#9C4F6E','#3E7D7A','#5B5F97','#7B6A45'];
 export const stayHue=(stays,stay)=>STAY_HUES[Math.max(0,stays.findIndex(candidate=>candidate.id===stay.id))%STAY_HUES.length];
-export const KIND_COLOURS={flight:'#123F42',car:'#5E7A3A',activity:'#C86442',restaurant:'#8A6A2F',shoppingPlace:'#1A7F8E',hotel:'#6E5A8C'};
+// 0.9.4.1: one icon + colour + motion per category (replaces KIND_COLOURS, a colour per type). Phase A maps the existing item types; the
+// generic activity colour is amber (#946200: 4.27:1 icon on its tint, 5.24:1 white on it) because the earlier red-orange sat next to food.
+// `tint` is the chip background; `anim` names a CSS motion (it only plays on hover / focus and for today and the next item).
+export const CATEGORY={
+  flight:{label:'טיסה',color:'#1F5FA8',tint:'#1F5FA81F',anim:'ani-fly',path:'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'},
+  hotel:{label:'לינה',color:'#5B49B0',tint:'#5B49B01F',anim:'ani-glow',path:'M3 19V5M3 10h16a2 2 0 0 1 2 2v7M3 16h18M7 10v6'},
+  activity:{label:'אטרקציה',color:'#946200',tint:'#94620026',anim:'ani-pop',path:'M3 20 9 9l4 7 2.5-3.5L21 20z'},
+  food:{label:'אוכל',color:'#C23B33',tint:'#C23B3320',anim:'ani-pop',path:'M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1-4 4-4 8 0 2 1 3 4 3'},
+  market:{label:'קניות',color:'#B02A6F',tint:'#B02A6F1F',anim:'ani-wave',path:'M3 9l2-5h14l2 5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8'},
+  transport:{label:'תחבורה',color:'#4A5A6A',tint:'#4A5A6A1F',anim:'ani-wave',path:'M4 16l1.5-5h13L20 16M3 16h18v3H3zM7 19v1.5M17 19v1.5M9 11l1-3h4l1 3'},
+  free:{label:'יום חופשי',color:'#5B6676',tint:'#EEF1F5',anim:'ani-glow',path:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'}
+};
+const TYPE_CATEGORY={flight:'flight',hotel:'hotel',car:'transport',restaurant:'food',shoppingPlace:'market',activity:'activity'};
+export const categoryOf=item=>TYPE_CATEGORY[item?.type]||'activity';
 
 // The bands one week row needs: grid columns 1..7 (Sunday = 1), and whether each end is the stay's real start / end (rounded) or the
 // week simply continuing (square).
@@ -106,4 +119,111 @@ export function shiftTimeline(cursor,mode,direction){
   if(mode==='week')return addDays(cursor,7*direction);
   const base=at(cursor);
   return keyOf(new Date(base.getFullYear(),base.getMonth()+direction,1));
+}
+
+// ---- 0.9.4.1: the redesigned views (trip calendar, week matrix, day timeline). Pure: every function takes its dates / clock as arguments.
+
+// Sunday-first week rows that contain trip days; every cell is a date key (the UI blanks the days outside the trip).
+export function tripWeekRows(trip){
+  const start=trip?.startDate,end=trip?.endDate;
+  if(!start||!end||end<start)return [];
+  const rows=[];
+  for(let key=addDays(start,-at(start).getDay());key<=end;key=addDays(key,7))rows.push(Array.from({length:7},(_,index)=>addDays(key,index)));
+  return rows;
+}
+// The trip view shows the whole trip when it covers at most this many week rows; a longer trip pages by calendar month (the arrows).
+export const TRIP_GRID_MAX_ROWS=4;
+export function calendarRows(mode,trip,cursor){
+  const base=at(cursor||trip?.startDate||keyOf(new Date()));
+  if(mode==='all'){const rows=tripWeekRows(trip);if(rows.length&&rows.length<=TRIP_GRID_MAX_ROWS)return {rows,paged:false}}
+  return {rows:monthWeeks(base.getFullYear(),base.getMonth()),paged:true};
+}
+// Which part of the day a time belongs to: no time or before 12:00 = morning, 12:00-16:59 = noon, 17:00 on = evening.
+export function dayPart(time){
+  if(!time)return 'morning';
+  const hour=Number(String(time).slice(0,2));
+  return hour<12?'morning':hour<17?'noon':'evening';
+}
+export const DAY_PARTS=['morning','noon','evening'];
+// A week as 7 rows of three part-of-day cells: the earliest entry of the slot and how many more share it.
+export function weekMatrix(items,weekStart){
+  return Array.from({length:7},(_,index)=>{
+    const key=addDays(weekStart,index),entries=dayEntries(items,key),slots=DAY_PARTS.map(()=>[]);
+    for(const entry of entries)slots[DAY_PARTS.indexOf(dayPart(entry.time))].push(entry);
+    return {key,entries,cells:slots.map(list=>list.length?{entry:list[0],more:list.length-1}:null)};
+  });
+}
+// Up to `max` category chips for a day; past the cap the last slot becomes a "+N".
+export function dayChips(entries,max=4){
+  const cats=entries.map(entry=>categoryOf(entry.item));
+  return cats.length<=max?{cats,more:0}:{cats:cats.slice(0,max-1),more:cats.length-(max-1)};
+}
+// "45 דק׳", "שעה", "שעה וחצי", "שעתיים", "3 שע׳", "2 שע׳ 10 דק׳".
+export function durationText(minutes){
+  const total=Math.round(minutes);
+  if(!(total>0))return '';
+  const hours=Math.floor(total/60),rest=total%60;
+  if(!hours)return `${rest} דק׳`;
+  if(rest===0)return hours===1?'שעה':hours===2?'שעתיים':`${hours} שע׳`;
+  if(rest===30)return hours===1?'שעה וחצי':`${hours} שע׳ וחצי`;
+  return `${hours} שע׳ ${rest} דק׳`;
+}
+const minutesOf=time=>/^\d\d:\d\d$/.test(time||'')?Number(time.slice(0,2))*60+Number(time.slice(3,5)):null;
+// How long an event lasts, when it has a start and an end time on the same day.
+export function entryMinutes(entry){
+  if(entry?.role!=='item')return null;
+  const {startAt,endAt}=entry.item;
+  if(!hasTime(startAt)||!hasTime(endAt)||dayOf(startAt)!==dayOf(endAt))return null;
+  const minutes=minutesOf(timeText(endAt))-minutesOf(timeText(startAt));
+  return minutes>0?minutes:null;
+}
+// Free time after each entry (array of length n-1): only when this entry has a known end and the next one a start, and the gap is 20+ minutes.
+export function dayGaps(entries){
+  return entries.slice(0,-1).map((entry,index)=>{
+    const next=entries[index+1],duration=entryMinutes(entry),start=minutesOf(entry.time),upcoming=minutesOf(next.time);
+    if(duration===null||start===null||upcoming===null)return null;
+    const gap=upcoming-(start+duration);
+    return gap>=20?gap:null;
+  });
+}
+// done / next / upcoming for each entry of `key`; only today has done and next. `now` is a Date.
+export function entryStates(entries,key,now=new Date()){
+  if(key!==keyOf(now))return entries.map(()=> 'upcoming');
+  const nowMin=now.getHours()*60+now.getMinutes();
+  const nextIndex=entries.findIndex(entry=>{const minutes=minutesOf(entry.time);return minutes!==null&&minutes>=nowMin});
+  return entries.map((entry,index)=>{
+    if(index===nextIndex)return 'next';
+    const minutes=minutesOf(entry.time);
+    return minutes!==null&&minutes<nowMin?'done':'upcoming';
+  });
+}
+// The next entry from now on inside the trip: later today, else the first entry of the next day that has one.
+export function nextEntry(items,trip,now=new Date()){
+  const todayKey=keyOf(now),nowMin=now.getHours()*60+now.getMinutes(),end=trip?.endDate;
+  if(!end)return null;
+  let key=trip.startDate&&todayKey<trip.startDate?trip.startDate:todayKey;
+  for(let guard=0;key<=end&&guard<400;guard++,key=addDays(key,1)){
+    const entries=dayEntries(items,key).filter(entry=>key!==todayKey||(minutesOf(entry.time)!==null&&minutesOf(entry.time)>=nowMin));
+    if(entries.length)return {entry:entries[0],key,isToday:key===todayKey};
+  }
+  return null;
+}
+// Where "today" stands against the trip: before (days until it starts), during (day N of M, days left), after.
+export function tripProgress(trip,todayKey){
+  if(!trip?.startDate||!trip?.endDate)return {phase:'none'};
+  const total=daysBetween(trip.startDate,trip.endDate)+1;
+  if(todayKey<trip.startDate)return {phase:'before',total,until:daysBetween(todayKey,trip.startDate)};
+  if(todayKey>trip.endDate)return {phase:'after',total};
+  const day=daysBetween(trip.startDate,todayKey)+1;
+  return {phase:'during',total,day,left:total-day};
+}
+// A day inside the trip with nothing on it: no event, no check-in or check-out.
+export const isFreeDay=(items,key)=>dayEntries(items,key).length===0;
+// The three tiles of the trip view: flights, hotel stays, free days.
+export function tripStats(items,stays,trip){
+  const dated=(items||[]).filter(item=>item.startAt&&!['none','entire'].includes(item.schedule));
+  const flights=dated.filter(item=>item.type==='flight'&&(!trip?.startDate||dayOf(item.startAt)>=trip.startDate)&&(!trip?.endDate||dayOf(item.startAt)<=trip.endDate)).length;
+  let free=0;
+  if(trip?.startDate&&trip?.endDate)for(let key=trip.startDate;key<=trip.endDate;key=addDays(key,1))if(isFreeDay(items,key))free++;
+  return {flights,hotels:(stays||[]).filter(stay=>stay.type==='hotel').length,free};
 }

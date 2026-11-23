@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {normalizeTaskLink,shoppingOwnerLabel} from '../src/operational-data.js';
 import {DOC_FILTERS,documentCounts,documentFlags,documentMatchesFilter,documentSummary} from '../src/documents.js';
-import {KIND_COLOURS,STAY_HUES,addDays,dayEntries,daysBetween,isStay,monthWeeks,nightStay,ribbonRange,ribbonRows,shiftTimeline,stayHue,stayList,timeText,weekBands} from '../src/timeline-view.js';
+import {CATEGORY,STAY_HUES,addDays,dayEntries,daysBetween,isStay,monthWeeks,nightStay,ribbonRange,ribbonRows,shiftTimeline,stayHue,stayList,timeText,weekBands} from '../src/timeline-view.js';
 import {ITEM_TYPES,ITEM_TYPE_PLURALS} from '../src/ingestion.js';
 import {normalizeThaiPua} from '../src/text-normalize.js';
 
@@ -197,24 +197,22 @@ test('P3-F15 logic: month grid, stay bands, day entries, the night, the ribbon, 
   assert.equal(shiftTimeline('2026-10-09','day',1),'2026-10-10');assert.equal(shiftTimeline('2026-10-09','week',-1),'2026-10-02');
   assert.equal(shiftTimeline('2026-10-09','month',1),'2026-11-01');assert.equal(shiftTimeline('2026-12-09','all',1),'2027-01-01');assert.equal(shiftTimeline('2026-01-31','month',-1),'2025-12-01');
   assert.equal(addDays('2026-10-31',1),'2026-11-01');assert.equal(daysBetween('2026-10-05','2026-10-07'),2);
-  assert.equal(KIND_COLOURS.flight,'#123F42');
+  assert.equal(CATEGORY.flight.color,'#1F5FA8','0.9.4.1: the colour table is CATEGORY (KIND_COLOURS is gone)');
 });
 
-test('P3-F15 wiring: mode control, calendar on top, day agenda / ribbon below, aligned columns',()=>{
+test('P3-F15 wiring (0.9.4.1 redesign): header + mode control, trip calendar / week matrix / day timeline',()=>{
   const view=fn('timeline');
-  assert(view.indexOf('${control}${timelineCalendar(items,stays)}')>0&&view.includes("state.timelineMode==='day'?tlDayView(items,stays):tlRibbon(items,stays)"),'the calendar is always shown, above the view');
-  assert(app.includes("const TL_MODES=[['day','יום'],['week','שבוע'],['month','חודש'],['all','כל הטיול']];"));
-  assert(view.includes('aria-pressed="${state.timelineMode===mode}"'));
+  assert(view.includes('${tlHead(modes)}')&&view.includes("state.timelineMode==='day'?tlDayView(items,stays):state.timelineMode==='week'?tlWeekView(items,stays)"),'the view follows the mode');
+  assert(app.includes("const TL_MODES=[['all','טיול'],['month','חודש'],['week','שבוע'],['day','יום']];"));
+  assert(fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'));
   const calendar=fn('timelineCalendar');
-  assert(calendar.includes('weekBands(stays,week)')&&calendar.includes('class="tl-band')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?'today':''}")&&calendar.includes("${chosen?'chosen':''}")&&calendar.includes('shaded'),'bands, legend, today ring, chosen day, shaded week');
+  assert(calendar.includes('weekBands(stays,week)')&&calendar.includes('class="tl-band')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?' today live':''}")&&calendar.includes('calendarRows(mode,trip,cursor)'),'bands, legend, today, the trip rows');
   assert(calendar.includes('data-action="calendar-date"'),'tapping a day opens it in יום');
   const day=fn('tlDayView');
-  assert(day.includes('class="ag-time')&&day.includes('dir="ltr"')&&day.includes('class="ag-line"')&&day.includes('ag-card')&&day.includes('לינה')&&day.includes('ללא לינה מתוכננת')&&day.includes('relativeTimeLabel(item.startAt)'),'time column, dot + line, cards, tonight, the next item');
-  const ribbon=fn('tlRibbon');
-  assert(ribbon.includes('class="rb-time" dir="ltr"')&&ribbon.includes('אין תוכניות')&&ribbon.includes('ימים ללא תוכניות')&&ribbon.includes('collapse:mode===\'all\'')&&ribbon.includes('יום חופשי'));
-  assert.match(css,/\.ag-time\{[^}]*font-variant-numeric:tabular-nums;text-align:left/);assert.match(css,/\.tl-agenda\{display:grid;grid-template-columns:50px 14px minmax\(0,1fr\)/);
-  assert.match(css,/\.rb-row\{display:grid;grid-template-columns:56px 22px minmax\(0,1fr\)/);assert.match(css,/\.rb-time\{width:40px;flex:0 0 40px;font-variant-numeric:tabular-nums;text-align:left\}/);
-  assert.match(css,/\.tl-modes button\[aria-pressed="true"\]\{background:var\(--ink\);color:#fff\}/);assert.match(css,/\.tl-cell\{min-height:44px/);
+  assert(day.includes('class="dy-time" dir="ltr"')&&day.includes('dy-rail')&&day.includes('dy-card')&&day.includes('לינה')&&day.includes('ללא לינה מתוכננת')&&day.includes('relativeTimeLabel('),'time column, rail, cards, tonight, the next item');
+  assert(/.dy-time{[^}]*font-variant-numeric:tabular-nums;text-align:left/.test(css)&&css.includes('.dy-row{display:grid;grid-template-columns:50px 30px minmax(0,1fr)'),'day timeline columns');
+  assert(css.includes('.wk-parts,.wk-row{display:grid;grid-template-columns:50px repeat(3,minmax(0,1fr))'),'week matrix columns');
+  assert(css.includes('.tl-modes button[aria-pressed="true"]{background:var(--ink);color:#fff}')&&css.includes('.tl-cell{min-height:82px'),'mode control, trip cell');
   assert(app.includes("state.timelineCursor=shiftTimeline(state.timelineCursor,state.timelineMode,Number(button.dataset.dir))"));
 });
 

@@ -150,8 +150,8 @@ test('S7: empty states are an icon + headline + line; loading content is a skele
   const code=app.split('\n').filter(line=>!line.trim().startsWith('//')).join('\n');
   for(const english of ['<h2>Timeline</h2>','<h3>Calendar</h3>','<h2>Trip Center</h2>','Games / Activities'])assert(!code.includes(english),english);
   assert(!code.includes('✕</button>')&&code.includes("${tabler('x')}</button>"),'the dialog close is a line icon, not a text glyph');
-  const nav=fn('timelineCalendar');
-  assert(nav.includes("tabler(name).replace('class=\"ti\"','class=\"ti icon-directional\"')")&&nav.includes("arrow(-1,'chevleft')")&&!nav.includes('>הקודם<')&&!nav.includes('>הבא<'),'the period arrows are mirrored icons');
+  const nav=app.slice(app.indexOf('const tlArrow='),app.indexOf('function tlEntryTitle('));
+  assert(nav.includes("tabler(dir<0?'chevleft':'chevron').replace('class=\"ti\"','class=\"ti icon-directional\"')")&&!nav.includes('>הקודם<')&&!nav.includes('>הבא<'),'the period arrows are mirrored icons'); // 0.9.4.1: the arrow helper is tlArrow
 });
 
 test('P22-F10 (follow-up): a long chosen file name can never widen the file box past its dialog',()=>{

@@ -1,0 +1,205 @@
+// Beta 0.9.4.1 -- the ציר הזמן redesign, Phase A (spec: docs/versions/V7/0.9.4.1/TIMELINE_REDESIGN_SPEC_V1.md). The pure view logic in src/timeline-view.js is tested by behavior;
+// the screens in v5-app.js / styles.css are asserted from source. UI only: no data, Firestore or rules change.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {CATEGORY,TRIP_GRID_MAX_ROWS,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayPart,durationText,entryMinutes,entryStates,isFreeDay,nextEntry,stayList,tripProgress,tripStats,tripWeekRows,weekMatrix,weekBands} from '../src/timeline-view.js';
+
+const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
+const app=read('../src/v5-app.js'),css=read('../src/styles.css'),pkg=JSON.parse(read('../package.json'));
+const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+const fn=name=>{const start=app.indexOf(`function ${name}(`);assert(start>-1,name);const end=app.indexOf('\n}\n',start);return app.slice(start,end>start?end:start+4000)};
+
+// the sample trip of the design: Sun 13 -> Sat 19, Sun 20 -> Sat 26, Sun 27 Dec 2026 (14-27 Dec)
+const TRIP={startDate:'2026-12-14',endDate:'2026-12-27'};
+const item=(id,type,startAt,extra={})=>({id,type,title:id,schedule:'single',startAt,...extra});
+const ITEMS=[
+  item('flight-out','flight','2026-12-14T07:30'),
+  item('hotel-bkk','hotel','2026-12-14T22:00',{schedule:'range',endAt:'2026-12-17T11:00'}),
+  item('palace','activity','2026-12-15T09:00',{endAt:'2026-12-15T11:00'}),
+  item('noodles','restaurant','2026-12-15T13:00'),
+  item('boat','activity','2026-12-15T16:00'),
+  item('market','shoppingPlace','2026-12-15T19:30'),
+  item('lunch','restaurant','2026-12-16T12:30',{endAt:'2026-12-16T14:00'}),
+  item('shop','shoppingPlace','2026-12-16T15:00'),
+  item('flight-cnx','flight','2026-12-17T13:20'),
+  item('hotel-cnx','hotel','2026-12-17T16:00',{schedule:'range',endAt:'2026-12-21T11:00'}),
+  item('rental','car','2026-12-21T12:00',{schedule:'range',endAt:'2026-12-27T10:00'}),
+  item('flight-home','flight','2026-12-27T19:20'),
+  item('insurance','insurance','2026-12-14',{schedule:'entire'})
+];
+const STAYS=stayList(ITEMS.filter(entry=>!['none','entire'].includes(entry.schedule)));
+
+// WCAG contrast and a colour-blindness simulation (Machado 2009, severity 1) -- the measurements behind the CATEGORY colours
+const rgb=hex=>[1,3,5].map(index=>parseInt(hex.slice(index,index+2),16));
+const lin=channel=>{channel/=255;return channel<=0.03928?channel/12.92:((channel+0.055)/1.055)**2.4};
+const luminance=color=>0.2126*lin(color[0])+0.7152*lin(color[1])+0.0722*lin(color[2]);
+const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+const over=(color,alpha,background=[255,255,255])=>color.map((channel,index)=>Math.round(channel*alpha+background[index]*(1-alpha)));
+const BLIND={
+  protan:[[0.152286,1.052583,-0.204868],[0.114503,0.786281,0.099216],[-0.003882,-0.048116,1.051998]],
+  deutan:[[0.367322,0.860646,-0.227968],[0.280085,0.672501,0.047413],[-0.011820,0.042940,0.968881]],
+  tritan:[[1.255528,-0.076749,-0.178779],[-0.078411,0.930809,0.147602],[0.004733,0.691367,0.303900]]
+};
+const simulate=(color,matrix)=>{const l=color.map(lin);return matrix.map(row=>{const v=Math.min(1,Math.max(0,row[0]*l[0]+row[1]*l[1]+row[2]*l[2]));return Math.round((v<=0.0031308?12.92*v:1.055*v**(1/2.4)-0.055)*255)})};
+const lab=color=>{const l=color.map(lin),x=(0.4124*l[0]+0.3576*l[1]+0.1805*l[2])/0.95047,y=0.2126*l[0]+0.7152*l[1]+0.0722*l[2],z=(0.0193*l[0]+0.1192*l[1]+0.9505*l[2])/1.08883,f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;return [116*f(y)-16,500*(f(x)-f(y)),200*(f(y)-f(z))]};
+const distance=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
+
+test('the category table: one icon, colour, tint and motion per category; the generic activity is amber, clearly apart from food and the rest (also colour-blind)',()=>{
+  assert.deepEqual(Object.keys(CATEGORY),['flight','hotel','activity','food','market','transport','free']);
+  assert.equal(new Set(Object.values(CATEGORY).map(category=>category.color)).size,7,'seven different colours');
+  for(const [key,category] of Object.entries(CATEGORY)){
+    assert(category.label&&category.path&&category.anim.startsWith('ani-'),key);
+    // the icon on its own tint (over white) is a graphic: 3:1
+    const tint=key==='free'?rgb(category.tint.slice(0,7)):over(rgb(category.color),parseInt(category.tint.slice(7,9),16)/255);
+    assert(contrast(rgb(category.color),tint)>=3,`${key} icon on its tint is at least 3:1`);
+  }
+  assert.equal(CATEGORY.activity.color,'#946200','amber');
+  assert(contrast([255,255,255],rgb(CATEGORY.activity.color))>=4.5,'white text on the amber stays readable');
+  for(const mode of ['normal','protan','deutan','tritan']){
+    const see=color=>mode==='normal'?rgb(color):simulate(rgb(color),BLIND[mode]);
+    for(const [key,category] of Object.entries(CATEGORY)){
+      if(key==='activity')continue;
+      assert(distance(see(CATEGORY.activity.color),see(category.color))>=10,`activity vs ${key} under ${mode}`);
+    }
+  }
+});
+
+test('categoryOf: every timeline type maps to a category; an unknown type falls back to the generic activity',()=>{
+  assert.deepEqual(['flight','hotel','car','restaurant','shoppingPlace','activity'].map(type=>categoryOf({type})),['flight','hotel','transport','food','market','activity']);
+  assert.equal(categoryOf({type:'something-new'}),'activity');assert.equal(categoryOf(null),'activity');
+});
+
+test('tripWeekRows: only the Sunday-first weeks that hold trip days; the trip view shows the whole trip up to 4 rows, then pages by month',()=>{
+  const rows=tripWeekRows(TRIP);
+  assert.equal(rows.length,3);assert.equal(rows[0][0],'2026-12-13');assert.equal(rows[0][6],'2026-12-19');assert.equal(rows[2][0],'2026-12-27');assert.equal(rows[2][6],'2027-01-02');
+  assert.deepEqual(tripWeekRows({}),[]);assert.deepEqual(tripWeekRows({startDate:'2026-12-14',endDate:'2026-12-13'}),[]);
+  assert.equal(TRIP_GRID_MAX_ROWS,4);
+  const whole=calendarRows('all',TRIP,'2026-12-16');assert.equal(whole.paged,false);assert.equal(whole.rows.length,3);
+  const long=calendarRows('all',{startDate:'2026-12-01',endDate:'2027-01-20'},'2026-12-16');
+  assert.equal(long.paged,true);assert.equal(long.rows.flat().filter(Boolean)[0],'2026-12-01','a long trip pages by calendar month');
+  assert.equal(calendarRows('month',TRIP,'2026-12-16').paged,true,'חודש reuses the same cells and bands, paged');
+});
+
+test('dayPart: no time and before 12:00 = morning, 12:00 to 16:59 = noon, 17:00 on = evening',()=>{
+  assert.deepEqual(['','06:00','11:59','12:00','16:59','17:00','23:30'].map(dayPart),['morning','morning','morning','noon','noon','evening','evening']);
+});
+
+test('weekMatrix: seven days, three parts; the earliest entry of a slot with "more" counting the rest',()=>{
+  const matrix=weekMatrix(ITEMS,'2026-12-13');
+  assert.equal(matrix.length,7);assert.equal(matrix[0].key,'2026-12-13');
+  const tuesday=matrix.find(row=>row.key==='2026-12-15');
+  assert.equal(tuesday.cells[0].entry.item.id,'palace');assert.equal(tuesday.cells[0].more,0);
+  assert.equal(tuesday.cells[1].entry.item.id,'noodles');assert.equal(tuesday.cells[1].more,1,'noodles 13:00 and the boat 16:00 share the noon slot');
+  assert.equal(tuesday.cells[2].entry.item.id,'market');
+  const monday=matrix.find(row=>row.key==='2026-12-14');
+  assert.equal(monday.cells[0].entry.item.id,'flight-out');assert.equal(monday.cells[1],null,'an empty slot is null');assert.equal(monday.cells[2].entry.role,'in','the check-in is an evening entry');
+  assert.equal(matrix[0].cells.every(cell=>cell===null),true,'the day before the trip is empty');
+});
+
+test('dayChips: up to 4 chips; a fifth item turns the last slot into "+N"',()=>{
+  const entries=count=>Array.from({length:count},(_,index)=>({item:{type:['flight','restaurant','activity','hotel','car','flight'][index]}}));
+  assert.deepEqual(dayChips(entries(4)),{cats:['flight','food','activity','hotel'],more:0});
+  assert.deepEqual(dayChips(entries(6)),{cats:['flight','food','activity'],more:3});
+  assert.deepEqual(dayChips([]),{cats:[],more:0});
+});
+
+test('durationText and entryMinutes: Hebrew durations, only from a real start and end on one day',()=>{
+  assert.deepEqual([20,45,60,90,120,150,180,130].map(durationText),['20 דק׳','45 דק׳','שעה','שעה וחצי','שעתיים','2 שע׳ וחצי','3 שע׳','2 שע׳ 10 דק׳']);
+  assert.equal(durationText(0),'');assert.equal(durationText(-5),'');
+  const entries=dayEntries(ITEMS,'2026-12-15');
+  assert.equal(entryMinutes(entries[0]),120,'palace 09:00-11:00');assert.equal(entryMinutes(entries[1]),null,'no end time');
+  assert.equal(entryMinutes({role:'in',item:ITEMS[1]}),null,'a check-in has no duration');
+});
+
+test('dayGaps (O2): free time only between a known end and the next start, 20 minutes or more; never a travel time',()=>{
+  assert.deepEqual(dayGaps(dayEntries(ITEMS,'2026-12-15')),[120,null,null],'the palace ends 11:00 and noodles start 13:00; noodles and the boat have no end time, so no gap after them');
+  assert.deepEqual(dayGaps(dayEntries(ITEMS,'2026-12-16')),[60],'lunch ends 14:00, the shop opens 15:00');
+  const closeBy=[{role:'item',time:'09:00',item:{startAt:'2026-12-16T09:00',endAt:'2026-12-16T10:00'}},{role:'item',time:'10:10',item:{startAt:'2026-12-16T10:10'}}];
+  assert.deepEqual(dayGaps(closeBy),[null],'10 minutes is not a gap');
+  assert.equal(dayGaps([]).length,0);
+  assert(!fn('tlDayView').includes('נסיעה'),'no travel time is invented');
+});
+
+test('entryStates: only today has done / next / upcoming; next is the first entry at or after now',()=>{
+  const entries=dayEntries(ITEMS,'2026-12-16');
+  assert.deepEqual(entryStates(entries,'2026-12-16',new Date('2026-12-16T11:50:00')),['next','upcoming']);
+  assert.deepEqual(entryStates(entries,'2026-12-16',new Date('2026-12-16T13:00:00')),['done','next']);
+  assert.deepEqual(entryStates(entries,'2026-12-16',new Date('2026-12-16T20:00:00')),['done','done'],'nothing left: all done, no next');
+  assert.deepEqual(entryStates(entries,'2026-12-16',new Date('2026-12-15T20:00:00')),['upcoming','upcoming'],'another day has no states');
+});
+
+test('nextEntry: later today, else the first entry of the next day with one; before the trip it is the first entry; after the trip nothing',()=>{
+  const later=nextEntry(ITEMS,TRIP,new Date('2026-12-16T11:50:00'));
+  assert.equal(later.entry.item.id,'lunch');assert.equal(later.isToday,true);assert.equal(later.key,'2026-12-16');
+  const rolled=nextEntry(ITEMS,TRIP,new Date('2026-12-16T20:00:00'));
+  assert.equal(rolled.key,'2026-12-17');assert.equal(rolled.isToday,false);assert.equal(rolled.entry.item.id,'hotel-bkk','the Bangkok check-out is the first entry of the 17th');
+  const before=nextEntry(ITEMS,TRIP,new Date('2026-12-01T09:00:00'));
+  assert.equal(before.key,'2026-12-14');assert.equal(before.entry.item.id,'flight-out');
+  assert.equal(nextEntry(ITEMS,TRIP,new Date('2026-12-28T09:00:00')),null,'after the trip');
+  assert.equal(nextEntry(ITEMS,{},new Date('2026-12-16T09:00:00')),null,'a trip without dates');
+});
+
+test('tripProgress, tripStats and free days (O5): before / during / after the trip',()=>{
+  assert.deepEqual(tripProgress(TRIP,'2026-12-10'),{phase:'before',total:14,until:4});
+  assert.deepEqual(tripProgress(TRIP,'2026-12-13'),{phase:'before',total:14,until:1});
+  assert.deepEqual(tripProgress(TRIP,'2026-12-16'),{phase:'during',total:14,day:3,left:11});
+  assert.deepEqual(tripProgress(TRIP,'2026-12-27'),{phase:'during',total:14,day:14,left:0});
+  assert.deepEqual(tripProgress(TRIP,'2026-12-28'),{phase:'after',total:14});
+  assert.equal(tripProgress({},'2026-12-16').phase,'none');
+  const strip=fn('tlStrip');
+  for(const copy of ['הטיול מתחיל מחר','הטיול מתחיל בעוד ${progress.until} ימים','הטיול הסתיים','עוד יום אחד','היום האחרון','עוד ${left} ימים'])assert(strip.includes(copy),copy);
+  const stats=tripStats(ITEMS,STAYS,TRIP);
+  assert.equal(stats.flights,3);assert.equal(stats.hotels,2,'a rental is a stay but not a hotel');
+  assert.equal(stats.free,isFreeDayCount());
+  assert.equal(isFreeDay(ITEMS,'2026-12-16'),false);assert.equal(isFreeDay(ITEMS,'2026-12-18'),true,'a middle day of a stay with nothing on it is free');
+});
+function isFreeDayCount(){let count=0;for(let day=14;day<=27;day++)if(isFreeDay(ITEMS,`2026-12-${String(day).padStart(2,'0')}`))count++;return count}
+
+test('stay bands over the trip weeks: continuous across the week boundary, rounded only at the real start and end',()=>{
+  const [first,second]=tripWeekRows(TRIP);
+  const bkk=weekBands(STAYS,first).find(band=>band.stay.id==='hotel-bkk');
+  assert.deepEqual([bkk.start,bkk.end,bkk.roundStart,bkk.roundEnd],[2,5,true,true],'14 to 17 Dec sits in the first row, both ends are real');
+  const cnx=weekBands(STAYS,first).find(band=>band.stay.id==='hotel-cnx'),cnx2=weekBands(STAYS,second).find(band=>band.stay.id==='hotel-cnx');
+  assert.deepEqual([cnx.start,cnx.end,cnx.roundStart,cnx.roundEnd],[5,7,true,false],'it carries on into the next week');
+  assert.deepEqual([cnx2.start,cnx2.end,cnx2.roundStart,cnx2.roundEnd],[1,2,false,true]);
+});
+
+test('wiring: the control, the three views, the next-up card, the "לכל הטיול" row and its sheet, the today button',()=>{
+  assert(app.includes("const TL_MODES=[['all','טיול'],['month','חודש'],['week','שבוע'],['day','יום']];"));
+  assert(!app.includes('function tlRibbon(')&&!app.includes('ribbonRows')&&!css.includes('.rb-row')&&!css.includes('.ag-card'),'the ribbon list and the old agenda are gone');
+  const view=fn('timeline');
+  assert(view.includes('tlTripView(items,stays)')&&view.includes('tlWeekView(items,stays)')&&view.includes('tlDayView(items,stays)'));
+  const calendar=fn('timelineCalendar');
+  assert(calendar.includes('band.end-band.start>=2')&&calendar.includes('<bdi>${esc(band.stay.title)}</bdi>'),'O4: a band shows the stay title only when it spans 3 days or more');
+  assert(calendar.includes('dayChips(entries)')&&calendar.includes("tlChip('free')"),'an icon chip per item; a free day shows the sun');
+  assert(fn('tlWeekView').includes('לינה אחת')&&fn('tlWeekView').includes('לינות'),'O4: the week subtitle counts nights');
+  assert(fn('tlNextCard').includes('nextEntry(items,state.trip,new Date())')&&fn('tlNextCard').includes('data-action="calendar-date"'),'the next-up card opens that day');
+  assert(fn('tlEntireRow').includes('לכל הטיול · ${entire.length}')&&fn('tlEntireRow').includes('data-action="timeline-entire"'),'O3');
+  assert(fn('timelineEntireModal').includes('entire.map(itemRow)'),'O3: the sheet lists the same rows the group showed');
+  assert(app.includes("if(state.modal.type==='timeline-entire')return timelineEntireModal();")&&app.includes("if(state.modal?.type==='timeline-entire')state.modal=null;state.view=view;"),'the sheet opens and a route closes it');
+  assert(app.includes("else if(action==='timeline-today'){state.calendarDate=today();state.timelineCursor=today();state.timelineMode='day';render()}"));
+  assert(fn('tlHead').includes('tlInTrip(todayKey)')&&fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'),'the today button only inside the trip');
+});
+
+test('Phase A only (O1): no activityKind, no item-form change, no data or rules change',()=>{
+  assert(!app.includes('activityKind'));
+  for(const path of ['../firestore.rules','../src/operational-data.js'])assert(!read(path).includes('activityKind'),path);
+});
+
+test('motion and colour rules: icons move only on hover / focus and for today and the next item; reduced motion stops everything; the green is the spec\'s',()=>{
+  for(const name of ['tl-fly','tl-bob','tl-pop','tl-wave','tl-glow','tl-ring'])assert(css.includes(`@keyframes ${name}`),name);
+  assert(css.includes(':is(.live,.tl-cell:hover,.tl-cell:focus-visible,.wk-row:hover,.wk-row:focus-visible,.dy-row:hover,.dy-row:focus-within) .ani-fly{animation:tl-fly'));
+  assert(css.includes('@media (prefers-reduced-motion:reduce){.timeline-card *{animation:none!important}}'));
+  assert(!/\.ico\{[^}]*animation/.test(css),'nothing animates at rest');
+  assert(css.includes('.tl-cell.today .tl-num{background:#216B50;color:#fff}')&&css.includes('.tl-cell{min-height:82px'));
+  assert(css.includes('.tl-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)'),'two to four modes share the row');
+  assert(css.includes('.tl-today{min-height:44px')&&css.includes('.tl-arrow{width:44px;height:44px'),'44px targets');
+  assert(contrast([255,255,255],rgb('#216B50'))>=4.5,'white on the today green');
+});
+
+test('the version is 0.9.4.1',()=>{assert.equal(pkg.version,'0.9.4.1')});
+
+let failed=0;
+for(const [name,run] of tests){try{await run();console.log(`PASS: ${name}`)}catch(error){failed++;console.error(`FAIL: ${name}\n  ${String(error.message).split('\n').slice(0,8).join('\n  ')}`)}}
+if(failed){console.error(`${failed} of ${tests.length} failed`);process.exit(1)}
+console.log(`All ${tests.length} Beta 0.9.4.1 tests passed`);
