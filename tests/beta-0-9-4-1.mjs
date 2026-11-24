@@ -300,10 +300,10 @@ test('QA P94.1-P3: a swipe moves a day or a week, never out of the trip, never o
   assert.equal(swipeCursor('all','2027-01-01',long,1),null,'not after the last month');assert.equal(swipeCursor('month','2027-01-01',long,-1),'2026-12-01');
   assert.equal(swipeCursor('month','2026-12-16',TRIP,1),null,'a one-month trip');assert.equal(swipeCursor('day','2026-12-16',{},1),'2026-12-17','a trip without dates is not limited');
   const drag=app.slice(app.indexOf("addEventListener('pointerdown'"),app.indexOf("addEventListener('pointerup',finishDrag)"));
-  assert(drag.includes("const tline=!timelineSwiping&&['all','month','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;"),'the day, week, month and paged trip views are drag areas, one drag at a time');
+  assert(drag.includes("const tline=!timelineSwiping&&['all','month','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;")&&drag.includes("const slider=tline?tline.querySelector('[data-timeline-slide]')||tline:null;"),'the views are drag areas, one drag at a time; only the date header moves');
   assert(drag.includes('Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)'),'a mostly vertical drag is not a swipe (the same rule as the tickets)');
-  assert(drag.includes("tline.style.transition='transform 180ms ease-out, opacity 180ms ease-out'")&&drag.includes("tline.style.transition=reduced?'none':'transform 160ms ease-out, opacity 160ms ease-out'"),'slide on 180ms, snap back 160ms: the ticket timings');
-  assert(drag.includes('swipeCursor(state.timelineMode,state.timelineCursor,state.trip,dx<0?1:-1)')&&drag.includes('Math.min(40,(slot||120)/3)'),'the ticket threshold; never out of the trip');
+  assert(drag.includes("slider.style.transition='transform 180ms ease-out, opacity 180ms ease-out'")&&drag.includes("slider.style.transition=reduced?'none':'transform 160ms ease-out, opacity 160ms ease-out'"),'slide on 180ms, snap back 160ms: the ticket timings');
+  assert(drag.includes('swipeCursor(state.timelineMode,state.timelineCursor,state.trip,dx>0?1:-1)')&&!drag.includes('state.trip,dx<0?1:-1)')&&drag.includes('Math.min(40,(slot||120)/3)'),'the ticket threshold; never out of the trip');
   assert(drag.includes('const edge=!swipeCursor(')&&drag.includes('dx*.25'),'resistance at the first and last day or week');
   assert(drag.includes('if(reduced){commit();return}')&&drag.includes('if(!reduced)timelineSlideIn('),'reduced motion: no animation');
   assert(app.includes('function timelineSlideIn(fromPx)')&&app.includes("view.style.opacity='.55'"),'the incoming view starts a slot aside at the ticket-neighbour opacity');
@@ -328,6 +328,15 @@ test('QA P94.1-F1 and the strip observations: visible vs bare arrows, no clipped
   assert(names.includes('20 לילות')&&!names.includes('5 לילות')&&!names.includes('2 לילות')&&names.includes('ללא לינה'),'only wide segments say their nights (the 12 nights with no hotel are wide)');
   assert(names.includes('<bdi dir="ltr">23–28</bdi></span>')&&!names.includes('21–23'),'5 nights of 39: the dates only; 2 nights: nothing');
 });
+test('QA swipe feedback: dragging right goes forward like the tickets; only the date header moves; the page never scrolls sideways',()=>{
+  assert(css.includes('.timeline-card{padding:12px 8px;overflow-x:clip}'),'the header slid aside is clipped, not scrolled to (the right swipe jumped)');
+  assert(render('day','2026-12-16').includes('<div class="dy-head" data-timeline-slide><div class="dy-strip"'),'day: the strip and the date header move');
+  assert(!/data-timeline-slide[^>]*>(?:(?!<div class="tl-night">).)*class="dy-row/.test(render('day','2026-12-16')),'the timeline of the day is not inside the moving part');
+  assert(render('week','2026-12-15').includes('class="tl-cal-head wk-head" data-timeline-slide'),'week: only the week header moves');
+  assert(render('month','2026-12-16').includes('<div class="tl-cal-head" data-timeline-slide>'),'month: only the month header moves');
+  assert(app.includes("document.querySelector('[data-timeline-swipe] [data-timeline-slide]')"),'the incoming header slides in');
+});
+
 test('Phase A only (O1): no activityKind, no item-form change, no data or rules change',()=>{
   assert(!app.includes('activityKind'));
   for(const path of ['../firestore.rules','../src/operational-data.js'])assert(!read(path).includes('activityKind'),path);

@@ -772,7 +772,7 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .row-main b.email{font-size:16px;font-weight:600;overflow-wrap:anywhere}
 /* Beta 0.8 Phase 3.1 (P3-F15): ציר הזמן -- mode control, month calendar with stay bands, day agenda, ribbon. */
 /* Beta 0.9.4.1: ציר הזמן redesign -- header + one mode control, then the trip calendar (bands + icon chips), the week matrix, or the day timeline. */
-.timeline-card{padding:12px 8px}
+.timeline-card{padding:12px 8px;overflow-x:clip}
 .tl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
 .tl-head h2{margin:0;font-size:26px;line-height:1.2}
 .tl-head p{margin:4px 0 0}
