@@ -618,27 +618,24 @@ function tlEntryTitle(entry){
   return entry.role==='in'?title:`סיום · ${title}`;
 }
 function tlHead(modes){
-  const trip=state.trip,todayKey=today();
+  const trip=state.trip;
   // the app header above already names the trip (QA P94.1-F4): only the dates here
   const sub=trip.startDate&&trip.endDate?`<bdi>${tlRange(trip.startDate,trip.endDate)}</bdi>`:'';
-  const pill=tlInTrip(todayKey)?`<button class="tl-today" type="button" data-action="timeline-today"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2"/></svg><span>היום</span></button>`:'';
+
   const control=`<div class="tl-modes" role="group" aria-label="תצוגה">${TL_MODES.filter(([mode])=>modes.includes(mode)).map(([mode,label])=>`<button type="button" data-action="timeline-mode" data-mode="${mode}" aria-pressed="${state.timelineMode===mode}">${label}</button>`).join('')}</div>`;
-  return `<div class="tl-head"><div><h2>ציר הזמן</h2>${sub?`<p class="muted small">${sub}</p>`:''}</div>${pill}</div>${control}`;
+  return `<div class="tl-head"><div><h2>ציר הזמן</h2>${sub?`<p class="muted small">${sub}</p>`:''}</div></div>${control}`;
 }
 // The strip above the calendar: where today stands in the trip, and the three counts.
 function tlStrip(items,stays){
   const trip=state.trip,progress=tripProgress(trip,today());
   if(progress.phase==='none')return '';
   const stats=tripStats(items,stays,trip);
-  let small,big;
-  if(progress.phase==='during'){
-    const stay=nightStay(stays,today())?.stay,left=progress.left;
-    small=[left===0?'':'<span>היום</span>',stay?`<bdi class="tl-clip">${esc(stay.title)}</bdi>`:'',`<span>${left===0?'היום האחרון':left===1?'עוד יום אחד':`עוד ${left} ימים`}</span>`].filter(Boolean).join('<span aria-hidden="true">·</span>');
-    big=`יום ${progress.day} <span>מתוך ${progress.total}</span>`;
-  }else if(progress.phase==='before'){small=trip.name?`<bdi class="tl-clip">${esc(trip.name)}</bdi>`:'';big=progress.until===1?'הטיול מתחיל מחר':`הטיול מתחיל בעוד ${progress.until} ימים`}
-  else{small=trip.name?`<bdi class="tl-clip">${esc(trip.name)}</bdi>`:'';big='הטיול הסתיים'}
+  let big;
+  if(progress.phase==='during')big=`יום ${progress.day} <span>מתוך ${progress.total}</span>`;
+  else if(progress.phase==='before')big=progress.until===1?'הטיול מתחיל מחר':`הטיול מתחיל בעוד ${progress.until} ימים`;
+  else big='הטיול הסתיים';
   const tile=(category,value,label)=>`<span class="tl-stat" style="background:${CATEGORY[category].tint}"><span class="tl-stat-n">${tlIcon(category,14)}${value}</span><span class="tl-stat-l">${label}</span></span>`;
-  return `<div class="tl-strip"><div class="tl-strip-text">${small?`<span class="muted small tl-strip-small">${small}</span>`:''}<b class="tl-strip-big">${big}</b></div><div class="tl-stats">${tile('flight',stats.flights,'טיסות')}${tile('hotel',stats.hotels,'מלונות')}${tile('free',stats.free,'חופשיים')}</div></div>`;
+  return `<div class="tl-strip"><div class="tl-strip-text"><b class="tl-strip-big">${big}</b></div><div class="tl-stats">${tile('flight',stats.flights,'טיסות')}${tile('hotel',stats.hotels,'מלונות')}${tile('free',stats.free,'חופשיים')}</div></div>`;
 }
 // The month-style calendar of the trip view (and of חודש): stays as labelled bands under their dates, an icon chip per item, one legend.
 function timelineCalendar(items,stays){
@@ -2771,7 +2768,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
     render();
   }
   else if(action==='timeline-shift'){state.timelineCursor=shiftTimeline(state.timelineCursor,state.timelineMode,Number(button.dataset.dir));render()}
-  else if(action==='timeline-today'){state.calendarDate=today();state.timelineCursor=today();state.timelineMode='day';render()}
+  // (the static "היום" button of the timeline header was removed -- PO 2026-11-24)
   else if(action==='timeline-entire'){state.modal={type:'timeline-entire'};render()}
   else if(action==='calendar-date'){state.calendarDate=button.dataset.date;state.timelineCursor=button.dataset.date;state.timelineMode='day';render()}
   else if(action==='open-source')await openSource(button.dataset.id);

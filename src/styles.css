@@ -776,15 +776,11 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .tl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
 .tl-head h2{margin:0;font-size:26px;line-height:1.2}
 .tl-head p{margin:4px 0 0}
-.tl-today{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:0;border-radius:999px;background:#E6F4EC;color:#216B50;font-size:14px;font-weight:600}
 .tl-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;margin-bottom:12px;border-radius:14px;background:#F2EEE9}
 .tl-modes button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:15px;font-weight:600}
 .tl-modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .tl-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .tl-strip-text{min-width:0;display:flex;flex-direction:column}
-.tl-strip-small{display:flex;gap:5px;min-width:0;white-space:nowrap}
-.tl-strip-small>span{flex:none}
-.tl-clip{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tl-strip-big{font-size:24px;line-height:1.15}
 .tl-strip-big span{font-size:16px;font-weight:500;color:var(--muted)}
 .tl-stats{display:flex;gap:6px;flex:none}

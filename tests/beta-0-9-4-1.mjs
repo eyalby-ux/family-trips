@@ -149,7 +149,8 @@ test('tripProgress, tripStats and free days (O5): before / during / after the tr
   assert.deepEqual(tripProgress(TRIP,'2026-12-28'),{phase:'after',total:14});
   assert.equal(tripProgress({},'2026-12-16').phase,'none');
   const strip=fn('tlStrip');
-  for(const copy of ['הטיול מתחיל מחר','הטיול מתחיל בעוד ${progress.until} ימים','הטיול הסתיים','עוד יום אחד','היום האחרון','עוד ${left} ימים'])assert(strip.includes(copy),copy);
+  for(const copy of ['הטיול מתחיל מחר','הטיול מתחיל בעוד ${progress.until} ימים','הטיול הסתיים','יום ${progress.day} <span>מתוך ${progress.total}</span>'])assert(strip.includes(copy),copy);
+  assert(!strip.includes('עוד ${left} ימים')&&!strip.includes('tl-strip-small'),'the "היום · … · עוד N ימים" line is gone (PO 2026-11-24)');
   const stats=tripStats(ITEMS,STAYS,TRIP);
   assert.equal(stats.flights,3);assert.equal(stats.hotels,2,'a rental is a stay but not a hotel');
   assert.equal(stats.free,isFreeDayCount());
@@ -187,13 +188,13 @@ test('wiring: the control, the three views, the next-up card, the "לכל הטי
   assert(fn('tlEntireRow').includes('לכל הטיול · ${entire.length}')&&fn('tlEntireRow').includes('data-action="timeline-entire"'),'O3');
   assert(fn('timelineEntireModal').includes('entire.map(itemRow)'),'O3: the sheet lists the same rows the group showed');
   assert(app.includes("if(state.modal.type==='timeline-entire')return timelineEntireModal();")&&app.includes("if(state.modal?.type==='timeline-entire')state.modal=null;state.view=view;"),'the sheet opens and a route closes it');
-  assert(app.includes("else if(action==='timeline-today'){state.calendarDate=today();state.timelineCursor=today();state.timelineMode='day';render()}"));
-  assert(fn('tlHead').includes('tlInTrip(todayKey)')&&fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'),'the today button only inside the trip');
+  assert(!app.includes('timeline-today')&&!css.includes('.tl-today{'),'the static "היום" button of the header is gone (QA F3, PO 2026-11-24)');
+  assert(!fn('tlHead').includes('tl-today')&&fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'),'the header has the title, the dates and the control only');
 });
 
-test('the today strip keeps "עוד N ימים" visible: only the stay title is clipped',()=>{
-  assert(css.includes('.tl-strip-small{display:flex;')&&css.includes('.tl-strip-small>span{flex:none}')&&css.includes('.tl-clip{min-width:0;overflow:hidden;text-overflow:ellipsis}'));
-  assert(fn('tlStrip').includes('<bdi class="tl-clip">'));
+test('the today strip is the big line and the counts only: no stay-and-days-left line, no trip name',()=>{
+  assert(!css.includes('.tl-strip-small')&&!css.includes('.tl-clip'));
+  assert(!fn('tlStrip').includes('tl-clip')&&!fn('tlStrip').includes('nightStay('));
 });
 
 test('the day timeline names its state variable `phase` consistently (a render-time ReferenceError in 0.9.4.1-f39a6132 slipped past the source pins)',()=>{
@@ -217,9 +218,9 @@ const RENDER_ITEMS=[...ITEMS,item('lunch-spot','restaurant','2026-12-16T12:30',{
 const noGarbage=html=>assert(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('[object'),'no NaN / undefined in the markup');
 test('render, trip view: header, today strip, the stays strip, the calendar with chips, tinted days and legend, the next-up card, the whole-trip row',()=>{
   const html=render('all','2026-12-14',RENDER_ITEMS);
-  assert(html.includes('<h2>ציר הזמן</h2>')&&html.includes('data-action="timeline-today"'));
+  assert(html.includes('<h2>ציר הזמן</h2>')&&!html.includes('timeline-today'));
   assert(!html.includes('תאילנד')&&html.includes('<bdi>14–27 בדצמבר 2026</bdi>'),'QA P94.1-F4: the app header already names the trip, so the timeline header carries only the dates');
-  assert(html.includes('יום 3 <span>מתוך 14</span>')&&html.includes('עוד 11 ימים')&&html.includes('>טיסות<')&&html.includes('>חופשיים<'));
+  assert(html.includes('יום 3 <span>מתוך 14</span>')&&!html.includes('עוד 11 ימים')&&html.includes('>טיסות<')&&html.includes('>חופשיים<'));
   assert.equal((html.match(/class="tl-week"/g)||[]).length,3,'three week rows');
   assert(/class="tl-cell[^"]* today live"/.test(html),'today is marked and may move');
   assert(html.includes('aria-label="יום רביעי, 16 בדצמבר, 3 תוכניות"'),'the day cell says what is on it');
@@ -352,7 +353,7 @@ test('motion and colour rules: icons move only on hover / focus and for today an
   assert(!/\.ico\{[^}]*animation/.test(css),'nothing animates at rest');
   assert(css.includes('.tl-cell.today .tl-num{background:#216B50;color:#fff}')&&css.includes('.tl-cell{min-height:58px'));
   assert(css.includes('.tl-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)'),'two to four modes share the row');
-  assert(css.includes('.tl-today{min-height:44px')&&css.includes('.tl-arrow{width:44px;height:44px'),'44px targets');
+  assert(css.includes('.tl-arrow{width:44px;height:44px'),'44px targets');
   assert(contrast([255,255,255],rgb('#216B50'))>=4.5,'white on the today green');
 });
 
