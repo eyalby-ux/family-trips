@@ -863,7 +863,8 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .wk-more{margin-inline-start:auto;padding:0 6px;border-radius:999px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:17px}
 .wk-title{font-size:13px;line-height:1.25;font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 /* day */
-.dy-swipe{touch-action:pan-y}
+.dy-swipe{touch-action:pan-y;user-select:none}
+.timeline-calendar.wk,.timeline-calendar[data-timeline-swipe]{user-select:none}
 .dy-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px}
 .dy-day{min-height:72px;padding:8px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink)}
 .dy-day span{font-size:12px;line-height:1.2}

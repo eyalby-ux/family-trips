@@ -261,5 +261,9 @@ export function swipeCursor(mode,cursor,trip,direction){
     const key=addDays(cursor,7*direction),[from,to]=ribbonRange('week',key);
     return (trip?.startDate&&to<trip.startDate)||(trip?.endDate&&from>trip.endDate)?null:key;
   }
+  if(mode==='month'||(mode==='all'&&calendarRows('all',trip,cursor).paged)){
+    const key=shiftTimeline(cursor,mode,direction);
+    return (trip?.startDate&&key.slice(0,7)<trip.startDate.slice(0,7))||(trip?.endDate&&key.slice(0,7)>trip.endDate.slice(0,7))?null:key;
+  }
   return null;
 }

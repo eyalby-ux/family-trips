@@ -40,7 +40,7 @@ const ACTIVE_TRIP_KEY='family-trips-active-trip';
 const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared'};
 const qrCollector=new MultipartQrCollector();
 let cameraStream=null,cameraTimer=null;
-let timelineSwipeStartX=null,timelineSwipeStartY=null;
+let timelineSwiping=false;
 let suppressClickUntil=0;
 // Captured synchronously on file selection so an unrelated render() (which replaces the
 // whole #app tree, including the <input type=file>) can never wipe the chosen file — the
@@ -668,7 +668,7 @@ function timelineCalendar(items,stays){
   const tripLine=mode==='all'&&trip.startDate&&trip.endDate?`<span class="tl-sub">הטיול: <bdi>${tlShort(trip.startDate)}</bdi> – <bdi>${tlShort(trip.endDate)}</bdi> · ${daysBetween(trip.startDate,trip.endDate)+1} ימים</span>`:'';
   const cursorMonth=cursor.slice(0,7),atFirst=Boolean(trip.startDate)&&cursorMonth<=trip.startDate.slice(0,7),atLast=Boolean(trip.endDate)&&cursorMonth>=trip.endDate.slice(0,7);
   const head=paged?`<div class="tl-cal-head">${tlArrow(-1,mode,atFirst)}<span class="tl-cal-title"><b>${label}</b>${tripLine}</span>${tlArrow(1,mode,atLast)}</div>`:`<div class="tl-cal-head solo"><b>${label}</b>${tripLine}</div>`;
-  return `<div class="timeline-calendar" data-timeline-calendar data-mode="${mode}">${head}<div class="tl-weekdays" aria-hidden="true">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(day=>`<span>${day}</span>`).join('')}</div>${rows}${legend}</div>`;
+  return `<div class="timeline-calendar" data-timeline-calendar${paged?' data-timeline-swipe':''} data-mode="${mode}">${head}<div class="tl-weekdays" aria-hidden="true">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(day=>`<span>${day}</span>`).join('')}</div>${rows}${legend}</div>`;
 }
 // The card under the calendar: the next thing that happens, from now on inside the trip. It opens that day.
 function tlNextCard(items){
@@ -733,7 +733,7 @@ function tlWeekView(items,stays){
   const cats=[...new Set(rows.flatMap(row=>row.entries.map(entry=>categoryOf(entry.item))))];
   const legend=cats.length?`<div class="tl-legend">${cats.map(category=>`<span class="tl-key-cat" style="background:${CATEGORY[category].tint}">${tlIcon(category,13)}${CATEGORY[category].label}</span>`).join('')}</div>`:'';
   const parts=`<div class="wk-parts" aria-hidden="true"><span></span><span>בוקר</span><span>צהריים</span><span>ערב</span></div>`;
-  return `<div class="timeline-calendar wk" data-timeline-calendar data-mode="week">${head}${rows.length?`${parts}<div class="wk-body">${body}</div>${legend}`:emptyState('calendar','אין תוכניות בשבוע הזה','בחרו שבוע אחר, או הוסיפו פריט.')}</div>`;
+  return `<div class="timeline-calendar wk" data-timeline-swipe data-mode="week">${head}${rows.length?`${parts}<div class="wk-body">${body}</div>${legend}`:emptyState('calendar','אין תוכניות בשבוע הזה','בחרו שבוע אחר, או הוסיפו פריט.')}</div>`;
 }
 // יום: the days of this week, the night, then the day's entries as a timeline (done / next / upcoming), the free time between them, and tomorrow.
 function tlDayView(items,stays){
@@ -762,7 +762,7 @@ function tlDayView(items,stays){
   const tomorrow=addDays(key,1),tomorrowEntries=inTrip&&key<trip.endDate?dayEntries(items,tomorrow).slice(0,3):[];
   const teaser=tomorrowEntries.length?`<button class="dy-tomorrow" type="button" data-action="calendar-date" data-date="${tomorrow}"><span class="muted small">${isToday?'מחר':'למחרת'} · ${tlDate(tomorrow,{weekday:'long',day:'numeric',month:'numeric'})}</span><b>${tomorrowEntries.map(entry=>`<bdi dir="ltr">${entry.time||'—'}</bdi> ${tlEntryTitle(entry)}`).join(' · ')}</b></button>`:'';
   const agenda=entries.length?`<div class="dy-timeline">${timelineRows}</div>`:emptyState('calendar','אין תוכניות ביום הזה','בחרו יום אחר, או הוסיפו פריט.');
-  return `<div class="dy-swipe" data-timeline-calendar data-mode="day"><div class="dy-strip" role="group" aria-label="ימי השבוע">${strip}</div><div class="tl-day-head">${tlArrow(-1,'day')}<div class="tl-day-title"><b>${tlDate(key,{weekday:'long',day:'numeric',month:'long'})}</b><span class="muted small">${sub}${isToday?' <em class="tl-today-pill">היום</em>':''}</span></div>${tlArrow(1,'day')}</div><div class="tl-night">${nightLine}</div>${agenda}${teaser}</div>`;
+  return `<div class="dy-swipe" data-timeline-swipe data-mode="day"><div class="dy-strip" role="group" aria-label="ימי השבוע">${strip}</div><div class="tl-day-head">${tlArrow(-1,'day')}<div class="tl-day-title"><b>${tlDate(key,{weekday:'long',day:'numeric',month:'long'})}</b><span class="muted small">${sub}${isToday?' <em class="tl-today-pill">היום</em>':''}</span></div>${tlArrow(1,'day')}</div><div class="tl-night">${nightLine}</div>${agenda}${teaser}</div>`;
 }
 function timeline(){
   if(!state.trip)return empty();
@@ -3132,9 +3132,6 @@ addEventListener('submit',async event=>{event.preventDefault();const form=event.
     catch(error){alert(error.message||'הוספת ההזמנה נכשלה.')}
   }
 });
-addEventListener('touchstart',event=>{if(event.target.closest('[data-timeline-calendar]')){const touch=event.changedTouches[0];timelineSwipeStartX=touch?.clientX??null;timelineSwipeStartY=touch?.clientY??null}},{passive:true});
-// QA P94.1-P3: a horizontal swipe moves a day (יום) or a week (שבוע) -- never out of the trip, and never on a mostly vertical drag
-addEventListener('touchend',event=>{if(timelineSwipeStartX===null||!event.target.closest('[data-timeline-calendar]'))return;const touch=event.changedTouches[0],dx=(touch?.clientX??timelineSwipeStartX)-timelineSwipeStartX,dy=(touch?.clientY??timelineSwipeStartY)-timelineSwipeStartY,mode=state.timelineMode;timelineSwipeStartX=timelineSwipeStartY=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||!['week','day'].includes(mode))return;const next=swipeCursor(mode,state.timelineCursor,state.trip,dx<0?1:-1);if(next){state.timelineCursor=next;if(mode==='day')state.calendarDate=next;render()}},{passive:true});
 addEventListener('online',render);addEventListener('offline',render);addEventListener('pagehide',stopCamera);
 // Beta 0.8 Phase 1 (design spec V7 S5): the carousel's own keyboard alternative (sequential Tab
 // works natively -- real <button> elements). P12-F6 (spec V7.3): the arrow keys follow SCREEN position
@@ -3168,11 +3165,21 @@ addEventListener('keydown',event=>{
 //    right selects the next option (reading direction, §5). P11-F14.
 // Under prefers-reduced-motion nothing is animated: the card is ended / the option selected at once.
 // The click that follows a recognised drag is swallowed.
+// QA P94.1-P3: the incoming day / week starts one slot to the side and slides to rest (180ms ease-out), like the next ticket
+function timelineSlideIn(fromPx){
+  const view=document.querySelector('[data-timeline-swipe]');
+  if(!view)return;
+  view.style.transition='none';view.style.transform=`translateX(${fromPx}px)`;view.style.opacity='.55';
+  void view.offsetWidth;
+  view.style.transition='transform 180ms ease-out, opacity 180ms ease-out';view.style.transform='';view.style.opacity='';
+}
 let drag=null;
 addEventListener('pointerdown',event=>{
   if(event.pointerType==='mouse'&&event.button!==0){drag=null;return}
   const carousel=event.target.closest('[data-carousel]'),card=event.target.closest('[data-swipe-end]'),tcar=event.target.closest('[data-tcarousel]');
-  drag=carousel||card||tcar?{x:event.clientX,y:event.clientY,dx:0,carousel,card,tcar,active:false,slot:carousel?carouselSlotPx(carousel):tcar?(tcar.querySelector('.ticket')?.getBoundingClientRect().width||0)+12:0}:null;
+  // 0.9.4.1 (QA P94.1-P3): the day and week views drag like the tickets -- the view follows the finger, then slides on or snaps back
+  const tline=!timelineSwiping&&['all','month','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;
+  drag=carousel||card||tcar||tline?{x:event.clientX,y:event.clientY,dx:0,carousel,card,tcar,tline,active:false,slot:carousel?carouselSlotPx(carousel):tcar?(tcar.querySelector('.ticket')?.getBoundingClientRect().width||0)+12:tline?tline.offsetWidth+12:0}:null;
 },{passive:true});
 addEventListener('pointermove',event=>{
   if(!drag)return;
@@ -3180,13 +3187,18 @@ addEventListener('pointermove',event=>{
   if(!drag.active){
     if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;
     drag.active=true;
-    const moving=drag.card||(drag.tcar?drag.tcar.querySelector('.t-track'):drag.carousel.querySelector('.p-carousel-track'));
+    const moving=drag.card||drag.tline||(drag.tcar?drag.tcar.querySelector('.t-track'):drag.carousel.querySelector('.p-carousel-track'));
     moving.style.transition='none';
   }
   drag.dx=dx;
   if(drag.card){
     drag.card.style.transform=`translateX(${dx}px)`;
     drag.card.style.opacity=String(Math.max(.25,1-Math.abs(dx)/drag.card.offsetWidth*.9));
+  }else if(drag.tline){
+    // past the first or last day / week the view resists (a quarter of the drag) and will snap back
+    const edge=!swipeCursor(state.timelineMode,state.timelineCursor,state.trip,dx<0?1:-1),shown=edge?dx*.25:Math.max(-drag.slot,Math.min(drag.slot,dx));
+    drag.tline.style.transform=`translateX(${shown}px)`;
+    drag.tline.style.opacity=String(1-Math.min(Math.abs(shown)/drag.slot,1)*.45);
   }else if(drag.tcar){
     const track=drag.tcar.querySelector('.t-track');
     track.style.transform=`translateX(calc(${drag.tcar.dataset.before} * ${TICKET_STRIDE} + ${Math.max(-drag.slot,Math.min(drag.slot,dx))}px))`;
@@ -3196,7 +3208,7 @@ addEventListener('pointermove',event=>{
 },{passive:true});
 function finishDrag(){
   if(!drag)return;
-  const {carousel,card,tcar,dx,active,slot}=drag;drag=null;
+  const {carousel,card,tcar,tline,dx,active,slot}=drag;drag=null;
   if(!active)return;
   suppressClickUntil=Date.now()+400;
   const reduced=prefersReducedMotion();
@@ -3216,6 +3228,17 @@ function finishDrag(){
       card.style.transition=reduced?'none':'transform 160ms ease-out, opacity 160ms ease-out';
       card.style.transform='';card.style.opacity='';
     }
+    return;
+  }
+  if(tline){
+    const next=Math.abs(dx)>=Math.min(40,(slot||120)/3)?swipeCursor(state.timelineMode,state.timelineCursor,state.trip,dx<0?1:-1):null;
+    const commit=()=>{timelineSwiping=false;state.timelineCursor=next;if(state.timelineMode==='day')state.calendarDate=next;render();if(!reduced)timelineSlideIn(dx<0?slot:-slot)};
+    if(next){
+      if(reduced){commit();return}
+      timelineSwiping=true;
+      tline.style.transition='transform 180ms ease-out, opacity 180ms ease-out';tline.style.transform=`translateX(${dx<0?-slot:slot}px)`;tline.style.opacity='.55';
+      setTimeout(commit,190);
+    }else{tline.style.transition=reduced?'none':'transform 160ms ease-out, opacity 160ms ease-out';tline.style.transform='';tline.style.opacity=''}
     return;
   }
   if(tcar){

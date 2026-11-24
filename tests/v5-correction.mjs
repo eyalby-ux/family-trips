@@ -26,7 +26,7 @@ assert(app.includes('uniqueRecordsById([op.currentHotel,op.nextTransport,...op.c
 assert(app.includes('function timelineCalendar(items,stays)')); // Beta 0.8 Phase 3.1 (P3-F15): the calendar is built from the items and the stays
 assert(app.includes("if(view==='timeline'&&state.view!=='timeline')"));
 assert(app.includes("state.timelineMode='day'"));
-assert(app.includes("['week','day'].includes(mode)")); // 0.9.4.1 (QA P94.1-P3): the swipe handler now covers day and week
+assert(app.includes("['all','month','week','day'].includes(state.timelineMode)")); // 0.9.4.1 (QA P94.1-P3): the pointer drag covers day and week (like the tickets)
 assert(!app.includes("['calendar','📅','Calendar']"));
 assert(!app.includes('function calendar()'));
 
