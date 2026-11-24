@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as view from '../src/timeline-view.js';
-import {CATEGORY,TRIP_GRID_MAX_ROWS,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayPart,durationText,entryMinutes,entryStates,isFreeDay,nextEntry,stayList,tripProgress,tripStats,tripWeekRows,weekMatrix,weekBands} from '../src/timeline-view.js';
+import {CATEGORY,TRIP_GRID_MAX_ROWS,calendarRows,categoryOf,stayStrip,dayChips,dayEntries,dayGaps,dayPart,durationText,entryMinutes,entryStates,isFreeDay,nextEntry,stayList,tripProgress,tripStats,tripWeekRows,weekMatrix,weekBands} from '../src/timeline-view.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/v5-app.js'),css=read('../src/styles.css'),pkg=JSON.parse(read('../package.json'));
@@ -157,13 +157,18 @@ test('tripProgress, tripStats and free days (O5): before / during / after the tr
 });
 function isFreeDayCount(){let count=0;for(let day=14;day<=27;day++)if(isFreeDay(ITEMS,`2026-12-${String(day).padStart(2,'0')}`))count++;return count}
 
-test('stay bands over the trip weeks: continuous across the week boundary, rounded only at the real start and end',()=>{
-  const [first,second]=tripWeekRows(TRIP);
-  const bkk=weekBands(STAYS,first).find(band=>band.stay.id==='hotel-bkk');
-  assert.deepEqual([bkk.start,bkk.end,bkk.roundStart,bkk.roundEnd],[2,5,true,true],'14 to 17 Dec sits in the first row, both ends are real');
-  const cnx=weekBands(STAYS,first).find(band=>band.stay.id==='hotel-cnx'),cnx2=weekBands(STAYS,second).find(band=>band.stay.id==='hotel-cnx');
-  assert.deepEqual([cnx.start,cnx.end,cnx.roundStart,cnx.roundEnd],[5,7,true,false],'it carries on into the next week');
-  assert.deepEqual([cnx2.start,cnx2.end,cnx2.roundStart,cnx2.roundEnd],[1,2,false,true]);
+test('stayStrip (option B): hotel runs and nights with no hotel sized by nights, a lane per rental, today marker',()=>{
+  const strip=stayStrip(STAYS,TRIP,'2026-12-16');
+  assert.equal(strip.nights,13);
+  assert.deepEqual(strip.segments.map(segment=>[segment.stay?.id||null,segment.from,segment.to,segment.nights]),[['hotel-bkk','2026-12-14','2026-12-17',3],['hotel-cnx','2026-12-17','2026-12-21',4],[null,'2026-12-21','2026-12-27',6]],'Bangkok 3 nights, Chiang Mai 4, then six nights with no hotel');
+  assert.equal(strip.hotelCount,2);assert.equal(strip.hotelNights,7);
+  assert.equal(strip.lanes.length,1);assert.equal(strip.lanes[0].stay.id,'rental');
+  assert(Math.abs(strip.lanes[0].right-(7/13*100))<1e-9&&Math.abs(strip.lanes[0].width-(6/13*100))<1e-9,'the rental lane covers 21 to 27 Dec of the 13 nights');
+  assert(Math.abs(strip.marker-(2.5/13*100))<1e-9,'today (16 Dec) is the third night');
+  assert.equal(stayStrip(STAYS,TRIP,'2026-12-10').marker,null,'before the trip: no marker');assert.equal(stayStrip(STAYS,TRIP,'2026-12-27').marker,null,'the last day has no night');
+  assert.equal(stayStrip(STAYS,{},'2026-12-16'),null);assert.equal(stayStrip(STAYS,{startDate:'2026-12-14',endDate:'2026-12-14'},'2026-12-14'),null,'a one-day trip has no nights');
+  const overlap=stayStrip([{id:'x',type:'hotel',startAt:'2026-12-14T15:00',endAt:'2026-12-18'},{id:'y',type:'hotel',startAt:'2026-12-16T15:00',endAt:'2026-12-20'}],TRIP,'2026-12-16');
+  assert.deepEqual(overlap.segments.slice(0,2).map(segment=>[segment.stay?.id,segment.nights]),[['x',4],['y',2]],'overlapping hotels: the earlier stay keeps its nights');
 });
 
 test('wiring: the control, the three views, the next-up card, the "לכל הטיול" row and its sheet, the today button',()=>{
@@ -172,8 +177,11 @@ test('wiring: the control, the three views, the next-up card, the "לכל הטי
   const view=fn('timeline');
   assert(view.includes('tlTripView(items,stays)')&&view.includes('tlWeekView(items,stays)')&&view.includes('tlDayView(items,stays)'));
   const calendar=fn('timelineCalendar');
-  assert(calendar.includes('band.end-band.start>=2')&&calendar.includes('<bdi>${esc(band.stay.title)}</bdi>'),'O4: a band shows the stay title only when it spans 3 days or more');
-  assert(calendar.includes('dayChips(entries)')&&calendar.includes("tlChip('free')"),'an icon chip per item; a free day shows the sun');
+  assert(fn('tlStays').includes('stayStrip(stays,state.trip,today())')&&fn('tlStays').includes('<bdi>${esc(segment.stay.title)}</bdi>'),'O4 (option B): the strip names each stay by its title');
+  assert(!app.includes('tl-band')&&!css.includes('.tl-band')&&!css.includes('.tl-bands')&&!app.includes('weekBands('),'the per-week bands are gone');
+  assert(fn('tlTripView').includes('tlStays(stays)')&&calendar.includes('stayed')&&calendar.includes('stay-start')&&calendar.includes('stay-end'),'the strip sits above the calendar; the cells are tinted by the hotel you sleep in');
+  assert(calendar.includes("entry.role!=='item'&&entry.item.type==='hotel'")&&calendar.includes('dayChips(shown,3)'),'no chip for a hotel check-in or check-out; three chip slots');
+  assert(calendar.includes('dayChips(shown,3)')&&calendar.includes("tlChip('free')"),'an icon chip per item; a free day shows the sun');
   assert(fn('tlWeekView').includes('לינה אחת')&&fn('tlWeekView').includes('לינות'),'O4: the week subtitle counts nights');
   assert(fn('tlNextCard').includes('nextEntry(items,state.trip,new Date())')&&fn('tlNextCard').includes('data-action="calendar-date"'),'the next-up card opens that day');
   assert(fn('tlEntireRow').includes('לכל הטיול · ${entire.length}')&&fn('tlEntireRow').includes('data-action="timeline-entire"'),'O3');
@@ -207,14 +215,17 @@ const render=(mode,cursor,items=ITEMS,trip=TRIP)=>{
 };
 const RENDER_ITEMS=[...ITEMS,item('lunch-spot','restaurant','2026-12-16T12:30',{location:'Somtam Nua'})];
 const noGarbage=html=>assert(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('[object'),'no NaN / undefined in the markup');
-test('render, trip view: header, today strip, the calendar with chips, bands and legend, the next-up card, the whole-trip row',()=>{
+test('render, trip view: header, today strip, the stays strip, the calendar with chips, tinted days and legend, the next-up card, the whole-trip row',()=>{
   const html=render('all','2026-12-14',RENDER_ITEMS);
   assert(html.includes('<h2>ציר הזמן</h2>')&&html.includes('תאילנד')&&html.includes('data-action="timeline-today"'));
   assert(html.includes('יום 3 <span>מתוך 14</span>')&&html.includes('עוד 11 ימים')&&html.includes('>טיסות<')&&html.includes('>חופשיים<'));
   assert.equal((html.match(/class="tl-week"/g)||[]).length,3,'three week rows');
-  assert(html.includes('class="tl-cell today live"'),'today is marked and may move');
+  assert(/class="tl-cell[^"]* today live"/.test(html),'today is marked and may move');
   assert(html.includes('aria-label="יום רביעי, 16 בדצמבר, 3 תוכניות"'),'the day cell says what is on it');
-  assert(html.includes('class="tl-band round-start round-end"')&&html.includes('<bdi>hotel-bkk</bdi>'),'the Bangkok band is rounded at both ends and labelled (4 days wide)');
+  assert(html.includes('class="tl-stays"')&&html.includes('<bdi>hotel-bkk</bdi>')&&html.includes('3 לילות')&&html.includes('class="tl-stays-here"')&&html.includes('ללא לינה'),'the strip: Bangkok, its nights, today marker, the nights with no hotel');
+  assert(html.includes('class="tl-cell stayed stay-start"')&&html.includes('class="tl-cell stayed stay-end"'),'cells are tinted by the hotel, rounded at the first and last night');
+  assert(!html.includes('class="tl-band'),'no bands');
+  assert(html.includes('class="tl-lane"')&&html.includes('<bdi>rental</bdi>'),'the rental has its own thin lane');
   assert(html.includes('class="tl-next live"')&&html.includes('הדבר הבא · היום')&&html.includes('בעוד 40 דק׳')&&html.includes('data-date="2026-12-16"'),'the next-up card opens today');
   assert(html.includes('לכל הטיול · 1')&&html.includes('data-action="timeline-entire"'));
   assert(html.includes('class="tl-legend"')&&html.includes('יום חופשי')&&html.includes('class="tl-cal-head solo"'),'a legend with the free day, no month arrows on the whole-trip calendar');
@@ -266,7 +277,7 @@ test('motion and colour rules: icons move only on hover / focus and for today an
   assert(css.includes(':is(.live,.tl-cell:hover,.tl-cell:focus-visible,.wk-row:hover,.wk-row:focus-visible,.dy-row:hover,.dy-row:focus-within) .ani-fly{animation:tl-fly'));
   assert(css.includes('@media (prefers-reduced-motion:reduce){.timeline-card *{animation:none!important}}'));
   assert(!/\.ico\{[^}]*animation/.test(css),'nothing animates at rest');
-  assert(css.includes('.tl-cell.today .tl-num{background:#216B50;color:#fff}')&&css.includes('.tl-cell{min-height:82px'));
+  assert(css.includes('.tl-cell.today .tl-num{background:#216B50;color:#fff}')&&css.includes('.tl-cell{min-height:58px'));
   assert(css.includes('.tl-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)'),'two to four modes share the row');
   assert(css.includes('.tl-today{min-height:44px')&&css.includes('.tl-arrow{width:44px;height:44px'),'44px targets');
   assert(contrast([255,255,255],rgb('#216B50'))>=4.5,'white on the today green');

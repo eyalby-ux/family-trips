@@ -14,7 +14,7 @@ import {shrinkImage} from './image-utils.js';
 import {onboardingTripFrom,showsOnboarding} from './onboarding.js';
 import {syncStripText,cloudFailureMessage} from './ui-states.js';
 import {normalizeThaiPua} from './text-normalize.js';
-import {CATEGORY,addDays,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayOf,daysBetween,durationText,entryMinutes,entryStates,nextEntry,nightStay,ribbonRange,shiftTimeline,stayHue,stayList,tripProgress,tripStats,weekBands,weekMatrix} from './timeline-view.js';
+import {CATEGORY,addDays,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayOf,daysBetween,durationText,entryMinutes,entryStates,nextEntry,nightStay,ribbonRange,shiftTimeline,stayHue,stayList,stayStrip,tripProgress,tripStats,weekMatrix} from './timeline-view.js';
 import {DOC_FILTERS,documentCounts,documentFlags,documentMatchesFilter,documentSummary,linkageLabels,linkedItemsOf,sourceDeleteMessage} from './documents.js';
 import {TICKET_ITEM_TYPES,coverageSummary,additionalDetails,partitionItemDocuments,ticketHolderDetail,ticketHolderLabel} from './ticket-card.js';
 import {importStatusPill,largePalm,isConfirmBlocked,sourceImportState,suggestionImportState,canDeleteSource,suggestionsAfterSourceDelete} from './import-status.js';
@@ -603,7 +603,7 @@ const tlDate=(key,options)=>new Intl.DateTimeFormat('he-IL',options).format(new 
 const tlPlans=count=>count===1?'תוכנית אחת':`${count} תוכניות`;
 const tlShort=key=>`${Number(key.slice(8))}.${Number(key.slice(5,7))}`;
 const tlIcon=(category,size=16,stroke='')=>{const c=CATEGORY[category];return `<svg class="ico ${c.anim}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke||c.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${c.path}"/></svg>`};
-const tlChip=category=>`<span class="tl-chip" style="background:${CATEGORY[category].tint}">${tlIcon(category,12)}</span>`;
+const tlChip=category=>`<span class="tl-chip" style="background:${CATEGORY[category].tint}">${tlIcon(category,9)}</span>`;
 const tlInTrip=key=>Boolean(state.trip?.startDate&&state.trip?.endDate&&key>=state.trip.startDate&&key<=state.trip.endDate);
 // "14–27 בדצמבר 2026" (one month) or "28 בדצמבר – 3 בינואר 2027".
 function tlRange(from,to,withYear=true){
@@ -650,15 +650,16 @@ function timelineCalendar(items,stays){
     const entries=dayEntries(items,key),inTrip=tlInTrip(key);
     if(!entries.length&&!inTrip)return '<span class="tl-cell blank" aria-hidden="true"></span>';
     const isToday=key===todayKey,free=inTrip&&!entries.length;
-    const chips=free?(usedFree.value=true,tlChip('free')):(({cats,more})=>cats.map(tlChip).join('')+(more?`<span class="tl-chip tl-more">+${more}</span>`:''))(dayChips(entries));
+    // a hotel's check-in and check-out are the stay itself (the tint and the strip say it): no chip for them
+    const shown=entries.filter(entry=>!(entry.role!=='item'&&entry.item.type==='hotel'));
+    const chips=free?(usedFree.value=true,tlChip('free')):(({cats,more})=>cats.map(tlChip).join('')+(more?`<span class="tl-chip tl-more">+${more}</span>`:''))(dayChips(shown,3));
+    const sleeps=nightStay(stays,key),hotel=sleeps&&sleeps.stay.type==='hotel'?sleeps.stay:null;
     const label=`${tlDate(key,{weekday:'long',day:'numeric',month:'long'})}${free?', יום חופשי':entries.length?`, ${tlPlans(entries.length)}`:''}`;
-    return `<button class="tl-cell${isToday?' today live':''}${key<todayKey?' past':''}" type="button" data-action="calendar-date" data-date="${key}" aria-label="${label}"><span class="tl-num">${Number(key.slice(8))}</span><span class="tl-chips" aria-hidden="true">${chips}</span></button>`;
+    return `<button class="tl-cell${hotel?` stayed${dayOf(hotel.startAt)===key?' stay-start':''}${addDays(key,1)===dayOf(hotel.endAt)?' stay-end':''}`:''}${isToday?' today live':''}${key<todayKey?' past':''}"${hotel?` style="--stay:${stayHue(stays,hotel)}"`:''} type="button" data-action="calendar-date" data-date="${key}" aria-label="${label}"><span class="tl-num">${Number(key.slice(8))}</span><span class="tl-chips" aria-hidden="true">${chips}</span></button>`;
   };
-  const rows=weeks.map(week=>{
-    const bands=weekBands(stays,week).map(band=>`<span class="tl-band${band.roundStart?' round-start':''}${band.roundEnd?' round-end':''}" style="grid-column:${band.start} / ${band.end+1};background:${stayHue(stays,band.stay)}" title="${esc(band.stay.title)}">${band.end-band.start>=2?`<bdi>${esc(band.stay.title)}</bdi>`:''}</span>`).join('');
-    return `<div class="tl-week">${week.map(cell).join('')}</div>${bands?`<div class="tl-bands" aria-hidden="true">${bands}</div>`:''}`;
-  }).join('');
-  const shownStays=stays.filter(stay=>dayOf(stay.startAt)<=last&&dayOf(stay.endAt)>=first);
+  const rows=weeks.map(week=>`<div class="tl-week">${week.map(cell).join('')}</div>`).join('');
+  // the stays strip names the stays on the trip view; חודש has no strip, so its legend lists them
+  const shownStays=mode==='month'?stays.filter(stay=>dayOf(stay.startAt)<=last&&dayOf(stay.endAt)>=first):[];
   const cats=[...new Set(items.filter(item=>!['none','entire'].includes(item.schedule)&&item.startAt&&dayOf(item.startAt)>=first&&dayOf(item.startAt)<=last).map(categoryOf))];
   if(usedFree.value)cats.push('free');
   const legend=shownStays.length||cats.length?`<div class="tl-legend">${shownStays.map(stay=>`<span><i class="tl-key-band" style="background:${stayHue(stays,stay)}"></i><bdi>${esc(stay.title)}</bdi></span>`).join('')}${cats.map(category=>`<span class="tl-key-cat" style="background:${CATEGORY[category].tint}">${tlIcon(category,13)}${CATEGORY[category].label}</span>`).join('')}</div>`:'';
@@ -685,8 +686,20 @@ function timelineEntireModal(){
   const entire=state.items.filter(item=>item.schedule==='entire');
   return `<div class="modal-bg"><section class="modal"><div class="modal-head"><h2>לכל הטיול</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><div class="list">${entire.map(itemRow).join('')}</div></section></div>`;
 }
+// One strip for the nights of the trip: a segment per hotel (and per run of nights with none), sized by nights; a thin lane per rental.
+function tlStays(stays){
+  const strip=stayStrip(stays,state.trip,today());
+  if(!strip||(!strip.hotelCount&&!strip.lanes.length))return '';
+  const range=(from,to)=>from.slice(0,7)===to.slice(0,7)?`${Number(from.slice(8))}–${Number(to.slice(8))}`:`${tlShort(from)}–${tlShort(to)}`;
+  const nightsText=count=>count===1?'לילה אחד':`${count} לילות`;
+  const segments=strip.segments.map(segment=>`<span class="tl-seg${segment.stay?'':' gap'}" style="--n:${segment.nights};--hue:${segment.stay?stayHue(stays,segment.stay):'transparent'}" title="${esc(segment.stay?segment.stay.title:'ללא לינה')}">${segment.stay?`<bdi>${esc(segment.stay.title)}</bdi>`:''}</span>`).join('');
+  const names=strip.segments.map(segment=>`<span style="--n:${segment.nights}"><bdi dir="ltr">${range(segment.from,segment.to)}</bdi> · ${segment.stay?nightsText(segment.nights):'ללא לינה'}</span>`).join('');
+  const lanes=strip.lanes.map(lane=>`<div class="tl-lane"><span class="tl-lane-line" style="right:${lane.right.toFixed(2)}%;width:${lane.width.toFixed(2)}%;--hue:${stayHue(stays,lane.stay)}" aria-hidden="true"></span><span class="tl-lane-text"><bdi>${esc(lane.stay.title)}</bdi> · <bdi dir="ltr">${range(lane.from,lane.to)}</bdi></span></div>`).join('');
+  const head=strip.hotelCount?`<span class="tl-sub">${strip.hotelCount===1?'מלון אחד':`${strip.hotelCount} מלונות`} · ${nightsText(strip.hotelNights)}</span>`:'';
+  return `<section class="tl-stays" aria-label="לינות"><div class="tl-stays-head"><b>לינות</b>${head}</div><div class="tl-stays-bar"><div class="tl-stays-segs">${segments}</div>${strip.marker===null?'':`<i class="tl-stays-here" style="right:calc(${strip.marker.toFixed(2)}% - 9px)" aria-hidden="true"></i>`}</div><div class="tl-stays-names">${names}</div>${lanes}</section>`;
+}
 function tlTripView(items,stays){
-  return `${tlStrip(items,stays)}${timelineCalendar(items,stays)}${tlNextCard(items)}${tlEntireRow(items)}`;
+  return `${tlStrip(items,stays)}${tlStays(stays)}${timelineCalendar(items,stays)}${tlNextCard(items)}${tlEntireRow(items)}`;
 }
 // שבוע: one row per day, three parts of the day; a slot with several items shows the earliest and "+N".
 function tlWeekView(items,stays){

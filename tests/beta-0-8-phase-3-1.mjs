@@ -206,13 +206,13 @@ test('P3-F15 wiring (0.9.4.1 redesign): header + mode control, trip calendar / w
   assert(app.includes("const TL_MODES=[['all','טיול'],['month','חודש'],['week','שבוע'],['day','יום']];"));
   assert(fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'));
   const calendar=fn('timelineCalendar');
-  assert(calendar.includes('weekBands(stays,week)')&&calendar.includes('class="tl-band')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?' today live':''}")&&calendar.includes('calendarRows(mode,trip,cursor)'),'bands, legend, today, the trip rows');
+  assert(calendar.includes('stayed')&&calendar.includes('stay-start')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?' today live':''}")&&calendar.includes('calendarRows(mode,trip,cursor)'),'bands, legend, today, the trip rows');
   assert(calendar.includes('data-action="calendar-date"'),'tapping a day opens it in יום');
   const day=fn('tlDayView');
   assert(day.includes('class="dy-time" dir="ltr"')&&day.includes('dy-rail')&&day.includes('dy-card')&&day.includes('לינה')&&day.includes('ללא לינה מתוכננת')&&day.includes('relativeTimeLabel('),'time column, rail, cards, tonight, the next item');
   assert(/.dy-time{[^}]*font-variant-numeric:tabular-nums;text-align:left/.test(css)&&css.includes('.dy-row{display:grid;grid-template-columns:50px 30px minmax(0,1fr)'),'day timeline columns');
   assert(css.includes('.wk-parts,.wk-row{display:grid;grid-template-columns:50px repeat(3,minmax(0,1fr))'),'week matrix columns');
-  assert(css.includes('.tl-modes button[aria-pressed="true"]{background:var(--ink);color:#fff}')&&css.includes('.tl-cell{min-height:82px'),'mode control, trip cell');
+  assert(css.includes('.tl-modes button[aria-pressed="true"]{background:var(--ink);color:#fff}')&&css.includes('.tl-cell{min-height:58px'),'mode control, trip cell');
   assert(app.includes("state.timelineCursor=shiftTimeline(state.timelineCursor,state.timelineMode,Number(button.dataset.dir))"));
 });
 

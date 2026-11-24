@@ -227,3 +227,26 @@ export function tripStats(items,stays,trip){
   if(trip?.startDate&&trip?.endDate)for(let key=trip.startDate;key<=trip.endDate;key=addDays(key,1))if(isFreeDay(items,key))free++;
   return {flights,hotels:(stays||[]).filter(stay=>stay.type==='hotel').length,free};
 }
+
+// ---- 0.9.4.1 (stays strip): where the nights of the trip are spent, as one proportional strip -- hotel runs and the nights with no hotel --
+// plus a thin lane per non-hotel stay (a rental). Replaces the per-week stay bands under the calendar.
+export function stayStrip(stays,trip,todayKey){
+  if(!trip?.startDate||!trip?.endDate)return null;
+  const nights=daysBetween(trip.startDate,trip.endDate);
+  if(nights<1)return null;
+  const hotels=(stays||[]).filter(stay=>stay.type==='hotel');
+  const segments=[];
+  for(let index=0;index<nights;index++){
+    const key=addDays(trip.startDate,index),stay=hotels.find(candidate=>dayOf(candidate.startAt)<=key&&key<dayOf(candidate.endAt))||null,last=segments[segments.length-1];
+    if(last&&(last.stay?.id||null)===(stay?.id||null))last.nights++;
+    else segments.push({stay,from:key,nights:1});
+  }
+  for(const segment of segments)segment.to=addDays(segment.from,segment.nights);
+  const lanes=(stays||[]).filter(stay=>stay.type!=='hotel').map(stay=>{
+    const start=Math.max(0,daysBetween(trip.startDate,dayOf(stay.startAt))),end=Math.min(nights,daysBetween(trip.startDate,dayOf(stay.endAt)));
+    return end>start?{stay,from:dayOf(stay.startAt),to:dayOf(stay.endAt),right:start/nights*100,width:(end-start)/nights*100}:null;
+  }).filter(Boolean).slice(0,2);
+  const todayIndex=daysBetween(trip.startDate,todayKey);
+  const marker=todayKey>=trip.startDate&&todayIndex<nights?(todayIndex+0.5)/nights*100:null;
+  return {nights,segments,lanes,marker,hotelCount:new Set(segments.filter(segment=>segment.stay).map(segment=>segment.stay.id)).size,hotelNights:segments.filter(segment=>segment.stay).reduce((sum,segment)=>sum+segment.nights,0)};
+}
