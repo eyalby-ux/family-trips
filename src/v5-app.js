@@ -667,8 +667,8 @@ function timelineCalendar(items,stays){
   const label=paged?tlDate(cursor,{month:'long',year:'numeric'}):(trip.startDate.slice(0,7)===trip.endDate.slice(0,7)?tlDate(trip.startDate,{month:'long',year:'numeric'}):`${tlDate(trip.startDate,{month:'long',year:'numeric'})} – ${tlDate(trip.endDate,{month:'long',year:'numeric'})}`);
   const tripLine=mode==='all'&&trip.startDate&&trip.endDate?`<span class="tl-sub">הטיול: <bdi>${tlShort(trip.startDate)}</bdi> – <bdi>${tlShort(trip.endDate)}</bdi> · ${daysBetween(trip.startDate,trip.endDate)+1} ימים</span>`:'';
   const cursorMonth=cursor.slice(0,7),atFirst=Boolean(trip.startDate)&&cursorMonth<=trip.startDate.slice(0,7),atLast=Boolean(trip.endDate)&&cursorMonth>=trip.endDate.slice(0,7);
-  const head=paged?`<div class="tl-cal-head" data-timeline-slide>${tlArrow(-1,mode,atFirst)}<span class="tl-cal-title"><b>${label}</b>${tripLine}</span>${tlArrow(1,mode,atLast)}</div>`:`<div class="tl-cal-head solo"><b>${label}</b>${tripLine}</div>`;
-  return `<div class="timeline-calendar" data-timeline-calendar${paged?' data-timeline-swipe':''} data-mode="${mode}">${head}<div class="tl-weekdays" aria-hidden="true">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(day=>`<span>${day}</span>`).join('')}</div>${rows}${legend}</div>`;
+  const head=paged?`<div class="tl-cal-head">${tlArrow(-1,mode,atFirst)}<span class="tl-cal-title"><b>${label}</b>${tripLine}</span>${tlArrow(1,mode,atLast)}</div>`:`<div class="tl-cal-head solo"><b>${label}</b>${tripLine}</div>`;
+  return `<div class="timeline-calendar" data-timeline-calendar${paged?' data-timeline-swipe':''} data-mode="${mode}">${head}<div class="tl-body" data-timeline-slide><div class="tl-weekdays" aria-hidden="true">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(day=>`<span>${day}</span>`).join('')}</div>${rows}${legend}</div></div>`;
 }
 // The card under the calendar: the next thing that happens, from now on inside the trip. It opens that day.
 function tlNextCard(items){
@@ -714,7 +714,7 @@ function tlWeekView(items,stays){
   const flights=rows.reduce((sum,row)=>sum+row.entries.filter(entry=>entry.role==='item'&&entry.item.type==='flight').length,0);
   const nights=rows.filter(row=>nightStay(stays,row.key)).length;
   const subtitle=[plans?tlPlans(plans):'אין תוכניות',flights?(flights===1?'טיסה אחת':`${flights} טיסות`):'',nights?(nights===1?'לינה אחת':`${nights} לינות`):''].filter(Boolean).join(' · ');
-  const head=`<div class="tl-cal-head wk-head" data-timeline-slide>${tlArrow(-1,'week',!trip.startDate||from<=trip.startDate)}<span class="tl-cal-title"><b>שבוע ${weekNumber} · <bdi>${tlRange(from,to,false)}</bdi></b><span class="tl-sub">${subtitle}</span></span>${tlArrow(1,'week',!trip.endDate||to>=trip.endDate)}</div>`;
+  const head=`<div class="tl-cal-head wk-head">${tlArrow(-1,'week',!trip.startDate||from<=trip.startDate)}<span class="tl-cal-title"><b>שבוע ${weekNumber} · <bdi>${tlRange(from,to,false)}</bdi></b><span class="tl-sub">${subtitle}</span></span>${tlArrow(1,'week',!trip.endDate||to>=trip.endDate)}</div>`;
   let previousStay=null;
   const body=rows.map(row=>{
     const night=nightStay(stays,row.key)||(()=>{const stay=stays.find(candidate=>dayOf(candidate.startAt)<=row.key&&row.key<=dayOf(candidate.endAt));return stay?{stay,nights:daysBetween(dayOf(stay.startAt),dayOf(stay.endAt))}:null})();
@@ -733,7 +733,7 @@ function tlWeekView(items,stays){
   const cats=[...new Set(rows.flatMap(row=>row.entries.map(entry=>categoryOf(entry.item))))];
   const legend=cats.length?`<div class="tl-legend">${cats.map(category=>`<span class="tl-key-cat" style="background:${CATEGORY[category].tint}">${tlIcon(category,13)}${CATEGORY[category].label}</span>`).join('')}</div>`:'';
   const parts=`<div class="wk-parts" aria-hidden="true"><span></span><span>בוקר</span><span>צהריים</span><span>ערב</span></div>`;
-  return `<div class="timeline-calendar wk" data-timeline-swipe data-mode="week">${head}${rows.length?`${parts}<div class="wk-body">${body}</div>${legend}`:emptyState('calendar','אין תוכניות בשבוע הזה','בחרו שבוע אחר, או הוסיפו פריט.')}</div>`;
+  return `<div class="timeline-calendar wk" data-timeline-swipe data-mode="week">${head}<div class="wk-content" data-timeline-slide>${rows.length?`${parts}<div class="wk-body">${body}</div>${legend}`:emptyState('calendar','אין תוכניות בשבוע הזה','בחרו שבוע אחר, או הוסיפו פריט.')}</div></div>`;
 }
 // יום: the days of this week, the night, then the day's entries as a timeline (done / next / upcoming), the free time between them, and tomorrow.
 function tlDayView(items,stays){
@@ -762,7 +762,7 @@ function tlDayView(items,stays){
   const tomorrow=addDays(key,1),tomorrowEntries=inTrip&&key<trip.endDate?dayEntries(items,tomorrow).slice(0,3):[];
   const teaser=tomorrowEntries.length?`<button class="dy-tomorrow" type="button" data-action="calendar-date" data-date="${tomorrow}"><span class="muted small">${isToday?'מחר':'למחרת'} · ${tlDate(tomorrow,{weekday:'long',day:'numeric',month:'numeric'})}</span><b>${tomorrowEntries.map(entry=>`<bdi dir="ltr">${entry.time||'—'}</bdi> ${tlEntryTitle(entry)}`).join(' · ')}</b></button>`:'';
   const agenda=entries.length?`<div class="dy-timeline">${timelineRows}</div>`:emptyState('calendar','אין תוכניות ביום הזה','בחרו יום אחר, או הוסיפו פריט.');
-  return `<div class="dy-swipe" data-timeline-swipe data-mode="day"><div class="dy-head" data-timeline-slide><div class="dy-strip" role="group" aria-label="ימי השבוע">${strip}</div><div class="tl-day-head">${tlArrow(-1,'day')}<div class="tl-day-title"><b>${tlDate(key,{weekday:'long',day:'numeric',month:'long'})}</b><span class="muted small">${sub}${isToday?' <em class="tl-today-pill">היום</em>':''}</span></div>${tlArrow(1,'day')}</div></div><div class="tl-night">${nightLine}</div>${agenda}${teaser}</div>`;
+  return `<div class="dy-swipe" data-timeline-swipe data-mode="day"><div class="dy-head"><div class="dy-strip" role="group" aria-label="ימי השבוע">${strip}</div><div class="tl-day-head">${tlArrow(-1,'day')}<div class="tl-day-title"><b>${tlDate(key,{weekday:'long',day:'numeric',month:'long'})}</b><span class="muted small">${sub}${isToday?' <em class="tl-today-pill">היום</em>':''}</span></div>${tlArrow(1,'day')}</div></div><div class="dy-body" data-timeline-slide><div class="tl-night">${nightLine}</div>${agenda}${teaser}</div></div>`;
 }
 function timeline(){
   if(!state.trip)return empty();
@@ -3179,7 +3179,7 @@ addEventListener('pointerdown',event=>{
   const carousel=event.target.closest('[data-carousel]'),card=event.target.closest('[data-swipe-end]'),tcar=event.target.closest('[data-tcarousel]');
   // 0.9.4.1 (QA P94.1-P3): the day and week views drag like the tickets -- the view follows the finger, then slides on or snaps back
   const tline=!timelineSwiping&&['all','month','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;
-  // only the date header moves with the finger (the day / week / month changes under it); the activities below stay put and change on release
+  // the activities (everything under the date header) move with the finger; the day / week / month label above stays and just changes on release
   const slider=tline?tline.querySelector('[data-timeline-slide]')||tline:null;
   drag=carousel||card||tcar||tline?{x:event.clientX,y:event.clientY,dx:0,carousel,card,tcar,tline,slider,active:false,slot:carousel?carouselSlotPx(carousel):tcar?(tcar.querySelector('.ticket')?.getBoundingClientRect().width||0)+12:tline?slider.offsetWidth+12:0}:null;
 },{passive:true});
