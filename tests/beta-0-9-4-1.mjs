@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as view from '../src/timeline-view.js';
-import {CATEGORY,TRIP_GRID_MAX_ROWS,calendarRows,categoryOf,stayStrip,dayChips,dayEntries,dayGaps,dayPart,durationText,entryMinutes,entryStates,isFreeDay,nextEntry,stayList,tripProgress,tripStats,tripWeekRows,weekMatrix,weekBands} from '../src/timeline-view.js';
+import {CATEGORY,TRIP_GRID_MAX_ROWS,calendarRows,categoryOf,stayStrip,swipeCursor,dayChips,dayEntries,dayGaps,dayPart,durationText,entryMinutes,entryStates,isFreeDay,nextEntry,stayList,tripProgress,tripStats,tripWeekRows,weekMatrix,weekBands} from '../src/timeline-view.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/v5-app.js'),css=read('../src/styles.css'),pkg=JSON.parse(read('../package.json'));
@@ -217,7 +217,8 @@ const RENDER_ITEMS=[...ITEMS,item('lunch-spot','restaurant','2026-12-16T12:30',{
 const noGarbage=html=>assert(!html.includes('NaN')&&!html.includes('undefined')&&!html.includes('[object'),'no NaN / undefined in the markup');
 test('render, trip view: header, today strip, the stays strip, the calendar with chips, tinted days and legend, the next-up card, the whole-trip row',()=>{
   const html=render('all','2026-12-14',RENDER_ITEMS);
-  assert(html.includes('<h2>ציר הזמן</h2>')&&html.includes('תאילנד')&&html.includes('data-action="timeline-today"'));
+  assert(html.includes('<h2>ציר הזמן</h2>')&&html.includes('data-action="timeline-today"'));
+  assert(!html.includes('תאילנד')&&html.includes('<bdi>14–27 בדצמבר 2026</bdi>'),'QA P94.1-F4: the app header already names the trip, so the timeline header carries only the dates');
   assert(html.includes('יום 3 <span>מתוך 14</span>')&&html.includes('עוד 11 ימים')&&html.includes('>טיסות<')&&html.includes('>חופשיים<'));
   assert.equal((html.match(/class="tl-week"/g)||[]).length,3,'three week rows');
   assert(/class="tl-cell[^"]* today live"/.test(html),'today is marked and may move');
@@ -266,6 +267,53 @@ test('render, a long trip pages by month with arrows; חודש does too; the con
   assert(render('month','2026-12-16').includes('data-mode="month"')&&render('month','2026-12-16').includes('data-dir="-1"'));
   const control=render('all','2026-12-16').match(/data-action="timeline-mode" data-mode="(\w+)"/g).map(part=>part.split('"')[3]);
   assert.deepEqual(control,['all','month','week','day']);
+});
+test('QA P94.1-P1: a hotel segment of the strip and the rental lane open that item',()=>{
+  const html=render('all','2026-12-14',RENDER_ITEMS);
+  assert(html.includes('<button class="tl-seg" type="button" data-route="detail" data-id="hotel-bkk"')&&html.includes('data-id="hotel-cnx"'),'each hotel segment is a button to its item');
+  assert(html.includes('<span class="tl-seg gap"'),'nights with no hotel have nothing to open');
+  assert(html.includes('<button class="tl-lane" type="button" data-route="detail" data-id="rental">'),'the rental lane opens the rental');
+  assert(css.includes('.tl-seg::after{content:"";position:absolute;inset:-9px 0}'),'the 26px segment has a 44px tap area');
+  assert(css.includes('.tl-lane{display:block;position:relative;width:100%;min-height:44px'));
+  noGarbage(html);
+});
+test('QA P94.1-F2: the month arrows stop at the trip\'s first and last month',()=>{
+  const long={startDate:'2026-12-01',endDate:'2027-01-20'};
+  for(const mode of ['all','month']){
+    const first=render(mode,'2026-12-16',[],long),last=render(mode,'2027-01-05',[],long);
+    assert(first.includes('data-dir="-1" aria-label="החודש הקודם" disabled'),mode+': no month before the trip');
+    assert(!first.includes('data-dir="1" aria-label="החודש הבא" disabled'),mode+': the next month is open');
+    assert(last.includes('data-dir="1" aria-label="החודש הבא" disabled')&&!last.includes('data-dir="-1" aria-label="החודש הקודם" disabled'),mode+': no month after the trip');
+  }
+  const single=render('month','2026-12-16',[],{startDate:'2026-12-01',endDate:'2026-12-31'});
+  assert(single.includes('data-dir="-1" aria-label="החודש הקודם" disabled')&&single.includes('data-dir="1" aria-label="החודש הבא" disabled'),'a one-month trip has neither');
+});
+test('QA P94.1-P3: a swipe moves a day or a week, never out of the trip, never on a vertical drag',()=>{
+  assert.equal(swipeCursor('day','2026-12-16',TRIP,1),'2026-12-17');assert.equal(swipeCursor('day','2026-12-16',TRIP,-1),'2026-12-15');
+  assert.equal(swipeCursor('day','2026-12-14',TRIP,-1),null,'not before the first day');assert.equal(swipeCursor('day','2026-12-27',TRIP,1),null,'not after the last day');
+  assert.equal(swipeCursor('week','2026-12-16',TRIP,1),'2026-12-23');
+  assert.equal(swipeCursor('week','2026-12-16',TRIP,-1),null,'the week before the trip');
+  assert.equal(swipeCursor('week','2026-12-23',TRIP,1),'2026-12-30','the week that holds the last day');assert.equal(swipeCursor('week','2026-12-30',TRIP,1),null);
+  assert.equal(swipeCursor('all','2026-12-16',TRIP,1),null);assert.equal(swipeCursor('day','2026-12-16',{},1),'2026-12-17','a trip without dates is not limited');
+  const handler=app.slice(app.indexOf("addEventListener('touchend',event=>{if(timelineSwipeStartX===null"),app.indexOf("addEventListener('online',render)"));
+  assert(handler.includes("Math.abs(dx)<Math.abs(dy)*1.5")&&handler.includes("['week','day'].includes(mode)")&&handler.includes('swipeCursor(mode,state.timelineCursor,state.trip,dx<0?1:-1)'),'a horizontal drag only, week and day only');
+  assert(render('day','2026-12-16').includes('data-timeline-calendar data-mode="day"'),'the day view is a swipe area');
+  assert(render('week','2026-12-15').includes('data-timeline-calendar data-mode="week"'),'so is the week view');
+  assert(css.includes('.dy-swipe{touch-action:pan-y}'));
+});
+test('QA P94.1-F1 and the strip observations: visible vs bare arrows, no clipped one-letter label, dates only on a short segment, a marker that covers no label',()=>{
+  assert(css.includes('.tl-arrow{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#F2EEE9;color:var(--ink)}')&&css.includes('.tl-arrow:disabled{background:transparent;opacity:.3;cursor:default}'),'F1');
+  assert(css.includes('.tl-stays-here{position:absolute;top:-6px;width:12px;height:12px;'),'the marker is a dot on the top edge');
+  const trip={startDate:'2026-12-01',endDate:'2027-01-09'};
+  const stays=[{id:'long',type:'hotel',title:'Long Stay Hotel',schedule:'range',startAt:'2026-12-01T15:00',endAt:'2026-12-21'},{id:'short',type:'hotel',title:'Pai',schedule:'range',startAt:'2026-12-21T15:00',endAt:'2026-12-23'},{id:'mid',type:'hotel',title:'Middle Resort',schedule:'range',startAt:'2026-12-23T15:00',endAt:'2026-12-28'}];
+  const html=render('all','2026-12-16',stays,trip);
+  const segment=id=>html.match(new RegExp('<button class="tl-seg"[^>]*data-id="'+id+'"[^>]*>(.*?)</button>'))[1];
+  assert(segment('long').includes('<bdi>Long Stay Hotel</bdi>')&&segment('mid').includes('<bdi>Middle Resort</bdi>'),'a wide segment shows its title');
+  assert.equal(segment('short'),'','a 2-night segment of 39 shows no clipped letter (its title is the aria-label)');
+  assert(html.includes('aria-label="Pai, 21–23"'));
+  const names=html.match(/class="tl-stays-names">(.*?)<\/div>/)[1];
+  assert(names.includes('20 לילות')&&!names.includes('5 לילות')&&!names.includes('2 לילות')&&names.includes('ללא לינה'),'only wide segments say their nights (the 12 nights with no hotel are wide)');
+  assert(names.includes('<bdi dir="ltr">23–28</bdi></span>')&&!names.includes('21–23'),'5 nights of 39: the dates only; 2 nights: nothing');
 });
 test('Phase A only (O1): no activityKind, no item-form change, no data or rules change',()=>{
   assert(!app.includes('activityKind'));

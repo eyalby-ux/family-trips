@@ -250,3 +250,16 @@ export function stayStrip(stays,trip,todayKey){
   const marker=todayKey>=trip.startDate&&todayIndex<nights?(todayIndex+0.5)/nights*100:null;
   return {nights,segments,lanes,marker,hotelCount:new Set(segments.filter(segment=>segment.stay).map(segment=>segment.stay.id)).size,hotelNights:segments.filter(segment=>segment.stay).reduce((sum,segment)=>sum+segment.nights,0)};
 }
+
+// 0.9.4.1 (QA P94.1-P3): the cursor a horizontal swipe moves to -- a day or a week at a time -- or null when that would leave the trip.
+export function swipeCursor(mode,cursor,trip,direction){
+  if(mode==='day'){
+    const key=addDays(cursor,direction);
+    return (trip?.startDate&&key<trip.startDate)||(trip?.endDate&&key>trip.endDate)?null:key;
+  }
+  if(mode==='week'){
+    const key=addDays(cursor,7*direction),[from,to]=ribbonRange('week',key);
+    return (trip?.startDate&&to<trip.startDate)||(trip?.endDate&&from>trip.endDate)?null:key;
+  }
+  return null;
+}

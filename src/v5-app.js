@@ -14,7 +14,7 @@ import {shrinkImage} from './image-utils.js';
 import {onboardingTripFrom,showsOnboarding} from './onboarding.js';
 import {syncStripText,cloudFailureMessage} from './ui-states.js';
 import {normalizeThaiPua} from './text-normalize.js';
-import {CATEGORY,addDays,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayOf,daysBetween,durationText,entryMinutes,entryStates,nextEntry,nightStay,ribbonRange,shiftTimeline,stayHue,stayList,stayStrip,tripProgress,tripStats,weekMatrix} from './timeline-view.js';
+import {CATEGORY,addDays,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayOf,daysBetween,durationText,entryMinutes,entryStates,nextEntry,nightStay,ribbonRange,shiftTimeline,stayHue,stayList,stayStrip,swipeCursor,tripProgress,tripStats,weekMatrix} from './timeline-view.js';
 import {DOC_FILTERS,documentCounts,documentFlags,documentMatchesFilter,documentSummary,linkageLabels,linkedItemsOf,sourceDeleteMessage} from './documents.js';
 import {TICKET_ITEM_TYPES,coverageSummary,additionalDetails,partitionItemDocuments,ticketHolderDetail,ticketHolderLabel} from './ticket-card.js';
 import {importStatusPill,largePalm,isConfirmBlocked,sourceImportState,suggestionImportState,canDeleteSource,suggestionsAfterSourceDelete} from './import-status.js';
@@ -40,7 +40,7 @@ const ACTIVE_TRIP_KEY='family-trips-active-trip';
 const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared'};
 const qrCollector=new MultipartQrCollector();
 let cameraStream=null,cameraTimer=null;
-let timelineSwipeStartX=null;
+let timelineSwipeStartX=null,timelineSwipeStartY=null;
 let suppressClickUntil=0;
 // Captured synchronously on file selection so an unrelated render() (which replaces the
 // whole #app tree, including the <input type=file>) can never wipe the chosen file — the
@@ -619,7 +619,8 @@ function tlEntryTitle(entry){
 }
 function tlHead(modes){
   const trip=state.trip,todayKey=today();
-  const sub=[trip.name?esc(trip.name):'',trip.startDate&&trip.endDate?`<bdi>${tlRange(trip.startDate,trip.endDate)}</bdi>`:''].filter(Boolean).join(' · ');
+  // the app header above already names the trip (QA P94.1-F4): only the dates here
+  const sub=trip.startDate&&trip.endDate?`<bdi>${tlRange(trip.startDate,trip.endDate)}</bdi>`:'';
   const pill=tlInTrip(todayKey)?`<button class="tl-today" type="button" data-action="timeline-today"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2"/></svg><span>היום</span></button>`:'';
   const control=`<div class="tl-modes" role="group" aria-label="תצוגה">${TL_MODES.filter(([mode])=>modes.includes(mode)).map(([mode,label])=>`<button type="button" data-action="timeline-mode" data-mode="${mode}" aria-pressed="${state.timelineMode===mode}">${label}</button>`).join('')}</div>`;
   return `<div class="tl-head"><div><h2>ציר הזמן</h2>${sub?`<p class="muted small">${sub}</p>`:''}</div>${pill}</div>${control}`;
@@ -665,7 +666,8 @@ function timelineCalendar(items,stays){
   const legend=shownStays.length||cats.length?`<div class="tl-legend">${shownStays.map(stay=>`<span><i class="tl-key-band" style="background:${stayHue(stays,stay)}"></i><bdi>${esc(stay.title)}</bdi></span>`).join('')}${cats.map(category=>`<span class="tl-key-cat" style="background:${CATEGORY[category].tint}">${tlIcon(category,13)}${CATEGORY[category].label}</span>`).join('')}</div>`:'';
   const label=paged?tlDate(cursor,{month:'long',year:'numeric'}):(trip.startDate.slice(0,7)===trip.endDate.slice(0,7)?tlDate(trip.startDate,{month:'long',year:'numeric'}):`${tlDate(trip.startDate,{month:'long',year:'numeric'})} – ${tlDate(trip.endDate,{month:'long',year:'numeric'})}`);
   const tripLine=mode==='all'&&trip.startDate&&trip.endDate?`<span class="tl-sub">הטיול: <bdi>${tlShort(trip.startDate)}</bdi> – <bdi>${tlShort(trip.endDate)}</bdi> · ${daysBetween(trip.startDate,trip.endDate)+1} ימים</span>`:'';
-  const head=paged?`<div class="tl-cal-head">${tlArrow(-1,mode)}<span class="tl-cal-title"><b>${label}</b>${tripLine}</span>${tlArrow(1,mode)}</div>`:`<div class="tl-cal-head solo"><b>${label}</b>${tripLine}</div>`;
+  const cursorMonth=cursor.slice(0,7),atFirst=Boolean(trip.startDate)&&cursorMonth<=trip.startDate.slice(0,7),atLast=Boolean(trip.endDate)&&cursorMonth>=trip.endDate.slice(0,7);
+  const head=paged?`<div class="tl-cal-head">${tlArrow(-1,mode,atFirst)}<span class="tl-cal-title"><b>${label}</b>${tripLine}</span>${tlArrow(1,mode,atLast)}</div>`:`<div class="tl-cal-head solo"><b>${label}</b>${tripLine}</div>`;
   return `<div class="timeline-calendar" data-timeline-calendar data-mode="${mode}">${head}<div class="tl-weekdays" aria-hidden="true">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(day=>`<span>${day}</span>`).join('')}</div>${rows}${legend}</div>`;
 }
 // The card under the calendar: the next thing that happens, from now on inside the trip. It opens that day.
@@ -692,11 +694,13 @@ function tlStays(stays){
   if(!strip||(!strip.hotelCount&&!strip.lanes.length))return '';
   const range=(from,to)=>from.slice(0,7)===to.slice(0,7)?`${Number(from.slice(8))}–${Number(to.slice(8))}`:`${tlShort(from)}–${tlShort(to)}`;
   const nightsText=count=>count===1?'לילה אחד':`${count} לילות`;
-  const segments=strip.segments.map(segment=>`<span class="tl-seg${segment.stay?'':' gap'}" style="--n:${segment.nights};--hue:${segment.stay?stayHue(stays,segment.stay):'transparent'}" title="${esc(segment.stay?segment.stay.title:'ללא לינה')}">${segment.stay?`<bdi>${esc(segment.stay.title)}</bdi>`:''}</span>`).join('');
-  const names=strip.segments.map(segment=>`<span style="--n:${segment.nights}"><bdi dir="ltr">${range(segment.from,segment.to)}</bdi> · ${segment.stay?nightsText(segment.nights):'ללא לינה'}</span>`).join('');
-  const lanes=strip.lanes.map(lane=>`<div class="tl-lane"><span class="tl-lane-line" style="right:${lane.right.toFixed(2)}%;width:${lane.width.toFixed(2)}%;--hue:${stayHue(stays,lane.stay)}" aria-hidden="true"></span><span class="tl-lane-text"><bdi>${esc(lane.stay.title)}</bdi> · <bdi dir="ltr">${range(lane.from,lane.to)}</bdi></span></div>`).join('');
+  const segments=strip.segments.map(segment=>segment.stay?`<button class="tl-seg" type="button" data-route="detail" data-id="${segment.stay.id}" style="--n:${segment.nights};--hue:${stayHue(stays,segment.stay)}" title="${esc(segment.stay.title)}" aria-label="${esc(segment.stay.title)}, ${range(segment.from,segment.to)}">${segment.nights/strip.nights>=0.12?`<bdi>${esc(segment.stay.title)}</bdi>`:''}</button>`:`<span class="tl-seg gap" style="--n:${segment.nights};--hue:transparent" title="ללא לינה"></span>`).join('');
+  // a short segment has room for its dates only, a very short one for neither (its title is on the button and in the aria-label)
+  const nameOf=segment=>{const share=segment.nights/strip.nights,dates=`<bdi dir="ltr">${range(segment.from,segment.to)}</bdi>`;return share<0.08?'':share<0.2?dates:`${dates} · ${segment.stay?nightsText(segment.nights):'ללא לינה'}`};
+  const names=strip.segments.map(segment=>`<span style="--n:${segment.nights}">${nameOf(segment)}</span>`).join('');
+  const lanes=strip.lanes.map(lane=>`<button class="tl-lane" type="button" data-route="detail" data-id="${lane.stay.id}"><span class="tl-lane-line" style="right:${lane.right.toFixed(2)}%;width:${lane.width.toFixed(2)}%;--hue:${stayHue(stays,lane.stay)}" aria-hidden="true"></span><span class="tl-lane-text"><bdi>${esc(lane.stay.title)}</bdi> · <bdi dir="ltr">${range(lane.from,lane.to)}</bdi></span></button>`).join('');
   const head=strip.hotelCount?`<span class="tl-sub">${strip.hotelCount===1?'מלון אחד':`${strip.hotelCount} מלונות`} · ${nightsText(strip.hotelNights)}</span>`:'';
-  return `<section class="tl-stays" aria-label="לינות"><div class="tl-stays-head"><b>לינות</b>${head}</div><div class="tl-stays-bar"><div class="tl-stays-segs">${segments}</div>${strip.marker===null?'':`<i class="tl-stays-here" style="right:calc(${strip.marker.toFixed(2)}% - 9px)" aria-hidden="true"></i>`}</div><div class="tl-stays-names">${names}</div>${lanes}</section>`;
+  return `<section class="tl-stays" aria-label="לינות"><div class="tl-stays-head"><b>לינות</b>${head}</div><div class="tl-stays-bar"><div class="tl-stays-segs">${segments}</div>${strip.marker===null?'':`<i class="tl-stays-here" style="right:calc(${strip.marker.toFixed(2)}% - 6px)" aria-hidden="true"></i>`}</div><div class="tl-stays-names">${names}</div>${lanes}</section>`;
 }
 function tlTripView(items,stays){
   return `${tlStrip(items,stays)}${tlStays(stays)}${timelineCalendar(items,stays)}${tlNextCard(items)}${tlEntireRow(items)}`;
@@ -758,7 +762,7 @@ function tlDayView(items,stays){
   const tomorrow=addDays(key,1),tomorrowEntries=inTrip&&key<trip.endDate?dayEntries(items,tomorrow).slice(0,3):[];
   const teaser=tomorrowEntries.length?`<button class="dy-tomorrow" type="button" data-action="calendar-date" data-date="${tomorrow}"><span class="muted small">${isToday?'מחר':'למחרת'} · ${tlDate(tomorrow,{weekday:'long',day:'numeric',month:'numeric'})}</span><b>${tomorrowEntries.map(entry=>`<bdi dir="ltr">${entry.time||'—'}</bdi> ${tlEntryTitle(entry)}`).join(' · ')}</b></button>`:'';
   const agenda=entries.length?`<div class="dy-timeline">${timelineRows}</div>`:emptyState('calendar','אין תוכניות ביום הזה','בחרו יום אחר, או הוסיפו פריט.');
-  return `<div class="dy-strip" role="group" aria-label="ימי השבוע">${strip}</div><div class="tl-day-head">${tlArrow(-1,'day')}<div class="tl-day-title"><b>${tlDate(key,{weekday:'long',day:'numeric',month:'long'})}</b><span class="muted small">${sub}${isToday?' <em class="tl-today-pill">היום</em>':''}</span></div>${tlArrow(1,'day')}</div><div class="tl-night">${nightLine}</div>${agenda}${teaser}`;
+  return `<div class="dy-swipe" data-timeline-calendar data-mode="day"><div class="dy-strip" role="group" aria-label="ימי השבוע">${strip}</div><div class="tl-day-head">${tlArrow(-1,'day')}<div class="tl-day-title"><b>${tlDate(key,{weekday:'long',day:'numeric',month:'long'})}</b><span class="muted small">${sub}${isToday?' <em class="tl-today-pill">היום</em>':''}</span></div>${tlArrow(1,'day')}</div><div class="tl-night">${nightLine}</div>${agenda}${teaser}</div>`;
 }
 function timeline(){
   if(!state.trip)return empty();
@@ -3128,8 +3132,9 @@ addEventListener('submit',async event=>{event.preventDefault();const form=event.
     catch(error){alert(error.message||'הוספת ההזמנה נכשלה.')}
   }
 });
-addEventListener('touchstart',event=>{if(event.target.closest('[data-timeline-calendar]'))timelineSwipeStartX=event.changedTouches[0]?.clientX??null},{passive:true});
-addEventListener('touchend',event=>{if(timelineSwipeStartX===null||!event.target.closest('[data-timeline-calendar]'))return;const endX=event.changedTouches[0]?.clientX??timelineSwipeStartX,delta=endX-timelineSwipeStartX;timelineSwipeStartX=null;if(Math.abs(delta)<50||state.timelineMode!=='week')return;state.timelineCursor=shiftCursor(state.timelineCursor,'week',delta<0?1:-1);render()},{passive:true});
+addEventListener('touchstart',event=>{if(event.target.closest('[data-timeline-calendar]')){const touch=event.changedTouches[0];timelineSwipeStartX=touch?.clientX??null;timelineSwipeStartY=touch?.clientY??null}},{passive:true});
+// QA P94.1-P3: a horizontal swipe moves a day (יום) or a week (שבוע) -- never out of the trip, and never on a mostly vertical drag
+addEventListener('touchend',event=>{if(timelineSwipeStartX===null||!event.target.closest('[data-timeline-calendar]'))return;const touch=event.changedTouches[0],dx=(touch?.clientX??timelineSwipeStartX)-timelineSwipeStartX,dy=(touch?.clientY??timelineSwipeStartY)-timelineSwipeStartY,mode=state.timelineMode;timelineSwipeStartX=timelineSwipeStartY=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||!['week','day'].includes(mode))return;const next=swipeCursor(mode,state.timelineCursor,state.trip,dx<0?1:-1);if(next){state.timelineCursor=next;if(mode==='day')state.calendarDate=next;render()}},{passive:true});
 addEventListener('online',render);addEventListener('offline',render);addEventListener('pagehide',stopCamera);
 // Beta 0.8 Phase 1 (design spec V7 S5): the carousel's own keyboard alternative (sequential Tab
 // works natively -- real <button> elements). P12-F6 (spec V7.3): the arrow keys follow SCREEN position
