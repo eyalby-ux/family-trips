@@ -12,7 +12,9 @@
 
 ## New Production state
 - **Build identifier:** `0.9.4.1-3bfe2f83` (built from commit `3bfe2f8`; only documentation commits since)
-- **Deploy ID / time / verification:** filled in below after the deploy.
+- **Deploy ID:** `6b084b9cb47feb0161e6e226` (context `production`, state `ready`)
+- **Deployed:** 2026-11-26T15:09:27Z (published) — `netlify deploy --dir dist --prod --no-build`, run by the Development Agent at the Product Owner's explicit instruction.
+- **Verified (fresh cache-bypassed fetches of `https://familytripz.netlify.app`):** `build-version` reads `0.9.4.1-3bfe2f83`; all 11 files of `dist/` return HTTP 200 and are byte-identical to the local `dist/` (identical=11, different=0); the three functions (`/api/familytrips-game-content`, `-smart-import`, `-admin-delete-account`) answer an unsigned POST with 401. No real trip was opened on Production.
 
 ## Artifact
 The exact, untouched `dist/` that is on `qa`: before the deploy `qa` and the local `dist/` were compared file by file with fresh, cache-bypassed fetches (11 of 11 byte-identical, build `0.9.4.1-3bfe2f83`); the three functions answered an unsigned POST with 401.
