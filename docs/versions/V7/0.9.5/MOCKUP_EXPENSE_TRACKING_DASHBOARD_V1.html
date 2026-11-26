@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense tracking dashboard — approved HMI</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ddd;font-family:Heebo,Arial,sans-serif;color:#123F42}
+header{padding:24px;text-align:center}
+header h1{margin:0 0 6px;font-size:24px}
+header p{margin:0;color:#555;font-size:15px}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;padding:0 24px 40px;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:390px}
+figcaption{font-size:16px;font-weight:700;text-align:center}
+figure p.desc{margin:0;font-size:13px;color:#555;text-align:center;line-height:1.5}
+.frame{box-shadow:0 4px 18px rgba(0,0,0,.15);border-radius:8px;overflow:hidden}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;font-size:15px;display:flex;align-items:center}
+.chip-on{background:#123F42;color:#FFFFFF;font-weight:600;border:0}
+.chip-off{background:#FFFFFF;border:1px solid #E7E1DA;color:#123F42}
+.row{position:relative;display:flex;align-items:center;min-height:52px;padding:0 16px;border:0;border-bottom:1px solid #E7E1DA;background:transparent;font-family:Heebo,Arial,sans-serif;text-align:right;width:100%;box-sizing:border-box}
+.row:last-child{border-bottom:0}
+.fill{position:absolute;inset:0;right:0}
+.detail{display:flex;align-items:center;min-height:56px;padding:8px 16px;border-bottom:1px solid #E7E1DA;background:#FFFFFF}
+.detail:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Expense tracking — dashboard (approved)</h1>
+  <p>Approved by the Product Owner, 2026-10-16 · phone width 390px · tokens per spec V7 §2 only (no new colors)</p>
+</header>
+<div class="grid">
+
+<!-- ============ FRAME A: תחום tab, closed ============ -->
+<figure>
+<figcaption>תחום tab — closed</figcaption>
+<p class="desc">A chip switcher (תחום / משתתף / יום) picks the grouping; the list below it is always the same component, folded by default.</p>
+<div class="frame"><div dir="rtl" style="width:390px;box-sizing:border-box;background:#FCFAF7;font-family:Heebo,Arial,sans-serif;color:#123F42;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:52px;flex-shrink:0;background:#123F42;color:#FFFFFF;display:flex;align-items:center;padding:0 20px"><b style="font-size:15px;font-weight:600">Eyal ben yitzchak</b></div>
+<div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+
+<h1 style="margin:0;font-size:24px;font-weight:700">עלות הטיול</h1>
+
+<section style="background:#FFFFFF;border:1px solid #E7E1DA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:14px;color:#726B66">סה״כ עד כה</span>
+<b style="font-size:32px;font-weight:700" dir="ltr">₪5,840</b>
+<span style="font-size:13px;color:#726B66"><bdi dir="ltr">THB 94,200 · $120 · €45</bdi> בפועל</span>
+</section>
+
+<div style="display:flex;gap:8px">
+<span class="chip chip-on">תחום</span>
+<span class="chip chip-off">משתתף</span>
+<span class="chip chip-off">יום</span>
+</div>
+
+<div style="display:flex;flex-direction:column;border:1px solid #E7E1DA;border-radius:14px;overflow:hidden">
+<button class="row"><div class="fill" style="background:#F9ECE7;width:40%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">לינה</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪2,340</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:27%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">טיסות</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪1,560</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:13%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">אוכל</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪780</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:9%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">תחבורה</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪520</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+<span style="font-size:13px;color:#726B66">+ 4 תחומים נוספים למטה</span>
+</div>
+</div></div>
+</figure>
+
+<!-- ============ FRAME B: תחום tab, לינה expanded ============ -->
+<figure>
+<figcaption>תחום tab — "לינה" expanded</figcaption>
+<p class="desc">Each hotel gets its own row and its own cost under the domain — nights and payer as a sub-line — instead of one combined line.</p>
+<div class="frame"><div dir="rtl" style="width:390px;box-sizing:border-box;background:#FCFAF7;font-family:Heebo,Arial,sans-serif;color:#123F42;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:52px;flex-shrink:0;background:#123F42;color:#FFFFFF;display:flex;align-items:center;padding:0 20px"><b style="font-size:15px;font-weight:600">Eyal ben yitzchak</b></div>
+<div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+
+<h1 style="margin:0;font-size:24px;font-weight:700">עלות הטיול</h1>
+
+<section style="background:#FFFFFF;border:1px solid #E7E1DA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:14px;color:#726B66">סה״כ עד כה</span>
+<b style="font-size:32px;font-weight:700" dir="ltr">₪5,840</b>
+<span style="font-size:13px;color:#726B66"><bdi dir="ltr">THB 94,200 · $120 · €45</bdi> בפועל</span>
+</section>
+
+<div style="display:flex;gap:8px">
+<span class="chip chip-on">תחום</span>
+<span class="chip chip-off">משתתף</span>
+<span class="chip chip-off">יום</span>
+</div>
+
+<div style="display:flex;flex-direction:column;border:1px solid #123F42;border-radius:14px;overflow:hidden">
+<button class="row" aria-expanded="true" style="background:#E8F3F1;font-weight:600;border-bottom:1px solid #E7E1DA"><span style="position:relative;flex:1;font-size:16px;font-weight:600">לינה</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪2,340</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button>
+<div class="detail"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">מלון בנגקוק</span><span style="font-size:12.5px;color:#726B66">3 לילות · שולם ע״י אייל · לכולם</span></div><b style="font-size:15px" dir="ltr">₪1,200</b></div>
+<div class="detail" style="border-bottom:1px solid #E7E1DA"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">מלון קו סמוי</span><span style="font-size:12.5px;color:#726B66">4 לילות · שולם ע״י אייל · לכולם</span></div><b style="font-size:15px" dir="ltr">₪1,140</b></div>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:27%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">טיסות</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪1,560</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:13%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">אוכל</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪780</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+</div></div>
+</figure>
+
+<!-- ============ FRAME C: משתתף tab, closed ============ -->
+<figure>
+<figcaption>משתתף tab — closed</figcaption>
+<p class="desc">Same chip row, same list shape, different grouping.</p>
+<div class="frame"><div dir="rtl" style="width:390px;box-sizing:border-box;background:#FCFAF7;font-family:Heebo,Arial,sans-serif;color:#123F42;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:52px;flex-shrink:0;background:#123F42;color:#FFFFFF;display:flex;align-items:center;padding:0 20px"><b style="font-size:15px;font-weight:600">Eyal ben yitzchak</b></div>
+<div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+
+<h1 style="margin:0;font-size:24px;font-weight:700">עלות הטיול</h1>
+
+<section style="background:#FFFFFF;border:1px solid #E7E1DA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:14px;color:#726B66">סה״כ עד כה</span>
+<b style="font-size:32px;font-weight:700" dir="ltr">₪5,840</b>
+<span style="font-size:13px;color:#726B66"><bdi dir="ltr">THB 94,200 · $120 · €45</bdi> בפועל</span>
+</section>
+
+<div style="display:flex;gap:8px">
+<span class="chip chip-off">תחום</span>
+<span class="chip chip-on">משתתף</span>
+<span class="chip chip-off">יום</span>
+</div>
+
+<div style="display:flex;flex-direction:column;border:1px solid #E7E1DA;border-radius:14px;overflow:hidden">
+<button class="row"><div class="fill" style="background:#F9ECE7;width:67%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">כולם (משותף)</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪3,900</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:11%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">אייל</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪640</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:10%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">דנה</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪580</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+<span style="font-size:13px;color:#726B66">+ 2 משתתפים נוספים למטה</span>
+</div>
+</div></div>
+</figure>
+
+<!-- ============ FRAME D: משתתף tab, אייל expanded (flat list) ============ -->
+<figure>
+<figcaption>משתתף tab — "אייל" expanded</figcaption>
+<p class="desc">Confirmed: expanding a participant shows a flat list of every one of their entries across all domains — each row carries its own domain tag — rather than a second level of domain sub-grouping.</p>
+<div class="frame"><div dir="rtl" style="width:390px;box-sizing:border-box;background:#FCFAF7;font-family:Heebo,Arial,sans-serif;color:#123F42;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:52px;flex-shrink:0;background:#123F42;color:#FFFFFF;display:flex;align-items:center;padding:0 20px"><b style="font-size:15px;font-weight:600">Eyal ben yitzchak</b></div>
+<div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+
+<h1 style="margin:0;font-size:24px;font-weight:700">עלות הטיול</h1>
+
+<section style="background:#FFFFFF;border:1px solid #E7E1DA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:14px;color:#726B66">סה״כ עד כה</span>
+<b style="font-size:32px;font-weight:700" dir="ltr">₪5,840</b>
+<span style="font-size:13px;color:#726B66"><bdi dir="ltr">THB 94,200 · $120 · €45</bdi> בפועל</span>
+</section>
+
+<div style="display:flex;gap:8px">
+<span class="chip chip-off">תחום</span>
+<span class="chip chip-on">משתתף</span>
+<span class="chip chip-off">יום</span>
+</div>
+
+<div style="display:flex;flex-direction:column;border:1px solid #123F42;border-radius:14px;overflow:hidden">
+<button class="row"><div class="fill" style="background:#F9ECE7;width:67%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">כולם (משותף)</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪3,900</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row" aria-expanded="true" style="background:#E8F3F1;font-weight:600;border-bottom:1px solid #E7E1DA"><span style="position:relative;flex:1;font-size:16px;font-weight:600">אייל</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪640</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button>
+<div class="detail"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">טיסה מקומית — בנגקוק → פוקט</span><span style="font-size:12.5px;color:#726B66">טיסות · יום 4</span></div><b style="font-size:15px" dir="ltr">₪390</b></div>
+<div class="detail"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">קפה בשדה התעופה</span><span style="font-size:12.5px;color:#726B66">אוכל · יום 1</span></div><b style="font-size:15px" dir="ltr">₪95</b></div>
+<div class="detail" style="border-bottom:1px solid #E7E1DA"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">מזכרת</span><span style="font-size:12.5px;color:#726B66">קניות · יום 5</span></div><b style="font-size:15px" dir="ltr">₪155</b></div>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:10%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">דנה</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪580</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+</div></div>
+</figure>
+
+<!-- ============ FRAME E: יום tab, closed ============ -->
+<figure>
+<figcaption>יום tab — closed</figcaption>
+<p class="desc">Day as a full peer list, not a small header button — every day is a row, proportional like the others. Expanding day 3 itemizes that day's entries the same way.</p>
+<div class="frame"><div dir="rtl" style="width:390px;box-sizing:border-box;background:#FCFAF7;font-family:Heebo,Arial,sans-serif;color:#123F42;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:52px;flex-shrink:0;background:#123F42;color:#FFFFFF;display:flex;align-items:center;padding:0 20px"><b style="font-size:15px;font-weight:600">Eyal ben yitzchak</b></div>
+<div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+
+<h1 style="margin:0;font-size:24px;font-weight:700">עלות הטיול</h1>
+
+<section style="background:#FFFFFF;border:1px solid #E7E1DA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:14px;color:#726B66">סה״כ עד כה</span>
+<b style="font-size:32px;font-weight:700" dir="ltr">₪5,840</b>
+<span style="font-size:13px;color:#726B66"><bdi dir="ltr">THB 94,200 · $120 · €45</bdi> בפועל</span>
+</section>
+
+<div style="display:flex;gap:8px">
+<span class="chip chip-off">תחום</span>
+<span class="chip chip-off">משתתף</span>
+<span class="chip chip-on">יום</span>
+</div>
+
+<div style="display:flex;flex-direction:column;border:1px solid #E7E1DA;border-radius:14px;overflow:hidden">
+<button class="row"><div class="fill" style="background:#F9ECE7;width:11%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">יום 1</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪620</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:9%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">יום 2</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪540</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:37%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">יום 3</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪2,180</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:12%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">יום 4</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪680</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:16%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">יום 5</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪950</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button class="row"><div class="fill" style="background:#F9ECE7;width:15%"></div><span style="position:relative;flex:1;font-size:16px;font-weight:600">יום 6</span><b style="position:relative;font-size:16px;margin-left:8px" dir="ltr">₪870</b><svg style="position:relative" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+</div></div>
+</figure>
+
+</div>
+</body>
+</html>
