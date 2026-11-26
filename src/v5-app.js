@@ -634,8 +634,8 @@ function tlStrip(items,stays){
   if(progress.phase==='during')big=`יום ${progress.day} <span>מתוך ${progress.total}</span>`;
   else if(progress.phase==='before')big=progress.until===1?'הטיול מתחיל מחר':`הטיול מתחיל בעוד ${progress.until} ימים`;
   else big='הטיול הסתיים';
-  const tile=(category,value,label)=>`<span class="tl-stat" style="background:${CATEGORY[category].tint}"><span class="tl-stat-n">${tlIcon(category,14)}${value}</span><span class="tl-stat-l">${label}</span></span>`;
-  return `<div class="tl-strip"><div class="tl-strip-text"><b class="tl-strip-big">${big}</b></div><div class="tl-stats">${tile('flight',stats.flights,'טיסות')}${tile('hotel',stats.hotels,'מלונות')}${tile('free',stats.free,'חופשיים')}</div></div>`;
+  const tile=(category,value,label,openCategory='')=>{const body=`<span class="tl-stat-n">${tlIcon(category,14)}${value}</span><span class="tl-stat-l">${label}</span>`,style=`background:${CATEGORY[category].tint}`;return openCategory?`<button class="tl-stat" type="button" data-route="center" data-cat="${openCategory}" style="${style}">${body}</button>`:`<span class="tl-stat" style="${style}">${body}</span>`};
+  return `<div class="tl-strip"><div class="tl-strip-text"><b class="tl-strip-big">${big}</b></div><div class="tl-stats">${tile('flight',stats.flights,'טיסות','flight')}${tile('hotel',stats.hotels,'מלונות','hotel')}${tile('free',stats.free,'חופשיים')}</div></div>`;
 }
 // The month-style calendar of the trip view (and of חודש): stays as labelled bands under their dates, an icon chip per item, one legend.
 function timelineCalendar(items,stays){
@@ -697,7 +697,7 @@ function tlStays(stays){
   const names=strip.segments.map(segment=>`<span style="--n:${segment.nights}">${nameOf(segment)}</span>`).join('');
   const lanes=strip.lanes.map(lane=>`<button class="tl-lane" type="button" data-route="detail" data-id="${lane.stay.id}"><span class="tl-lane-line" style="right:${lane.right.toFixed(2)}%;width:${lane.width.toFixed(2)}%;--hue:${stayHue(stays,lane.stay)}" aria-hidden="true"></span><span class="tl-lane-text"><bdi>${esc(lane.stay.title)}</bdi> · <bdi dir="ltr">${range(lane.from,lane.to)}</bdi></span></button>`).join('');
   const head=strip.hotelCount?`<span class="tl-sub">${strip.hotelCount===1?'מלון אחד':`${strip.hotelCount} מלונות`} · ${nightsText(strip.hotelNights)}</span>`:'';
-  return `<section class="tl-stays" aria-label="לינות"><div class="tl-stays-head"><b>לינות</b>${head}</div><div class="tl-stays-bar"><div class="tl-stays-segs">${segments}</div>${strip.marker===null?'':`<i class="tl-stays-here" style="right:calc(${strip.marker.toFixed(2)}% - 6px)" aria-hidden="true"></i>`}</div><div class="tl-stays-names">${names}</div>${lanes}</section>`;
+  return `<section class="tl-stays" aria-label="לינה"><div class="tl-stays-head"><b>לינה</b>${head}</div><div class="tl-stays-bar"><div class="tl-stays-segs">${segments}</div>${strip.marker===null?'':`<i class="tl-stays-here" style="right:calc(${strip.marker.toFixed(2)}% - 6px)" aria-hidden="true"></i>`}</div><div class="tl-stays-names">${names}</div>${lanes}</section>`;
 }
 function tlTripView(items,stays){
   return `${tlStrip(items,stays)}${tlStays(stays)}${timelineCalendar(items,stays)}${tlNextCard(items)}${tlEntireRow(items)}`;

@@ -341,6 +341,15 @@ test('QA swipe feedback: dragging right goes forward like the tickets; the activ
   assert(app.includes("document.querySelector('[data-timeline-swipe] [data-timeline-slide]')"),'the incoming content slides in');
 });
 
+test('QA P94.1-P4 and W1: the flights and hotels counts open the trip center on that category; the heading is "לינה"',()=>{
+  const html=render('all','2026-12-14',RENDER_ITEMS);
+  assert(html.includes('<button class="tl-stat" type="button" data-route="center" data-cat="flight"')&&html.includes('<button class="tl-stat" type="button" data-route="center" data-cat="hotel"'),'both counts are buttons to מרכז הטיול');
+  assert(/<span class="tl-stat" style="[^"]*"><span class="tl-stat-n">[^]*?חופשיים/.test(html),'the free-days count is not a button');
+  assert.equal((html.match(/class="tl-stat"/g)||[]).length,3);
+  assert(html.includes('<b>לינה</b>')&&html.includes('aria-label="לינה"')&&!html.includes('<b>לינות</b>'),'W1: the strip heading is singular');
+  assert(html.includes('<button class="tl-seg" type="button" data-route="detail"'),'hotel segments still open the hotel page');
+  assert(css.includes('button.tl-stat{border:0;font:inherit;cursor:pointer}'));
+});
 test('Phase A only (O1): no activityKind, no item-form change, no data or rules change',()=>{
   assert(!app.includes('activityKind'));
   for(const path of ['../firestore.rules','../src/operational-data.js'])assert(!read(path).includes('activityKind'),path);
