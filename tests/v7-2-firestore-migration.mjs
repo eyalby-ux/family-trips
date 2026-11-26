@@ -17,7 +17,7 @@ function test_0_7_2_synced_collections_covers_every_state_array_save_used_to_per
   // literal list is preserved in git history at commit 2795f2a's src/v5-app.js) -- every array
   // that used to go into the single localStorage blob now has a real Firestore subcollection.
   const stateKeys=SYNCED_COLLECTIONS.map(([stateKey])=>stateKey).sort();
-  assert.deepEqual(stateKeys,['games','items','locationRecords','packing','participants','rejectedSuggestions','shopping','sources','suggestions','tasks'].sort());
+  assert.deepEqual(stateKeys,['expenses','games','items','locationRecords','packing','participants','rejectedSuggestions','shopping','sources','suggestions','tasks'].sort()); // 0.9.5: expenses
   assert(SYNCED_COLLECTIONS.some(([stateKey,collectionName])=>stateKey==='packing'&&collectionName==='packingLists'));
 }
 function test_0_7_2_trip_field_lists_do_not_overlap(){

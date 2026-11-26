@@ -72,7 +72,7 @@ test('P12-F3: a participant with any assignment cannot be deleted; an unassigned
   const state={participants:[{id:'p1',name:'פאולה'},{id:'p2',name:'דניאל'},{id:'p3',name:'עמית'}],
     sources:[{participantIds:['p1']}],items:[{participantIds:['p1','p2']}],tasks:[{participantIds:['p2']}],
     packing:[{items:[{participantIds:['p2']},{participantIds:[]}]}],shopping:[{owner:'עמית'},{owner:'shared'}]};
-  assert.deepEqual(participantAssignments(state,'p1'),{documents:1,items:1,tasks:0,packing:0,shopping:0,total:2});
+  assert.deepEqual(participantAssignments(state,'p1'),{documents:1,items:1,tasks:0,packing:0,shopping:0,expenses:0,total:2});
   assert.equal(participantAssignments(state,'p2').total,3,'item + task + packing item');
   assert.equal(participantAssignments(state,'p3').total,1,'a shopping item they own counts');
   assert.equal(participantAssignments({participants:[{id:'p9',name:'x'}]},'p9').total,0);

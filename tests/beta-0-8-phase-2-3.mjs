@@ -52,7 +52,7 @@ test('P22-F4: the collapsed "פרטים נוספים" row -- only values that ex
   assert.deepEqual(some.map(r=>r.label),['משך','לא כלול'],'only what has a value; "לא כלול" stands alone when nothing is included');
   assert.equal(additionalDetails({amount:'50'})[0].value,'50');
   const block=fn('additionalDetailsBlock');
-  assert(block.includes("if(item.type!=='activity')return '';")&&block.includes('if(!rows.length)return \'\';'),'activities only; no values -> no row');
+  assert(block.includes("if(item.type!=='activity'&&item.type!=='car')return '';")&&block.includes('if(!rows.length)return \'\';'),'activities only; no values -> no row');
   assert(block.includes('aria-expanded="${open}"')&&block.includes('data-action="extra-toggle"')&&block.includes("tabler(open?'chevup':'chevdown')"));
   assert(block.includes('${tabler(\'pin\')}')&&block.includes('mapsUrl(row.value)'),'the meeting point links to the map');
   assert(block.includes('לא כלול: ${esc(row.notIncluded)}'));

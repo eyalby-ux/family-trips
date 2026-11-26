@@ -1037,3 +1037,35 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .gm-past-sentences{display:grid;gap:6px;margin-bottom:12px}
 .gm-past-sentence{display:flex;justify-content:space-between;gap:12px;margin:0;padding:8px 0;border-bottom:1px solid var(--line,#e6e6e6)}
 .gm-past-sentence small{flex:none}
+
+/* Beta 0.9.5: Expense Tracking -- the form, the currency settings and the "עלות הטיול" dashboard (tokens only: ink, border, accent-soft for the fill, teal-soft for the open row) */
+.participant-picker[hidden]{display:none}
+.expense-linked{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:var(--teal-soft)}
+.expense-linked-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expense-pick{width:100%;justify-content:center}
+.cur-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.cur-row:last-of-type{border-bottom:0}
+.cur-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.cur-rate{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cur-rate input{width:84px;min-height:44px;padding:0 8px;border:1px solid var(--border);border-radius:10px;text-align:left;background:var(--surface)}
+.exp-page{display:flex;flex-direction:column}
+.exp-hero{text-align:center}
+.exp-total{font-size:34px;font-weight:700;line-height:1.15}
+.exp-originals{margin-top:4px;font-size:14px;color:var(--muted)}
+.exp-actions{display:flex;justify-content:flex-end;margin:0 0 10px}
+.exp-modes{margin:0 0 12px}
+.exp-list{display:flex;flex-direction:column;gap:8px}
+.exp-group{border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.exp-group.open{border-color:var(--ink);background:var(--teal-soft)}
+.exp-row{position:relative;width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;background:transparent;color:var(--ink);text-align:right;overflow:hidden}
+.exp-fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent-soft)}
+.exp-row-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+.exp-row-main b{font-size:16px}
+.exp-amount{position:relative;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.exp-row .ti{position:relative;width:18px;height:18px;flex:none}
+.exp-entries{display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.exp-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 12px;border:0;border-bottom:1px solid var(--border);background:var(--surface);color:var(--ink);text-align:right}
+.exp-entry:last-child{border-bottom:0}
+.exp-entry-main{min-width:0;display:flex;flex-direction:column}
+.exp-entry-main small{overflow:hidden;text-overflow:ellipsis}
+.exp-entry-amount{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;font-weight:600}

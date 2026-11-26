@@ -187,7 +187,7 @@ test('wiring: the control, the three views, the next-up card, the "לכל הטי
   assert(fn('tlNextCard').includes('nextEntry(items,state.trip,new Date())')&&fn('tlNextCard').includes('data-action="calendar-date"'),'the next-up card opens that day');
   assert(fn('tlEntireRow').includes('לכל הטיול · ${entire.length}')&&fn('tlEntireRow').includes('data-action="timeline-entire"'),'O3');
   assert(fn('timelineEntireModal').includes('entire.map(itemRow)'),'O3: the sheet lists the same rows the group showed');
-  assert(app.includes("if(state.modal.type==='timeline-entire')return timelineEntireModal();")&&app.includes("if(state.modal?.type==='timeline-entire')state.modal=null;state.view=view;"),'the sheet opens and a route closes it');
+  assert(app.includes("if(state.modal.type==='timeline-entire')return timelineEntireModal();")&&app.includes("if(state.modal?.type==='timeline-entire')state.modal=null;"),'the sheet opens and a route closes it');
   assert(!app.includes('timeline-today')&&!css.includes('.tl-today{'),'the static "היום" button of the header is gone (QA F3, PO 2026-11-24)');
   assert(!fn('tlHead').includes('tl-today')&&fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'),'the header has the title, the dates and the control only');
 });
@@ -366,7 +366,7 @@ test('motion and colour rules: icons move only on hover / focus and for today an
   assert(contrast([255,255,255],rgb('#216B50'))>=4.5,'white on the today green');
 });
 
-test('the version is 0.9.4.1',()=>{assert.equal(pkg.version,'0.9.4.1')});
+test('the version is 0.9.4.1 or later in the 0.9 line',()=>{assert.match(pkg.version,/^0.9.(4.1|5)/)});
 
 let failed=0;
 for(const [name,run] of tests){try{await run();console.log(`PASS: ${name}`)}catch(error){failed++;console.error(`FAIL: ${name}\n  ${String(error.message).split('\n').slice(0,8).join('\n  ')}`)}}

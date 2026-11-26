@@ -1,0 +1,152 @@
+// Beta 0.9.5 -- Expense Tracking, Phase 1: the pure model behind "עלות הטיול". No DOM, no network: the screens in v5-app.js only render what these
+// functions return. Cost VISIBILITY only (no splitting, no settling up). Spec: docs/versions/V7/0.9.5.
+import {daysBetween,dayOf} from './timeline-view.js';
+
+export const HOME_CURRENCY='ILS';
+export const EXPENSE_DOMAINS=['לינה','טיסות','תחבורה','פעילויות','ביטוח','אוכל','קניות','אחר'];
+// The domain an item type implies (a linked expense takes it and locks it; an item's own price uses it). קניות and אחר have no item type.
+export const ITEM_DOMAIN={hotel:'לינה',flight:'טיסות',car:'תחבורה',activity:'פעילויות',insurance:'ביטוח',restaurant:'אוכל'};
+// Item types that carry their own price today (Activity since 0.6.6, Transport -- captured by Smart Import, shown since 0.9.5).
+export const PRICED_ITEM_TYPES=['activity','car'];
+export const CURRENCY_PRESETS=[
+  {code:'THB',name:'באט תאילנדי'},{code:'USD',name:'דולר'},{code:'EUR',name:'יורו'},{code:'GBP',name:'לירה שטרלינג'},{code:'CHF',name:'פרנק שווייצרי'},
+  {code:'AED',name:'דירהם'},{code:'JPY',name:'ין יפני'},{code:'VND',name:'דונג וייטנאמי'},{code:'IDR',name:'רופיה אינדונזית'},{code:'MYR',name:'רינגיט מלזי'},
+  {code:'SGD',name:'דולר סינגפורי'},{code:'CNY',name:'יואן סיני'},{code:'KRW',name:'וון קוריאני'},{code:'INR',name:'רופי הודי'},{code:'TRY',name:'לירה טורקית'},
+  {code:'EGP',name:'לירה מצרית'},{code:'CZK',name:'קורונה צ׳כית'},{code:'PLN',name:'זלוטי פולני'},{code:'HUF',name:'פורינט הונגרי'},{code:'MXN',name:'פסו מקסיקני'}
+];
+export const currencyName=code=>code===HOME_CURRENCY?'שקל חדש':CURRENCY_PRESETS.find(preset=>preset.code===code)?.name||'';
+const SYMBOLS={'₪':'ILS','$':'USD','€':'EUR','£':'GBP','฿':'THB','¥':'JPY',NIS:'ILS'};
+// "$", "฿", "thb" and "THB" are all THB / USD ...; anything else is '' (an unknown unit: its amount is shown, never converted).
+export function normalizeCurrency(value){
+  const text=String(value??'').trim();
+  if(!text)return '';
+  if(SYMBOLS[text])return SYMBOLS[text];
+  const code=text.toUpperCase();
+  return /^[A-Z]{3}$/.test(code)?code:'';
+}
+export const currencySymbol=code=>({ILS:'₪',USD:'$',EUR:'€',GBP:'£'}[code]||code||'');
+// "1,140.50 THB" -> 1140.5; null when there is no number.
+export function parseAmount(value){
+  if(typeof value==='number')return Number.isFinite(value)?value:null;
+  const match=String(value??'').trim().replace(/,/g,'').match(/\d+(?:\.\d+)?/);
+  return match?Number(match[0]):null;
+}
+// ₪5,840 · $120 · THB 94,200 (a one-character symbol sticks to the number, a code is spaced).
+export function formatAmount(amount,currency){
+  const text=(Math.round(Number(amount||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+  const symbol=currencySymbol(currency);
+  return !symbol?text:symbol.length===1?`${symbol}${text}`:`${symbol} ${text}`;
+}
+
+// ---- the trip's currency settings: the home currency (fixed) and one editable rate per other currency, `1 CODE = rate ₪`.
+export const currencyCodes=trip=>[HOME_CURRENCY,...(trip?.currencies||[]).map(entry=>entry.code).filter(code=>code!==HOME_CURRENCY)];
+export function rateOf(code,trip){
+  if(code===HOME_CURRENCY)return 1;
+  const entry=(trip?.currencies||[]).find(candidate=>candidate.code===code);
+  return entry&&entry.rate>0?entry.rate:null;
+}
+export const toHome=(amount,currency,trip)=>{const rate=rateOf(currency,trip);return rate===null?null:amount*rate};
+// Adds or updates a currency; returns {ok,error?,currencies}. Never touches the home currency.
+export function setCurrency(trip,code,rate){
+  const clean=normalizeCurrency(code),value=Number(rate);
+  if(!clean||clean===HOME_CURRENCY)return {ok:false,error:'code',currencies:trip?.currencies||[]};
+  if(!(value>0))return {ok:false,error:'rate',currencies:trip?.currencies||[]};
+  const list=trip?.currencies||[];
+  return {ok:true,currencies:list.some(entry=>entry.code===clean)?list.map(entry=>entry.code===clean?{code:clean,rate:value}:entry):[...list,{code:clean,rate:value}]};
+}
+// A currency used by any expense cannot be deleted (the same blocked-bin rule as a participant with assignments).
+export const currencyUseCount=(code,expenses)=>(expenses||[]).filter(expense=>expense.currency===code).length;
+
+// ---- people
+// "אני": the ACTIVE participant whose e-mail matches the signed-in user (trimmed, lower case); null when there is none.
+export function defaultPayerId(participants,email){
+  const wanted=String(email||'').trim().toLowerCase();
+  if(!wanted)return null;
+  return (participants||[]).find(participant=>participant.active!==false&&String(participant.email||'').trim().toLowerCase()===wanted)?.id||null;
+}
+export const activeIds=participants=>(participants||[]).filter(participant=>participant.active!==false).map(participant=>participant.id);
+export const coversEveryone=(ids,participants)=>{const active=activeIds(participants);return active.length>0&&active.every(id=>(ids||[]).includes(id))};
+// Counts toward participantAssignments(): a participant named as payer or as covered by an expense can be deactivated but not deleted.
+export const expenseNames=(expense,participantId)=>(expense.paidBy||[]).includes(participantId)||(expense.covers||[]).includes(participantId);
+
+// ---- one expense
+export const domainForItem=item=>ITEM_DOMAIN[item?.type]||'';
+// Validates and builds the record to store. values: {amount,currency,domain,linkedItemId,date,label,paidBy[],covers[]}.
+export function buildExpense(values,{items,participants,today,currencies}){
+  const amount=parseAmount(values.amount);
+  if(!(amount>0))return {ok:false,error:'amount'};
+  const paidBy=[...new Set((values.paidBy||[]).map(String))].filter(Boolean);
+  if(!paidBy.length)return {ok:false,error:'payer'};
+  const linked=values.linkedItemId?(items||[]).find(item=>item.id===values.linkedItemId):null;
+  const domain=linked&&domainForItem(linked)?domainForItem(linked):EXPENSE_DOMAINS.includes(values.domain)?values.domain:'אחר';
+  const covers=[...new Set((values.covers||[]).map(String))].filter(Boolean);
+  const currency=normalizeCurrency(values.currency)||HOME_CURRENCY;
+  if(currencies&&!currencies.includes(currency))return {ok:false,error:'currency'};
+  const label=String(values.label||'').trim()||(linked?linked.title:'');
+  return {ok:true,expense:{amount,currency,domain,linkedItemId:linked?linked.id:'',date:/^\d{4}-\d{2}-\d{2}$/.test(values.date||'')?values.date:today,label,paidBy,covers:covers.length?covers:activeIds(participants)}};
+}
+
+// ---- the dashboard: every cost of the trip as one flat list of entries (item prices and expenses alike) ...
+export function costEntries(state){
+  const trip=state.trip,participants=state.participants||[],items=state.items||[],entries=[];
+  for(const item of items){
+    if(!PRICED_ITEM_TYPES.includes(item.type))continue;
+    const amount=parseAmount(item.details?.amount);
+    if(!(amount>0))continue;
+    const ids=item.participantScope==='specific'?(item.participantIds||[]):[];
+    entries.push({key:`item:${item.id}`,source:'item',itemId:item.id,expenseId:'',linked:true,label:item.title||'',domain:ITEM_DOMAIN[item.type],amount,currency:normalizeCurrency(item.details?.currency),date:dayOf(item.startAt),forIds:ids.length?ids:null,payerIds:[]});
+  }
+  for(const expense of state.expenses||[]){
+    const item=items.find(candidate=>candidate.id===expense.linkedItemId),covers=Array.isArray(expense.covers)?expense.covers:[];
+    entries.push({key:`expense:${expense.id}`,source:'expense',itemId:item?item.id:'',expenseId:expense.id,linked:Boolean(item),label:expense.label||(item?item.title:'')||expense.domain,domain:expense.domain,amount:Number(expense.amount),currency:expense.currency,date:expense.date||'',forIds:!covers.length||coversEveryone(covers,participants)?null:covers,payerIds:expense.paidBy||[]});
+  }
+  for(const entry of entries)entry.homeAmount=toHome(entry.amount,entry.currency,trip);
+  return entries.sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))||a.key.localeCompare(b.key));
+}
+// ... its totals: the home-currency sum (entries with no rate are left out and counted), and the actual amounts by currency.
+export function totalsOf(entries){
+  let home=0,unconverted=0;
+  const original={};
+  for(const entry of entries){
+    original[entry.currency]=(original[entry.currency]||0)+entry.amount;
+    if(entry.homeAmount===null)unconverted++;else home+=entry.homeAmount;
+  }
+  return {home,unconverted,original,count:entries.length};
+}
+// ... and its groupings: 'domain' | 'participant' | 'day'. Each group: {key,label,entries,total,unconverted,fill}.
+export function groupEntries(entries,mode,{trip,participants}){
+  const order=[],map=new Map();
+  const put=(key,label,entry)=>{if(!map.has(key)){map.set(key,{key,label,entries:[]});order.push(key)}map.get(key).entries.push(entry)};
+  if(mode==='participant'){
+    for(const entry of entries){
+      if(!entry.forIds){put('all','כולם (משותף)',entry);continue}
+      for(const id of entry.forIds){
+        const person=(participants||[]).find(candidate=>candidate.id===id);
+        if(person)put(id,person.name,entry.forIds.length>1?{...entry,note:`משותף ל־${entry.forIds.length}`}:entry);
+      }
+    }
+    const rank=key=>key==='all'?-1:(participants||[]).findIndex(person=>person.id===key);
+    order.sort((a,b)=>rank(a)-rank(b));
+  }else if(mode==='day'){
+    for(const entry of entries){
+      if(!entry.date){put('none','ללא תאריך',entry);continue}
+      if(trip?.startDate&&entry.date<trip.startDate){put('before','לפני הטיול',entry);continue}
+      if(trip?.endDate&&entry.date>trip.endDate){put('after','אחרי הטיול',entry);continue}
+      const day=trip?.startDate?daysBetween(trip.startDate,entry.date)+1:0;
+      put(`day:${day}`,day?`יום ${day}`:entry.date,entry);
+    }
+    const rank=key=>key==='before'?-1:key==='after'?1e6:key==='none'?1e7:Number(key.split(':')[1]);
+    order.sort((a,b)=>rank(a)-rank(b));
+  }else{
+    for(const entry of entries)put(entry.domain,entry.domain,entry);
+    order.sort((a,b)=>EXPENSE_DOMAINS.indexOf(a)-EXPENSE_DOMAINS.indexOf(b));
+  }
+  const groups=order.map(key=>{
+    const group=map.get(key),sum=totalsOf(group.entries);
+    return {...group,total:sum.home,unconverted:sum.unconverted};
+  });
+  const max=Math.max(0,...groups.map(group=>group.total));
+  return groups.map(group=>({...group,fill:max>0?group.total/max:0}));
+}
+// The Trip Center tile: the running home-currency total, "₪5,840".
+export const tripTotalText=state=>formatAmount(totalsOf(costEntries(state)).home,HOME_CURRENCY);

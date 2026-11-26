@@ -54,12 +54,15 @@ export const SYNCED_COLLECTIONS=[
   ['items','items'],['sources','sources'],['suggestions','suggestions'],
   ['rejectedSuggestions','rejectedSuggestions'],['tasks','tasks'],['packing','packingLists'],
   ['shopping','shopping'],['locationRecords','locationRecords'],['games','games'],['participants','participants'],
+  // 0.9.5: Expense Tracking -- a freestanding cost record, synced like every other per-trip list (firestore.rules already allows any trip subcollection)
+  ['expenses','expenses'],
 ];
 // 0.7.4: destinationCountries added -- an ordered array of country names, per MVP scope's binding
 // "Destination Countries as an ordered list of one or more countries" (Trip Settings requirement).
 // Trip-level like name/startDate/endDate, not its own subcollection -- one Trip has one ordered
 // list, not a per-record relationship needing individual document identity.
-export const TRIP_NESTED_FIELDS=['name','startDate','endDate','createdAt','destinationCountries'];
+// 0.9.5: `currencies` ([{code,rate}], one editable rate per non-home currency, `1 CODE = rate ILS`) is trip-level like destinationCountries.
+export const TRIP_NESTED_FIELDS=['name','startDate','endDate','createdAt','destinationCountries','currencies'];
 export const TRIP_TOP_LEVEL_FIELDS=['timelineCursor','packedCollapsed','packingCollapsed','shoppingPurchasedCollapsed'];
 // Diffs `next` (an array of {id,...}) against `previous` (the same shape, or undefined/null on a
 // first sync) and returns {toCreate:[fullRecord,...], toUpdate:[{id,changedFields,deletedFields},...],
@@ -176,6 +179,7 @@ export function normalizeOperationalState(state){
   state.shopping=Array.isArray(state.shopping)?state.shopping:[];
   state.locationRecords=Array.isArray(state.locationRecords)?state.locationRecords:[];
   state.participants=Array.isArray(state.participants)?state.participants:[];
+  state.expenses=Array.isArray(state.expenses)?state.expenses:[];
   state.packingCollapsed=state.packingCollapsed&&typeof state.packingCollapsed==='object'?state.packingCollapsed:{};
   state.packedCollapsed=state.packedCollapsed!==false;
   // 0.7.7.1 (Test 1, found live): mirrors packedCollapsed exactly -- collapsed by default (hidden),
@@ -186,6 +190,8 @@ export function normalizeOperationalState(state){
   // all -- default it to an empty array here (not just at Trip-creation time in ensureTrip()) so
   // every existing Trip, not just brand-new ones, gets a real array to add to from its first load.
   if(state.trip&&!Array.isArray(state.trip.destinationCountries))state.trip.destinationCountries=[];
+  // 0.9.5: every trip synced before this version has no currency settings: an empty list (only the home currency)
+  if(state.trip&&!Array.isArray(state.trip.currencies))state.trip.currencies=[];
   return state;
 }
 
@@ -663,7 +669,9 @@ export function participantAssignments(state,participantId){
   const tasks=(state?.tasks||[]).filter(has).length;
   const packing=(state?.packing||[]).reduce((sum,list)=>sum+(list.items||[]).filter(has).length,0);
   const shopping=participant?(state?.shopping||[]).filter(item=>item.owner&&item.owner===participant.name).length:0;
-  return {documents,items,tasks,packing,shopping,total:documents+items+tasks+packing+shopping};
+  // 0.9.5: an expense that names the participant as payer or as covered counts too (deactivate, not delete)
+  const expenses=(state?.expenses||[]).filter(expense=>(expense.paidBy||[]).includes(participantId)||(expense.covers||[]).includes(participantId)).length;
+  return {documents,items,tasks,packing,shopping,expenses,total:documents+items+tasks+packing+shopping+expenses};
 }
 
 // Beta 0.8 Phase 2.1 (P2-F5): the participant chip, always one line. Everyone assigned reads "כולם"; up to two

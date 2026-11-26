@@ -15,6 +15,7 @@ import {onboardingTripFrom,showsOnboarding} from './onboarding.js';
 import {syncStripText,cloudFailureMessage} from './ui-states.js';
 import {normalizeThaiPua} from './text-normalize.js';
 import {CATEGORY,addDays,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayOf,daysBetween,durationText,entryMinutes,entryStates,nextEntry,nightStay,ribbonRange,shiftTimeline,stayHue,stayList,stayStrip,swipeCursor,tripProgress,tripStats,weekMatrix} from './timeline-view.js';
+import {CURRENCY_PRESETS,EXPENSE_DOMAINS,HOME_CURRENCY,activeIds,buildExpense,costEntries,coversEveryone,currencyCodes,currencyName,currencySymbol,currencyUseCount,defaultPayerId,domainForItem,formatAmount,groupEntries,setCurrency,totalsOf,tripTotalText} from './expenses.js';
 import {DOC_FILTERS,documentCounts,documentFlags,documentMatchesFilter,documentSummary,linkageLabels,linkedItemsOf,sourceDeleteMessage} from './documents.js';
 import {TICKET_ITEM_TYPES,coverageSummary,additionalDetails,partitionItemDocuments,ticketHolderDetail,ticketHolderLabel} from './ticket-card.js';
 import {importStatusPill,largePalm,isConfirmBlocked,sourceImportState,suggestionImportState,canDeleteSource,suggestionsAfterSourceDelete} from './import-status.js';
@@ -37,7 +38,7 @@ import './v4.css';
 // pattern every existing call site in this file already uses.
 const KEY='family-trips-alpha-0.2';
 const ACTIVE_TRIP_KEY='family-trips-active-trip';
-const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared'};
+const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],expenses:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared'};
 const qrCollector=new MultipartQrCollector();
 let cameraStream=null,cameraTimer=null;
 let timelineSwiping=false;
@@ -315,7 +316,7 @@ function fmt(value,withTime=true,precision=''){if(!value)return 'ללא תארי
 // immediately instead of waiting for a round-trip that never happens for this call path.
 function ensureTrip(seed={}){if(!state.trip){const dates=sanitizeTripDates(seed);state.trip={id:uid('trip'),name:seed.name||'הטיול המשפחתי שלי',startDate:dates.startDate,endDate:dates.endDate,createdAt:new Date().toISOString(),ownerUid:currentUid(),editorEmails:[]}}if(!state.packing.length)state.packing=defaultPacking();normalizeOperationalState(state)}
 function defaultPacking(){return [{id:uid('pl'),name:'מסמכים וכסף',owner:'shared',items:['דרכונים','ביטוח נסיעות','כרטיסי אשראי'].map(name=>({id:uid('pi'),name,done:false,suggested:true,owner:'shared'}))}]}
-function route(view,options={}){gamePlaying=null;extraOpenFor=null;participantDeleteArmed=null;gameSetup=null;gmReset();state.settingsPage=view==='settings'?(options.page||''):'';if(options.category==='document'&&state.category!=='document')state.docFilter='all';stopCamera();if(view==='timeline'&&state.view!=='timeline'){state.timelineMode='all';state.timelineCursor=state.trip?.startDate||today();state.calendarDate=null}if(state.modal?.type==='timeline-entire')state.modal=null;state.view=view;state.category=options.category||null;state.itemId=options.itemId||null;state.suggestionId=options.suggestionId||null;render();const anchorTarget=options.anchor?document.getElementById(options.anchor)||(options.anchor==='item-tickets'?document.getElementById('item-documents'):null):null;if(anchorTarget)anchorTarget.scrollIntoView();else scrollTo(0,0)}
+function route(view,options={}){gamePlaying=null;extraOpenFor=null;participantDeleteArmed=null;gameSetup=null;gmReset();state.settingsPage=view==='settings'?(options.page||''):'';if(options.category==='document'&&state.category!=='document')state.docFilter='all';stopCamera();if(view==='timeline'&&state.view!=='timeline'){state.timelineMode='all';state.timelineCursor=state.trip?.startDate||today();state.calendarDate=null}if(state.modal?.type==='timeline-entire')state.modal=null;if(view==='expenses'&&state.view!=='expenses'){expenseGroupMode='domain';expenseOpenKey=''}state.view=view;state.category=options.category||null;state.itemId=options.itemId||null;state.suggestionId=options.suggestionId||null;render();const anchorTarget=options.anchor?document.getElementById(options.anchor)||(options.anchor==='item-tickets'?document.getElementById('item-documents'):null):null;if(anchorTarget)anchorTarget.scrollIntoView();else scrollTo(0,0)}
 function notify(text,ms=2600){state.toast=text;render();setTimeout(()=>{if(state.toast===text){state.toast=null;render()}},ms)}
 function status(){if(!state.trip)return 'Empty';if(state.trip.startDate&&state.trip.endDate){const now=today();if(now>=state.trip.startDate&&now<=state.trip.endDate)return 'Active';if(now>state.trip.endDate)return 'Completed';return 'Planned'}return 'Draft'}
 function conflict(item){return isItemOutsideTrip(item,state.trip)}
@@ -460,6 +461,7 @@ Object.assign(TABLER,{
   music:'<path d="M9 17v-13l10 -2v13"/><circle cx="6" cy="17" r="3"/><circle cx="16" cy="15" r="3"/>',
   camera:'<path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"/><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>',
   beach:'<path d="M4 12a8 8 0 0 1 16 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>',
+  coin:'<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M14.8 9a2 3 0 0 0 -2.8 -1h-.1a2.81 2.81 0 0 0 0 5.6h.2a2.81 2.81 0 0 1 0 5.6h-.1a2 3 0 0 1 -2.8 -1"/><path d="M12 7v1m0 8v1"/>',
   city:'<path d="M3 21h18"/><path d="M5 21v-14l8 -4v18"/><path d="M19 21v-10l-6 -4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/>',
 });
 const tabler=name=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${TABLER[name]}</svg>`;
@@ -808,7 +810,7 @@ function center(){
   if(!state.trip)return empty();
   if(state.category==='document')return documentsCategory();
   if(state.category){const items=sortItemsByStartAt(state.items.filter(item=>item.type===state.category)),sources=state.category==='document'?state.sources:[],suggestions=state.category==='document'?state.suggestions.filter(s=>['pending','deferred'].includes(s.status)):[],archive=state.category==='document'?state.rejectedSuggestions:[];return `<section class="card">${backRow('center','',`<button class="btn ghost small-btn add-type" data-action="create" aria-label="הוספת ${esc(ITEM_TYPES[state.category]?.label||'')}">${tabler('plus')}<span class="btn-label">${ITEM_TYPES[state.category]?.label||''}</span></button>`,`${typeIcon(state.category)} ${ITEM_TYPE_PLURALS[state.category]||ITEM_TYPES[state.category]?.label||''}`)}${suggestions.length?`<h3>הצעות פעילות</h3><div class="list">${suggestions.map(suggestionRow).join('')}</div>`:''}${items.length?`<div class="list">${items.map(itemRow).join('')}</div>`:''}${sources.length?`<h3>מקורות</h3><div class="list">${sources.map(source=>sourceRow(source)).join('')}</div>`:''}${!items.length&&!sources.length&&!suggestions.length&&!archive.length?emptyState(TYPE_ICON_NAMES[state.category]||'pin','אין פריטים','הוסיפו את הפריט הראשון בקטגוריה.'):''}${archive.length?`<details class="proposal-archive archive-at-bottom"><summary>ארכיון הצעות שנדחו (${archive.length})</summary><div class="list">${archive.map(archivedSuggestionRow).join('')}</div></details>`:''}</section>`}
-  const operational=[['games',tabler('dice'),'משחקים ופעילויות',state.games.length],['packing',tabler('bag'),'ציוד',state.packing.length],['tasks',tabler('checklist'),'הכנות',state.tasks.filter(x=>!x.done).length],['shopping',tabler('cart'),'קניות',state.shopping.filter(x=>!x.purchased).length]];
+  const operational=[['games',tabler('dice'),'משחקים ופעילויות',state.games.length],['packing',tabler('bag'),'ציוד',state.packing.length],['tasks',tabler('checklist'),'הכנות',state.tasks.filter(x=>!x.done).length],['shopping',tabler('cart'),'קניות',state.shopping.filter(x=>!x.purchased).length],['expenses',tabler('coin'),'עלות הטיול',`<bdi dir="ltr">${tripTotalText(state)}</bdi>`]];
   // 0.7.4: 'participant' explicitly excluded -- see SYNCED_COLLECTIONS' own comment
   // (operational-data.js) for why the old generic ITEM_TYPES.participant stub is being retired in
   // favor of a real, separate participants collection, and kept defined (not deleted) only so any
@@ -1749,8 +1751,9 @@ function ticketSummaryBlock(item,sources){
 // as ONE collapsed row inside the tickets card. Only rows that have a value are listed; none -> no row at all; closed whenever the
 // page opens. No ticket / holder information goes in here (that lives only on the slides).
 function additionalDetailsBlock(item){
-  if(item.type!=='activity')return '';
-  const rows=additionalDetails(item.details);
+  if(item.type!=='activity'&&item.type!=='car')return '';
+  // 0.9.5: Transport's captured price (details.amount / currency, from Smart Import) is shown in the same row shape as an Activity's "מחיר"; no other transport row is added
+  const rows=additionalDetails(item.details).filter(row=>item.type==='activity'||row.key==='price');
   if(!rows.length)return '';
   const open=extraOpenFor===item.id,count=rows.length===1?'פרט אחד':`${rows.length} פרטים`;
   const body=open?`<dl class="extra-facts">${rows.map(row=>`<div class="fact"><dt>${row.label}</dt><dd>${row.map?`<a class="fact-link fact-underline" href="${esc(mapsUrl(row.value))}" target="_blank" rel="noopener">${tabler('pin')} <bdi>${esc(row.value)}</bdi></a>`:`<bdi>${esc(row.value)}</bdi>`}${row.notIncluded?`<div class="muted small">לא כלול: ${esc(row.notIncluded)}</div>`:''}</dd></div>`).join('')}</dl>`:'';
@@ -2122,7 +2125,7 @@ function participantsSection(){
 }
 // Beta 0.8 Phase 3.2 (P31-F1): Settings is a HOME LIST of rows -- three labelled groups -- and every row opens its own page (no tab bar).
 // state.settingsPage: '' = the home list; otherwise one of SETTINGS_TITLES. "ניהול מערכת" opens the existing admin view.
-const SETTINGS_TITLES={trip:'פרטי הטיול ויעדים',participants:'משתתפים',sharing:'שיתוף הטיול',trips:'הטיולים שלי',about:'אודות',delete:'מחיקה'};
+const SETTINGS_TITLES={trip:'פרטי הטיול ויעדים',participants:'משתתפים',currencies:'מטבעות ושערי חליפין',sharing:'שיתוף הטיול',trips:'הטיולים שלי',about:'אודות',delete:'מחיקה'};
 const settingsRow=(title,sub,{page='',route='settings',danger=false}={})=>`<button class="srow${danger?' danger':''}" type="button" data-route="${route}"${page?` data-page="${page}"`:''}>${danger?tabler('trash'):''}<span class="srow-text"><b>${title}</b>${sub?`<span class="srow-sub">${sub}</span>`:''}</span>${tabler('chevron').replace('class="ti"','class="ti icon-directional"')}</button>`;
 const settingsGroup=(label,rows)=>`<div class="sgroup-label">${label}</div><div class="sgroup">${rows.join('')}</div>`;
 function settingsHome(){
@@ -2130,7 +2133,7 @@ function settingsHome(){
   const people=`${active===1?'פעיל אחד':`${active} פעילים`}${inactive?` · ${inactive===1?'1 לא פעיל':`${inactive} לא פעילים`}`:''}`;
   const isOwner=state.trip.ownerUid===currentUid(),editors=(state.trip.editorEmails||[]).length;
   const destinations=(state.trip.destinationCountries||[]).map(esc).join('، ');
-  const trip=[settingsRow('פרטי הטיול ויעדים',`שם, תאריכים${destinations?` · ${destinations}`:''}`,{page:'trip'}),settingsRow('משתתפים',people,{page:'participants'})];
+  const trip=[settingsRow('פרטי הטיול ויעדים',`שם, תאריכים${destinations?` · ${destinations}`:''}`,{page:'trip'}),settingsRow('משתתפים',people,{page:'participants'}),settingsRow('מטבעות ושערי חליפין',(state.trip.currencies||[]).length?`₪ · ${state.trip.currencies.map(entry=>esc(entry.code)).join(' · ')}`:'מטבע הבית ₪',{page:'currencies'})];
   if(isOwner)trip.push(settingsRow('שיתוף הטיול',editors===0?'אין משתמשים נוספים':editors===1?'משתמש אחד עם גישה':`${editors} משתמשים עם גישה`,{page:'sharing'}));
   const account=[settingsRow('הטיולים שלי','מעבר בין טיולים · טיול חדש',{page:'trips'})];
   if(myInvitation?.isAdmin)account.push(settingsRow('ניהול מערכת','הרשאות גישה · למנהלים בלבד',{route:'admin'}));
@@ -2142,7 +2145,7 @@ const aboutSection=()=>`<section class="card"><h2>אודות</h2><p class="muted
 const isTripOwner=()=>state.trip?.ownerUid===currentUid();
 const deleteSection=()=>`<section class="card danger-zone"><p class="muted">הפעולות חלות רק על הטיול הנוכחי: <b>${esc(state.trip.name)}</b>.</p><div class="danger-option"><div><h3>מחיקת נתוני הטיול</h3>${isTripOwner()?'<p class="muted">מוחקת פריטים, מסמכים, משימות, קניות, אריזה, מיקומים ומשתתפים; שם הטיול והתאריכים נשארים.</p></div><button class="btn warn" data-action="reset-trip-data">מחיקת נתוני הטיול</button>':'<p class="muted">רק בעל הטיול יכול למחוק את נתוני הטיול. הטיול הזה שותף איתך.</p></div>'}</div><div class="danger-option"><div><h3>מחיקת הטיול הנוכחי</h3>${isTripOwner()?'<p class="muted">מוחקת את הטיול ואת כל הנתונים המקומיים המשויכים אליו.</p></div><button class="btn danger" data-action="delete-current-trip">מחיקת הטיול</button>':'<p class="muted">רק בעל הטיול יכול למחוק אותו. הטיול הזה שותף איתך.</p></div>'}</div></section>`;
 function settingsPage(page){
-  const body={trip:()=>tripDetailsSection()+destinationsSection(),participants:participantsSection,sharing:()=>sharingSection()||'<section class="card"><p class="muted">שיתוף הטיול זמין לבעל הטיול בלבד.</p></section>',trips:tripsSection,about:aboutSection,delete:deleteSection}[page];
+  const body={trip:()=>tripDetailsSection()+destinationsSection(),participants:participantsSection,currencies:currenciesSection,sharing:()=>sharingSection()||'<section class="card"><p class="muted">שיתוף הטיול זמין לבעל הטיול בלבד.</p></section>',trips:tripsSection,about:aboutSection,delete:deleteSection}[page];
   return `<div class="settings-page settings-sub settings-${page}">${backRow('settings','','',esc(SETTINGS_TITLES[page]))}${body()}</div>`;
 }
 function settingsView(){if(!state.trip)return empty();return SETTINGS_TITLES[state.settingsPage]?settingsPage(state.settingsPage):settingsHome()}
@@ -2217,7 +2220,9 @@ function intakeModal(){if(ingestBusy)return analyzingModal('הוספה · מסמ
   // click listener is a single delegated dispatcher keyed only on data-action, gated by no modal
   // state, so reusing it here needed no new rendering or save logic at all.
   const taskChoice=`<button data-action="task-add">${tabler('checklist')} משימה</button>`;
-  return `<div class="modal-bg"><section class="modal wide-modal"><div class="modal-head"><h2>הוספה</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><div class="source-choice source-tiles">${choices.map(([key,icon,label])=>`<button class="${source===key?'active':''}" data-action="source" data-source="${key}">${tabler(icon)} ${label}</button>`).join('')}${taskChoice}</div>${body}</section></div>`}
+  // 0.9.5: an expense is not an item (a different data shape), so it is a tile of its own like a task
+  const expenseChoice=`<button data-action="expense-add">${tabler('coin')} הוצאה</button>`;
+  return `<div class="modal-bg"><section class="modal wide-modal"><div class="modal-head"><h2>הוספה</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><div class="source-choice source-tiles">${choices.map(([key,icon,label])=>`<button class="${source===key?'active':''}" data-action="source" data-source="${key}">${tabler(icon)} ${label}</button>`).join('')}${taskChoice}${expenseChoice}</div>${body}</section></div>`}
 // Beta 0.8 Phase 2.2 (P21-F10): while a document is analyzed the dialog's own content is REPLACED -- the large palm centred on the
 // screen with "מנתח…", the rotating status line, the hairline and a reassurance line, and the greyed "המשך" at the bottom (the
 // interaction rule: never tappable mid-analysis, never a false "no document selected").
@@ -2316,15 +2321,103 @@ function sourceParticipantsModal(){
 }
 // 0.8.1: link an existing document to an item. There was no "attach an existing document" flow to reuse (the item page's "הוספת מסמך" takes a NEW file),
 // so this is a small picker: one radio list of the trip's items grouped by type; items already holding the document are shown disabled.
+// 0.9.5: the item-picker markup, shared by "קישור מסמך לפריט" and the expense form's "קשר לפריט": one fieldset per item type, one radio row per item (title + date).
+function itemPickGroups(items,{checkedId='',disabledNote=()=>''}={}){
+  const groups=Object.keys(ITEM_TYPES).map(type=>[type,items.filter(item=>item.type===type)]).filter(([,list])=>list.length);
+  const html=groups.map(([type,list])=>`<fieldset class="form-group"><legend>${esc(ITEM_TYPE_PLURALS[type]||ITEM_TYPES[type].label)}</legend>${list.map((item,index)=>{const note=disabledNote(item);return `<label class="pick-row${note?' disabled':''}"><input type="radio" name="itemId" value="${item.id}" ${note?'disabled':''} ${item.id===checkedId?'checked':''} ${!note&&type===groups[0][0]&&index===0?'required':''}><span class="pick-text"><b>${esc(item.title)}</b><small class="muted">${note||(item.startAt?esc(fmt(item.startAt,false)):'ללא תאריך')}</small></span></label>`}).join('')}</fieldset>`).join('');
+  return {groups,html};
+}
 function sourceLinkModal(){
   const source=state.sources.find(candidate=>candidate.id===state.modal.sourceId);
   if(!source)return '';
   const items=sortItemsByStartAt(state.items.filter(item=>!['link','participant'].includes(item.type)));
-  const groups=Object.keys(ITEM_TYPES).map(type=>[type,items.filter(item=>item.type===type)]).filter(([,list])=>list.length);
-  const body=groups.length?groups.map(([type,list])=>`<fieldset class="form-group"><legend>${esc(ITEM_TYPE_PLURALS[type]||ITEM_TYPES[type].label)}</legend>${list.map((item,index)=>{const already=(item.sourceIds||[]).includes(source.id);return `<label class="pick-row${already?' disabled':''}"><input type="radio" name="itemId" value="${item.id}" ${already?'disabled':''} ${!already&&type===groups[0][0]&&index===0?'required':''}><span class="pick-text"><b>${esc(item.title)}</b><small class="muted">${already?'כבר מקושר':item.startAt?esc(fmt(item.startAt,false)):'ללא תאריך'}</small></span></label>`}).join('')}</fieldset>`).join(''):emptyState('document','אין פריטים לקשר אליהם','הוסיפו פריט בטיול ואז קשרו אליו את המסמך.');
+  const {groups,html}=itemPickGroups(items,{disabledNote:item=>(item.sourceIds||[]).includes(source.id)?'כבר מקושר':''});
+  const body=groups.length?html:emptyState('document','אין פריטים לקשר אליהם','הוסיפו פריט בטיול ואז קשרו אליו את המסמך.');
   return `<div class="modal-bg"><section class="modal"><div class="modal-head"><h2>קישור מסמך לפריט</h2><button class="close" data-action="close">${tabler('x')}</button></div><p class="muted small doc-link-name"><bdi dir="ltr">${esc(source.name||source.url||'מסמך')}</bdi></p><form id="source-link-form" data-id="${source.id}">${body}${groups.length?'<div class="form-actions"><button class="btn">קישור</button></div>':''}</form></section></div>`;
 }
-function modal(){if(!state.modal)return '';if(state.modal.type==='source-link')return sourceLinkModal();if(state.modal.type==='intake')return intakeModal();if(state.modal.type==='attachment')return attachmentModal();if(state.modal.type==='edit-item')return editModal();if(state.modal.type==='timeline-entire')return timelineEntireModal();if(state.modal.type==='duplicate')return duplicateModal();if(state.modal.type==='participant')return participantModal();if(state.modal.type==='packing-item')return packingItemModal();if(state.modal.type==='source-participants')return sourceParticipantsModal();if(['task','shopping','location'].includes(state.modal.type))return simpleFormModal();return ''}
+
+// ==== Beta 0.9.5 -- Expense Tracking, Phase 1 (docs/versions/V7/0.9.5): the "הוצאה" form launched from "+", its item picker, the per-trip currency settings and the
+// "עלות הטיול" dashboard. The model is src/expenses.js; nothing here splits or settles costs.
+let expenseGroupMode='domain',expenseOpenKey='';
+const EXPENSE_NOTICE={amount:'כתבו סכום גדול מאפס.',payer:'בחרו לפחות משתתף אחד ששילם.',currency:'המטבע אינו מוגדר בטיול.'};
+// "אני": the active participant whose e-mail is the signed-in user's (null when none: then there is no default payer).
+const meId=()=>defaultPayerId(state.participants,currentEmail());
+function newExpenseDraft(){
+  const codes=currencyCodes(state.trip),last=[...state.expenses].reverse().find(expense=>codes.includes(expense.currency))?.currency,me=meId();
+  return {amount:'',currency:last||codes.find(code=>code!==HOME_CURRENCY)||HOME_CURRENCY,domain:'אוכל',linkedItemId:'',date:today(),label:'',paidScope:me?'me':'specific',paidBy:me?[me]:[],coversScope:'all',covers:[],autoLabel:''};
+}
+function draftFromExpense(expense){
+  const me=meId(),covers=expense.covers||[];
+  return {amount:String(expense.amount),currency:expense.currency,domain:expense.domain,linkedItemId:expense.linkedItemId||'',date:expense.date||today(),label:expense.label||'',paidScope:me&&expense.paidBy.length===1&&expense.paidBy[0]===me?'me':'specific',paidBy:[...expense.paidBy],coversScope:!covers.length||coversEveryone(covers,state.participants)?'all':'specific',covers:[...covers],autoLabel:''};
+}
+// What is typed in the form right now, so opening the item picker (or unlinking) never loses it.
+function readExpenseForm(form,previous){
+  const data=new FormData(form);
+  return {...previous,amount:String(data.get('amount')||''),currency:String(data.get('currency')||previous.currency),domain:form.elements.domain&&!form.elements.domain.disabled?String(data.get('domain')):previous.domain,date:String(data.get('date')||previous.date),label:String(data.get('label')||''),paidScope:String(data.get('paidScope'))==='me'&&meId()?'me':'specific',paidBy:data.getAll('paidBy').map(String),coversScope:String(data.get('coversScope'))==='specific'?'specific':'all',covers:data.getAll('covers').map(String)};
+}
+// The two pickers appear only on "נבחרים"; saving needs a payer ("אני" when there is a match, otherwise at least one chosen).
+function syncExpenseForm(form){
+  for(const select of form.querySelectorAll('[data-expense-scope]')){const picker=form.querySelector(`[data-expense-picker="${select.dataset.expenseScope}"]`);if(picker)picker.hidden=select.value!=='specific'}
+  const scope=form.elements.paidScope?.value,ok=state.participants.length>0&&((scope==='me'&&Boolean(meId()))||form.querySelectorAll('input[name="paidBy"]:checked').length>0);
+  const save=form.querySelector('#expense-save');if(save)save.disabled=!ok;
+  const hint=form.querySelector('#expense-payer-hint');if(hint)hint.hidden=ok;
+}
+function expenseModal(){
+  const {draft,expenseId}=state.modal,editing=Boolean(expenseId),codes=currencyCodes(state.trip),me=meId();
+  const linked=state.items.find(item=>item.id===draft.linkedItemId),locked=Boolean(linked&&domainForItem(linked)),domain=locked?domainForItem(linked):draft.domain;
+  const payScope=me?draft.paidScope:'specific',payerOk=state.participants.length>0&&(payScope==='me'||draft.paidBy.length>0);
+  const payerOptions=me?`<option value="me" ${payScope==='me'?'selected':''}>אני</option><option value="specific" ${payScope!=='me'?'selected':''}>נבחרים</option>`:'<option value="specific" selected>נבחרים</option>';
+  const linkField=linked?`<div class="expense-linked"><span class="expense-linked-text">${typeIcon(linked.type)} <b>${esc(linked.title)}</b></span><button type="button" class="icon-btn" data-action="expense-unlink" aria-label="הסרת הקישור לפריט">${tabler('x')}</button></div>`:`<button type="button" class="btn ghost expense-pick" data-action="expense-pick-item">+ בחירת פריט מהטיול</button>`;
+  const hint=!state.participants.length?'הוסיפו משתתפים בהגדרות כדי לרשום הוצאה.':!me?'בחרו מי שילם — אי אפשר לשמור בלי משלם.':'';
+  return `<div class="modal-bg"><section class="modal"><div class="modal-head"><h2>${editing?'עריכת הוצאה':'הוצאה חדשה'}</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><form id="expense-form" data-id="${expenseId||''}" novalidate><p class="required-note"><span class="required" aria-hidden="true">*</span> שדה חובה</p><fieldset class="form-group"><legend>ההוצאה</legend><div class="grid two"><label class="field"><span class="field-label">${requiredLabel('סכום')}</span><input name="amount" type="number" inputmode="decimal" step="any" min="0" required aria-required="true" value="${esc(draft.amount)}"></label><label class="field"><span class="field-label">${requiredLabel('מטבע')}</span><select name="currency">${codes.map(code=>`<option value="${code}" ${draft.currency===code?'selected':''}>${code===HOME_CURRENCY?'₪':esc(currencySymbol(code)===code?code:`${code} ${currencySymbol(code)}`)}</option>`).join('')}</select></label></div><div class="field"><span class="field-label">קשר לפריט (אופציונלי)</span>${linkField}</div><label class="field"><span class="field-label">${requiredLabel('תחום')}</span><select name="domain" ${locked?'disabled':''}>${EXPENSE_DOMAINS.map(name=>`<option ${domain===name?'selected':''}>${name}</option>`).join('')}</select>${locked?'<small class="muted">נקבע אוטומטית מהפריט המקושר</small>':''}</label><label class="field"><span class="field-label">תאריך</span><input type="date" name="date" value="${esc(draft.date)}"></label><label class="field"><span class="field-label">תיאור</span><input name="label" maxlength="80" value="${esc(draft.label)}"></label></fieldset><fieldset class="form-group"><legend>משתתפים</legend><div class="field"><span class="field-label">מי שילם</span><select name="paidScope" data-expense-scope="paidBy">${payerOptions}</select><div class="participant-picker" data-expense-picker="paidBy" ${payScope==='specific'?'':'hidden'}>${participantCheckboxes(draft.paidBy,{name:'paidBy'})}</div></div><div class="field"><span class="field-label">עבור מי</span><select name="coversScope" data-expense-scope="covers"><option value="all" ${draft.coversScope!=='specific'?'selected':''}>כולם</option><option value="specific" ${draft.coversScope==='specific'?'selected':''}>נבחרים</option></select><div class="participant-picker" data-expense-picker="covers" ${draft.coversScope==='specific'?'':'hidden'}>${participantCheckboxes(draft.covers,{name:'covers'})}</div></div><p class="muted small" id="expense-payer-hint" ${hint&&!payerOk?'':'hidden'}>${hint}</p></fieldset><p class="field-error" id="expense-error" role="alert" hidden></p><div class="form-actions"><button class="btn" id="expense-save" ${payerOk?'':'disabled'}>שמירה</button>${editing?`<button type="button" class="btn danger" data-action="expense-delete" data-id="${expenseId}">מחיקת ההוצאה</button>`:''}</div></form></section></div>`;
+}
+// The expense form's item picker: the same markup as "קישור מסמך לפריט" (itemPickGroups), with the linked item pre-checked.
+function expenseItemModal(){
+  const items=sortItemsByStartAt(state.items.filter(item=>!['link','participant'].includes(item.type)));
+  const {groups,html}=itemPickGroups(items,{checkedId:state.modal.draft.linkedItemId});
+  return `<div class="modal-bg"><section class="modal"><div class="modal-head"><h2>קישור הוצאה לפריט</h2><button class="close" data-action="expense-pick-cancel" aria-label="חזרה להוצאה">${tabler('x')}</button></div><form id="expense-item-form">${groups.length?`${html}<div class="form-actions"><button class="btn">קישור</button></div>`:emptyState('document','אין פריטים לקשר אליהם','הוסיפו פריט בטיול ואז קשרו אליו הוצאה.')}</form></section></div>`;
+}
+function currencyModal(){
+  const taken=new Set(currencyCodes(state.trip)),presets=CURRENCY_PRESETS.filter(preset=>!taken.has(preset.code));
+  return `<div class="modal-bg"><section class="modal"><div class="modal-head"><h2>הוספת מטבע</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><form id="currency-form" novalidate><fieldset class="form-group"><legend>מטבע ושער</legend><label class="field"><span class="field-label">מטבע</span><select name="code">${presets.map(preset=>`<option value="${preset.code}">${preset.code} — ${esc(preset.name)}</option>`).join('')}</select></label><label class="field"><span class="field-label">או קוד אחר (3 אותיות)</span><input name="custom" maxlength="3" dir="ltr" placeholder="ABC" autocapitalize="characters"></label><label class="field"><span class="field-label">${requiredLabel('שער: כמה ₪ ביחידה אחת')}</span><input name="rate" type="number" inputmode="decimal" step="any" min="0" required aria-required="true"></label></fieldset><p class="field-error" id="currency-error" role="alert" hidden></p><div class="form-actions"><button class="btn">הוספה</button></div></form></section></div>`;
+}
+// Settings → "מטבעות ושערי חליפין": the home currency is fixed; every other currency has one editable rate and a delete (blocked while an expense uses it).
+function currenciesSection(){
+  const list=state.trip.currencies||[];
+  const rows=list.map(({code,rate})=>{
+    const used=currencyUseCount(code,state.expenses),name=currencyName(code);
+    const bin=used?`<button class="bin-btn blocked" type="button" disabled aria-disabled="true" aria-label="מחיקת ${esc(code)} אינה זמינה — ${used===1?'הוצאה אחת':`${used} הוצאות`} במטבע הזה" title="אי אפשר למחוק מטבע שיש בו הוצאות">${tabler('trash')}</button>`:`<button class="bin-btn" type="button" data-action="currency-delete" data-code="${esc(code)}" aria-label="מחיקת ${esc(code)}">${tabler('trash')}</button>`;
+    return `<div class="cur-row"><div class="cur-name"><b>${esc(code)}</b>${name?` — ${esc(name)}`:''}${used?`<small class="muted">${used===1?'הוצאה אחת':`${used} הוצאות`} במטבע הזה</small>`:''}</div><label class="cur-rate"><span>1 ${esc(currencySymbol(code))} =</span><input type="number" inputmode="decimal" step="any" min="0" dir="ltr" data-action="currency-rate" data-code="${esc(code)}" value="${esc(rate)}" aria-label="שער ${esc(code)} בשקלים"><span>₪</span></label>${bin}</div>`;
+  }).join('');
+  return `<section class="card"><h2>מטבעות ושערי חליפין</h2><p class="muted small">שער אחד לכל מטבע, לכל הטיול. הסכומים בלוח "עלות הטיול" מומרים לשקלים לפיו; אין שער חי.</p><div class="cur-row cur-home"><div class="cur-name"><b>מטבע הבית — ₪</b></div><span class="badge">קבוע</span></div>${rows}<button class="add-dashed" type="button" data-action="currency-add">+ הוספת מטבע</button></section>`;
+}
+// "עלות הטיול": a hero total, a תחום / משתתף / יום switcher, and ONE list of folded rows (each expands in place to its entries).
+const EXPENSE_GROUPS=[['domain','תחום'],['participant','משתתף'],['day','יום']];
+function expenseEntryRow(entry,mode,participants){
+  const names=ids=>ids.map(id=>participants.find(person=>person.id===id)?.name).filter(Boolean);
+  const shortDate=entry.date?`${Number(entry.date.slice(8))}.${Number(entry.date.slice(5,7))}`:'';
+  const sub=[mode!=='domain'?esc(entry.domain):'',mode!=='day'&&shortDate?`<bdi dir="ltr">${shortDate}</bdi>`:'',entry.payerIds.length?`שולם ע״י ${esc(names(entry.payerIds).join('، '))}`:'',entry.note?esc(entry.note):'',entry.source==='expense'&&entry.linked?'מקושר לפריט':''].filter(Boolean).join(' · ');
+  const original=`<bdi dir="ltr">${formatAmount(entry.amount,entry.currency)}</bdi>`;
+  const home=entry.currency===HOME_CURRENCY?'':entry.homeAmount===null?'<small class="muted">ללא שער</small>':`<small class="muted">≈ <bdi dir="ltr">${formatAmount(entry.homeAmount,HOME_CURRENCY)}</bdi></small>`;
+  const attrs=entry.source==='expense'?`data-action="expense-edit" data-id="${entry.expenseId}"`:`data-route="detail" data-id="${entry.itemId}"`;
+  return `<button class="exp-entry" type="button" ${attrs}><span class="exp-entry-main"><b>${esc(entry.label)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount">${original}${home}</span></button>`;
+}
+function expensesView(){
+  if(!state.trip)return empty();
+  const entries=costEntries(state),totals=totalsOf(entries),mode=expenseGroupMode,groups=groupEntries(entries,mode,{trip:state.trip,participants:state.participants});
+  const originals=Object.entries(totals.original).filter(([code])=>code).map(([code,amount])=>formatAmount(amount,code));
+  const note=totals.unconverted?`<p class="muted small">לא כולל ${totals.unconverted===1?'סכום אחד':`${totals.unconverted} סכומים`} במטבע ללא שער</p>`:'';
+  const hero=`<section class="card exp-hero"><div class="muted small">סה״כ עלות הטיול</div><div class="exp-total"><bdi dir="ltr">${formatAmount(totals.home,HOME_CURRENCY)}</bdi></div>${originals.length>1||originals.some(text=>!text.startsWith('₪'))?`<div class="exp-originals"><bdi dir="ltr">${originals.join(' · ')}</bdi></div>`:''}${note}</section>`;
+  const switcher=`<div class="tl-modes exp-modes" role="group" aria-label="קיבוץ">${EXPENSE_GROUPS.map(([key,label])=>`<button type="button" data-action="expense-group" data-mode="${key}" aria-pressed="${mode===key}">${label}</button>`).join('')}</div>`;
+  const list=groups.map(group=>{
+    const open=expenseOpenKey===group.key,count=group.entries.length===1?'פריט אחד':`${group.entries.length} פריטים`;
+    return `<div class="exp-group${open?' open':''}"><button class="exp-row" type="button" data-action="expense-toggle" data-key="${esc(group.key)}" aria-expanded="${open}"><span class="exp-fill" style="width:${Math.round(group.fill*100)}%" aria-hidden="true"></span><span class="exp-row-main"><b>${esc(group.label)}</b><small class="muted">${count}${group.unconverted?' · כולל סכומים ללא שער':''}</small></span><span class="exp-amount"><bdi dir="ltr">${formatAmount(group.total,HOME_CURRENCY)}</bdi></span>${tabler(open?'chevup':'chevdown')}</button>${open?`<div class="exp-entries">${group.entries.map(entry=>expenseEntryRow(entry,mode,state.participants)).join('')}</div>`:''}</div>`;
+  }).join('');
+  const body=entries.length?`${switcher}<div class="exp-list">${list}</div>`:emptyState('coin','עוד לא נרשמו עלויות','הוסיפו הוצאה מכפתור ה־+ או מחיר לאטרקציה או להסעה.');
+  return `<div class="exp-page">${backRow('center','','','עלות הטיול')}${hero}<div class="exp-actions"><button class="btn small-btn" type="button" data-action="expense-add">${tabler('plus')} הוצאה חדשה</button></div>${body}</div>`;
+}
+
+function modal(){if(!state.modal)return '';if(state.modal.type==='source-link')return sourceLinkModal();if(state.modal.type==='intake')return intakeModal();if(state.modal.type==='attachment')return attachmentModal();if(state.modal.type==='edit-item')return editModal();if(state.modal.type==='timeline-entire')return timelineEntireModal();if(state.modal.type==='expense')return expenseModal();if(state.modal.type==='expense-item')return expenseItemModal();if(state.modal.type==='currency')return currencyModal();if(state.modal.type==='duplicate')return duplicateModal();if(state.modal.type==='participant')return participantModal();if(state.modal.type==='packing-item')return packingItemModal();if(state.modal.type==='source-participants')return sourceParticipantsModal();if(['task','shopping','location'].includes(state.modal.type))return simpleFormModal();return ''}
 // Beta 0.8 Phase 1 (design spec V7 S3): 5-item nav (Today, Timeline, central +, Trip Center,
 // Packing) replaces the old 4-item emoji nav + separate floating .fab -- the + is now one of the
 // nav's own 5 grid cells (styles.css's .nav-plus-circle), not a floating element, so it's built
@@ -2338,7 +2431,7 @@ const NAV_ICONS={
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
 };
 function nav(){
-  const centerSubviews=['detail','suggestion','games','game','tasks','shopping','locations'];
+  const centerSubviews=['detail','suggestion','games','game','tasks','shopping','locations','expenses'];
   const tab=(key,label)=>`<button class="${state.view===key||(centerSubviews.includes(state.view)&&key==='center')?'active':''}" data-route="${key}" aria-label="${label}">${NAV_ICONS[key]}<br>${label}</button>`;
   return `<nav class="nav">${tab('today','היום')}${tab('timeline','ציר הזמן')}<button class="nav-plus" data-action="create" aria-label="הוספה"><span class="nav-plus-circle">${NAV_ICONS.plus}</span></button>${tab('center','מרכז הטיול')}${tab('packing','אריזה')}</nav>`;
 }
@@ -2373,7 +2466,7 @@ function render(){
   // isAdmin is checked, and that has nothing to do with whether a Trip happens to exist yet), so an
   // admin with no Trip at all must still be able to reach it, exactly like the Trip switcher/
   // start-new-trip view already could with no Trip.
-  normalizeOperationalState(state);const views={today:todayView,timeline,center,detail:detailView,suggestion:suggestionView,games:gamesView,game:gameView,packing:packingView,tasks:tasksView,shopping:shoppingView,locations:locationsView,settings:settingsView,trips:tripsView,admin:adminView},body=(!bootResolved?loading:!state.trip&&!['trips','admin'].includes(state.view)?empty:(views[state.view]||todayView))();// P32-F2: the Documents filter-chip row is a horizontal scroller and render() rebuilds it, which resets it to the start (so the row "snapped back" to
+  normalizeOperationalState(state);const views={today:todayView,timeline,center,detail:detailView,suggestion:suggestionView,games:gamesView,game:gameView,expenses:expensesView,packing:packingView,tasks:tasksView,shopping:shoppingView,locations:locationsView,settings:settingsView,trips:tripsView,admin:adminView},body=(!bootResolved?loading:!state.trip&&!['trips','admin'].includes(state.view)?empty:(views[state.view]||todayView))();// P32-F2: the Documents filter-chip row is a horizontal scroller and render() rebuilds it, which resets it to the start (so the row "snapped back" to
 // "הכול" after every tap, even though the selection itself was kept) -- carry its scroll position across the rebuild.
 const keepChipScroll=document.querySelector('.doc-filters,.game-filters')?.scrollLeft;
 document.querySelector('#app').innerHTML=`<div class="shell">${syncBanner()}${header()}<main>${body}</main>${nav()}${modal()}${state.toast?`<div class="toast">${esc(state.toast)}</div>`:''}</div>`;
@@ -2485,7 +2578,7 @@ async function resetCurrentTrip(removeTrip){
     // Write the fresh default packing list directly and await it before subscribing, rather than
     // racing an in-flight save() against openTrip()'s own first snapshot -- both would otherwise
     // independently race to set lastSyncedSnapshot from two different async paths.
-    const preservedTrip=clone(state.trip),seededState={...clone(EMPTY),trip:preservedTrip,packing:defaultPacking()};
+    const preservedTrip={...clone(state.trip),currencies:[]},seededState={...clone(EMPTY),trip:preservedTrip,packing:defaultPacking()};
     await syncTripState(tripId,null,seededState).catch(error=>{console.error('Reset re-seed failed',error);throw new Error('שחזור רשימת האריזה ברירת המחדל נכשל.')});
     state={...seededState,view:'settings'};
     openTrip(tripId);
@@ -2982,6 +3075,16 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='pack-edit'){state.modal={type:'packing-item',listId:button.dataset.list,itemId:button.dataset.item};render()}
   else if(action==='packing-view-participant')selectParticipant(button.closest('[data-carousel]'),button.dataset.participant);
   else if(action==='task-add'){state.modal={type:'task'};render()}
+  else if(action==='expense-add'){state.modal={type:'expense',expenseId:null,draft:newExpenseDraft()};render()}
+  else if(action==='expense-edit'){const expense=state.expenses.find(candidate=>candidate.id===button.dataset.id);if(expense){state.modal={type:'expense',expenseId:expense.id,draft:draftFromExpense(expense)};render()}}
+  else if(action==='expense-pick-item'){const form=document.querySelector('#expense-form');if(form&&state.modal?.draft){state.modal={...state.modal,type:'expense-item',draft:readExpenseForm(form,state.modal.draft)};render()}}
+  else if(action==='expense-pick-cancel'){if(state.modal?.draft){state.modal={...state.modal,type:'expense'};render()}}
+  else if(action==='expense-unlink'){const form=document.querySelector('#expense-form');if(form&&state.modal?.draft){state.modal={...state.modal,draft:{...readExpenseForm(form,state.modal.draft),linkedItemId:''}};render()}}
+  else if(action==='expense-delete'){if(confirm('למחוק את ההוצאה לצמיתות?')){state.expenses=state.expenses.filter(candidate=>candidate.id!==button.dataset.id);state.modal=null;save();render()}}
+  else if(action==='expense-group'){expenseGroupMode=button.dataset.mode;expenseOpenKey='';render()}
+  else if(action==='expense-toggle'){expenseOpenKey=expenseOpenKey===button.dataset.key?'':button.dataset.key;render()}
+  else if(action==='currency-add'){state.modal={type:'currency'};render()}
+  else if(action==='currency-delete'){const code=button.dataset.code;if(!currencyUseCount(code,state.expenses)&&confirm(`למחוק את המטבע ${code}?`)){state.trip.currencies=(state.trip.currencies||[]).filter(entry=>entry.code!==code);save();render()}}
   else if(action==='shopping-filter-clear'){state.shoppingFilters={owner:'all',place:'all'};render()}
   else if(action==='task-filter-clear'){state.taskFilters={priority:'all',due:'all',status:'all',participant:'all'};render()}
   else if(action==='task-edit'){state.modal={type:'task',taskId:button.dataset.id};render()}
@@ -3018,7 +3121,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
     render();
   }
 });
-addEventListener('change',async event=>{const action=event.target.dataset.action;if(action==='review-doc-link'){reviewDocLink(event.target)}else if(action==='pack-toggle'){const list=state.packing.find(x=>x.id===event.target.dataset.list),item=list?.items.find(x=>x.id===event.target.dataset.item);if(item){item.done=event.target.checked;save();render()}}else if(action==='task-toggle'){const task=state.tasks.find(x=>x.id===event.target.dataset.id);task.done=event.target.checked;save();render()}else if(action==='shopping-toggle'){const item=state.shopping.find(x=>x.id===event.target.dataset.id);item.purchased=event.target.checked;save();render()}else if(action==='source-ticket-toggle-used'){const source=state.sources.find(x=>x.id===event.target.dataset.id);if(source){source.ticketUsed=event.target.checked;save();render()}}else if(event.target.id==='qr-image'&&event.target.files?.[0])await decodeQrImage(event.target.files[0]);else if(event.target.id==='source-file'){pendingSourceFile=event.target.files?.[0]||null;syncFileDrop(event.target)}else if(event.target.id==='calendar-month'){state.calendarDate=`${event.target.value}-01`;state.timelineCursor=state.calendarDate;render()}else if(event.target.id==='shopping-filter-owner'){state.shoppingFilters={...state.shoppingFilters,owner:event.target.value};render()}
+addEventListener('change',async event=>{if(event.target.closest?.('#expense-form'))syncExpenseForm(event.target.closest('#expense-form'));const action=event.target.dataset.action;if(action==='review-doc-link'){reviewDocLink(event.target)}else if(action==='currency-rate'){const result=setCurrency(state.trip,event.target.dataset.code,event.target.value);if(result.ok){state.trip.currencies=result.currencies;save()}else notify('השער חייב להיות מספר גדול מאפס');render()}else if(action==='pack-toggle'){const list=state.packing.find(x=>x.id===event.target.dataset.list),item=list?.items.find(x=>x.id===event.target.dataset.item);if(item){item.done=event.target.checked;save();render()}}else if(action==='task-toggle'){const task=state.tasks.find(x=>x.id===event.target.dataset.id);task.done=event.target.checked;save();render()}else if(action==='shopping-toggle'){const item=state.shopping.find(x=>x.id===event.target.dataset.id);item.purchased=event.target.checked;save();render()}else if(action==='source-ticket-toggle-used'){const source=state.sources.find(x=>x.id===event.target.dataset.id);if(source){source.ticketUsed=event.target.checked;save();render()}}else if(event.target.id==='qr-image'&&event.target.files?.[0])await decodeQrImage(event.target.files[0]);else if(event.target.id==='source-file'){pendingSourceFile=event.target.files?.[0]||null;syncFileDrop(event.target)}else if(event.target.id==='calendar-month'){state.calendarDate=`${event.target.value}-01`;state.timelineCursor=state.calendarDate;render()}else if(event.target.id==='shopping-filter-owner'){state.shoppingFilters={...state.shoppingFilters,owner:event.target.value};render()}
   else if(event.target.id==='shopping-filter-place'){state.shoppingFilters={...state.shoppingFilters,place:event.target.value};render()}
   else if(event.target.id==='task-filter-priority'){state.taskFilters={...state.taskFilters,priority:event.target.value};render()}else if(event.target.id==='task-filter-due'){state.taskFilters={...state.taskFilters,due:event.target.value};render()}else if(event.target.id==='task-filter-status'){state.taskFilters={...state.taskFilters,status:event.target.value};render()}else if(event.target.id==='task-filter-participant'){state.taskFilters={...state.taskFilters,participant:event.target.value};render()}else if(['startAt','startDate'].includes(event.target.name)){const form=event.target.closest('form'),endName=event.target.name==='startAt'?'endAt':'endDate',endInput=form?.elements?.namedItem(endName),isFlight=form?.elements?.namedItem('type')?.value==='flight';if(endInput){const range=normalizeDateRange(event.target.value,endInput.value,{allowEndBeforeStart:isFlight});if(range.end!==endInput.value)endInput.value=range.end}}else if(event.target.matches('select[data-action="proposal-type"]')){const form=event.target.closest('form'),current=new FormData(form),values={type:event.target.value,title:current.get('title')||'',transportMode:current.get('transportMode')||'',provider:current.get('provider')||'',confirmationNumber:current.get('confirmationNumber')||'',location:current.get('location')||'',website:current.get('website')||'',phone:current.get('phone')||'',startAt:current.get('startAt')||'',endAt:current.get('endAt')||'',participantScope:current.get('participantScope')||'none',participantIds:current.getAll('participantIds').map(String),notes:current.get('notes')||''},actions=form.querySelector('.form-actions')?.outerHTML||form.querySelector('.actions')?.outerHTML||form.querySelector('.btn')?.outerHTML||'';form.innerHTML=proposalFields(values,{alwaysWebsite:form.id==='edit-item-form'})+actions}});
 function requiresOutOfRangeConfirmation(values){return isItemOutsideTrip(values,state.trip)}
@@ -3085,6 +3188,29 @@ addEventListener('submit',async event=>{event.preventDefault();const form=event.
     // candidate's own "add place" button, opened from shoppingView(), expects to return to.
     save();state.modal=null;route(form.id==='manual-form'?(type==='shoppingPlace'?'shopping':'center'):'detail',form.id==='manual-form'?(type==='shoppingPlace'?{}:{category:type}):{itemId:form.dataset.id})}
   else if(form.id==='suggestion-form'){const suggestion=suggestionById(form.dataset.id);if(!suggestion||isConfirmBlocked((suggestion.sourceIds||[suggestion.sourceId]).map(sourceById).filter(Boolean)))return;updateSuggestion(form,suggestion);if(event.submitter?.value==='approve'){save();approveSuggestion(suggestion)}else{save();render();notify('עריכת ההצעה נשמרה')}}
+  else if(form.id==='expense-item-form'){
+    const item=state.items.find(candidate=>candidate.id===String(data.get('itemId')||'')),modalState=state.modal;
+    if(item&&modalState?.draft){
+      // the item's domain is taken and locked; the description starts as the item's title unless the person already wrote their own
+      const draft={...modalState.draft,linkedItemId:item.id,domain:domainForItem(item)||modalState.draft.domain};
+      if(!draft.label.trim()||draft.label===draft.autoLabel){draft.label=item.title||'';draft.autoLabel=draft.label}
+      state.modal={...modalState,type:'expense',draft};render();
+    }
+  }
+  else if(form.id==='expense-form'){
+    const draft=readExpenseForm(form,state.modal.draft);
+    const built=buildExpense({amount:draft.amount,currency:draft.currency,domain:draft.domain,linkedItemId:draft.linkedItemId,date:draft.date,label:draft.label,paidBy:draft.paidScope==='me'?[meId()].filter(Boolean):draft.paidBy,covers:draft.coversScope==='all'?activeIds(state.participants):draft.covers},{items:state.items,participants:state.participants,today:today(),currencies:currencyCodes(state.trip)});
+    // an inline message, not notify(): a re-render would lose what was typed
+    if(!built.ok){const error=form.querySelector('#expense-error');if(error){error.textContent=EXPENSE_NOTICE[built.error]||'';error.hidden=false}return}
+    const existing=state.expenses.find(candidate=>candidate.id===form.dataset.id);
+    if(existing)Object.assign(existing,built.expense);else state.expenses.push({id:uid('exp'),...built.expense});
+    save();state.modal=null;render();
+  }
+  else if(form.id==='currency-form'){
+    const result=setCurrency(state.trip,String(data.get('custom')||'').trim()||String(data.get('code')||''),data.get('rate'));
+    if(!result.ok){const error=form.querySelector('#currency-error');if(error){error.textContent=result.error==='rate'?'השער חייב להיות מספר גדול מאפס.':'קוד המטבע אינו תקין (3 אותיות, לא ₪).';error.hidden=false}return}
+    state.trip.currencies=result.currencies;save();state.modal=null;render();
+  }
   else if(form.id==='task-form'){
     // 0.7.9 (V7-F10): participantScope/participantIds, same field names and none/all/specific
     // semantics as Items' own (buildItemFormValues, ingestion.js) -- not a parallel Task-specific
