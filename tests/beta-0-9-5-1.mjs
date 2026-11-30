@@ -71,6 +71,7 @@ test('C10: the bottom nav has Games where Packing was; Packing and the games pag
 
 test('C11: Today\'s quick-access row has "אריזה" beside "משימות" and "קניות"',()=>{
   assert(app.includes('data-route="tasks">משימות</button><button class="btn ghost" data-route="shopping">קניות (${unboughtCount})</button><button class="btn ghost" data-route="packing">אריזה</button>'));
+  assert(css.includes("@media(max-width:430px){.quick-head{flex-wrap:wrap}.quick-links{flex-wrap:wrap}}"),"three links wrap under the heading on a phone instead of overflowing the card");
 });
 
 test('the version is 0.9.5.1 and the suite is registered',()=>{

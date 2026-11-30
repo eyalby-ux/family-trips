@@ -464,7 +464,7 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .list{grid-template-columns:minmax(0,1fr)}
 /* P11-F13 at 320px: the one-line Quick Access header needs ~266px but a 320px phone has 246px inside
    the card, so below 340px it may wrap instead of overflowing the page by a pixel. */
-@media(max-width:340px){.quick-head{flex-wrap:wrap}.quick-links{flex-wrap:wrap}}
+@media(max-width:430px){.quick-head{flex-wrap:wrap}.quick-links{flex-wrap:wrap}} /* 0.9.5.1 (C11): three links no longer fit beside the heading on a phone */
 
 /* ===== Beta 0.8 Phase 2 ===== */
 /* S7 Smart Import status pill -- one component, seven states (import-status.js). --accent-soft is used
