@@ -68,7 +68,7 @@ assert(app.includes("quickAccessTasks(eligibleTasks,today(),3)"));
 assert(app.includes('כל המשימות'));
 assert(app.includes("else if(action==='task-edit')"));
 assert(app.includes("existing=state.tasks.find(task=>task.id===form.dataset.id)"));
-assert(app.includes("proposalFields(item,{alwaysWebsite:true})"));
+assert(app.includes("proposalFields(item,{alwaysWebsite:true,price:true})"));
 assert(!app.includes('פעולה זו אינה משפיעה על טיולים אחרים'));
 assert(styles.includes('overflow-wrap:anywhere'));
 assert.match(netlify,/Cross-Origin-Opener-Policy\s*=\s*"same-origin-allow-popups"/);

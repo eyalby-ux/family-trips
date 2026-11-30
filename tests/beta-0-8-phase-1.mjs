@@ -61,7 +61,7 @@ function test_beta_0_8_nav_has_five_items_today_timeline_plus_center_packing(){
   assert.match(fn,/tab\('timeline','ציר הזמן'\)/);// Phase 1.1 (F8): label corrected from "ציר זמן"
   assert.match(fn,/data-action="create" aria-label="הוספה"/,'the central + must be one of nav()\'s own 5 cells, not a separate element');
   assert.match(fn,/tab\('center','מרכז הטיול'\)/);
-  assert.match(fn,/tab\('packing','אריזה'\)/);
+  assert.match(fn,/tab\('games','משחקים'\)/); // 0.9.5.1 (C10): Games took the place of Packing in the bottom nav
   console.log('PASS: nav() renders the spec\'s own 5 items (Today, Timeline, central +, Trip Center, Packing), no separate Settings tab');
 }
 function test_beta_0_8_render_no_longer_renders_a_separate_floating_fab(){

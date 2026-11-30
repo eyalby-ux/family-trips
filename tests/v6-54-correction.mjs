@@ -37,7 +37,7 @@ function test_V6_F54_item_edit_handler_calls_reconcile_before_saving(){
   const app=fs.readFileSync(new URL('../src/v5-app.js',import.meta.url),'utf8');
   assert.match(app,/const changedFields=new Set\(\['title','provider','confirmationNumber','location','website','phone','startAt','endAt','notes'\]\.filter\(key=>String\(item\[key\]\|\|''\)!==String\(values\[key\]\|\|''\)\)\);/,'the item-edit save handler must compute a changedFields set comparing the item\'s OLD values against the submitted NEW ones, the same way updateSuggestion already does for the pre-approval form');
   assert.match(app,/const reconciled=reconcileStaleNeedsReview\(item,changedFields\);/,'the item-edit save handler must actually call reconcileStaleNeedsReview -- computing changedFields alone does nothing without this');
-  assert.match(app,/Object\.assign\(item,values,\{details:reconciled\.details,warnings:reconciled\.warnings\}\);/,'the reconciled details/warnings must actually be written back onto the item, not just computed and discarded');
+  assert.match(app,/Object\.assign\(item,values,\{details:priceInForm\?withPrice\(reconciled\.details,price\):reconciled\.details,warnings:reconciled\.warnings\}\);/,'the reconciled details/warnings must actually be written back onto the item, not just computed and discarded');
   console.log('PASS: V6-F54 the item-edit save handler is wired to reconcile stale needs-review state before saving, not just the pre-approval suggestion form');
 }
 // V6-F55 correction pass: detailView's dismiss rendering and isDismissibleWarning's own signature

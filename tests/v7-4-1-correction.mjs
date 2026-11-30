@@ -88,7 +88,7 @@ function test_0_7_4_1_type_change_rebuild_and_manual_create_defaults_no_longer_r
   // calling it unconditionally.
   assert(app.includes('manualCreateDefaults(state.trip)'));
   // Beta 0.8 Phase 2: the submit button sits in the sticky .form-actions footer.
-  assert(app.includes("notes:''})}<div class=\"form-actions\"><button class=\"btn\">יצירת פריט</button></div>"));
+  assert(app.includes("notes:''},{price:true})}<div class=\"form-actions\"><button class=\"btn\">יצירת פריט</button></div>"));
 }
 
 const tests=[

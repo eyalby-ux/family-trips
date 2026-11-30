@@ -127,7 +127,7 @@ test('S6: the games catalog -- five filters, favourites first, a uniform game pa
   assert.match(css,/\.game-open\{[^}]*min-height:56px/);assert.match(css,/\.game-star\{[^}]*width:44px;height:44px/);
   assert.match(css,/\.filter-chip\.active\{background:var\(--ink\)[^}]*color:#fff/);assert.match(css,/\.filter-chip\{[^}]*border:1px solid var\(--border\)/);
   assert(fn('gameView').includes('gamePrimaryAction(game)')&&fn('gameView').includes("backRow('games'"));
-  assert(app.includes("game:gameView,")&&app.includes("'games','game','tasks'"),'the game page is routed and keeps Trip Center active');
+  assert(app.includes("game:gameView,")&&app.includes("(state.view==='game'&&key==='games')"),'the game page is routed and keeps Trip Center active');
   assert(!app.includes('Games / Activities'),'no English UI copy');
 });
 

@@ -1069,3 +1069,6 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .exp-entry-main{min-width:0;display:flex;flex-direction:column}
 .exp-entry-main small{overflow:hidden;text-overflow:ellipsis}
 .exp-entry-amount{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;font-weight:600}
+/* 0.9.5.1 (C9): the plus sits at the edge, so the label itself is centred in the button */
+.exp-new{position:relative;padding-inline:36px}
+.exp-new .ti{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%)}
