@@ -35,7 +35,7 @@
 }
 body{font-family:Heebo,"Noto Sans Thai",Arial,sans-serif}
 h1,h2,h3{font-family:Heebo,"Noto Sans Thai",Arial,sans-serif}
-.card h2,main>h2,.top h1{font-size:34px;font-weight:700;line-height:1.3}
+.card h2,main>h2{font-size:34px;font-weight:700;line-height:1.3}
 .card h3,.section-head h3{font-size:22px;font-weight:600;line-height:1.3}
 .row b,.row-main b{font-size:20px;font-weight:600;line-height:1.35}
 body{font-size:16px;line-height:1.5}
@@ -779,8 +779,8 @@ a.t-menu-item{display:flex;align-items:center;text-decoration:none}
 .tl-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;margin-bottom:12px;border-radius:14px;background:#F2EEE9}
 .tl-modes button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:15px;font-weight:600}
 .tl-modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.tl-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.tl-strip-text{min-width:0;display:flex;flex-direction:column}
+.tl-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tl-strip-text{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}
 .tl-strip-big{font-size:24px;line-height:1.15}
 .tl-strip-big span{font-size:16px;font-weight:500;color:var(--muted)}
 .tl-stats{display:flex;gap:6px;flex:none}
@@ -1072,3 +1072,30 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 /* 0.9.5.1 (C9): the plus sits at the edge, so the label itself is centred in the button */
 .exp-new{position:relative;padding-inline:36px}
 .exp-new .ti{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%)}
+/* Phase UI-polish: compact one-line trip header; timeline summary wraps instead of breaking into four lines */
+.top{padding:10px 16px}
+.brand{min-width:0;flex:1}
+.brand>div{min-width:0}
+.brand h1{font-size:22px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{flex:none}
+@media(max-width:520px){.tl-stats{flex:1 1 100%}.tl-stat{flex:1}}
+/* Phase UI-polish 2 */
+/* Today: the page card no longer wraps the event cards in a second bordered box (the test-pinned "card hero" class stays) */
+.card.hero:has(>.today-status){border:0;box-shadow:none;background:transparent;padding-inline:0;padding-top:0}
+/* Participant selector: unselected names stay readable, the selected person is unmistakable */
+.p-carousel-item{opacity:.75}
+.p-carousel-item.selected span{font-weight:700}
+.p-carousel-item.selected .p-carousel-avatar{background:var(--ink);color:#fff}
+/* "+ הוספת פריט" matches the other quiet buttons: solid border, not dashed */
+.add-dashed{border-style:solid}
+/* Bottom-nav labels reach 12px; the sign-out button reaches the 44px touch target */
+.nav button{font-size:12px}
+.account-sign-out{min-height:44px}
+/* Phase UI-polish 3 */
+/* category pages: the type badge repeats the title and icon (a transport row keeps its sub-type badge) */
+.category-list:not(.type-car) .row>.badge:not(.warn){display:none}
+/* calendar: slightly larger event chips that still fit three to a cell, and past days stay legible */
+.tl-chips{gap:1px}
+.tl-chip{width:14px;height:14px}
+.tl-cell.past .tl-chips{opacity:.75}
