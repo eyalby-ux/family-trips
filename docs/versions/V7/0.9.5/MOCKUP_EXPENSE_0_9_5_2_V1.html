@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Expense Tracking 0.9.5.2 — HMI (v1, draft)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#123F42; --bg:#FCFAF7; --surface:#FFFFFF; --muted:#6B645F; --border:#E7E1DA;
+    --accent-soft:#F9ECE7; --teal-soft:#E8F3F1; --accent:#C86442; --success:#2E7D52; --grey-row:#F3F0EB;
+    --bkk:#2F6B8F; --bkk-tint:#D6E3EC; --cnx:#9C4F6E; --cnx-tint:#F1DEE6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:#EDEAE4;font-family:'Heebo',Arial,sans-serif;color:var(--ink)}
+  h1{font-size:22px;margin:0 0 6px}
+  .intro{max-width:920px;color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:32px}
+  .gallery{display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start}
+  figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+  figcaption{font-weight:700;font-size:14px;max-width:390px;text-align:center}
+  .phone{width:390px;height:800px;background:var(--bg);border-radius:30px;overflow:hidden;box-shadow:0 14px 34px rgba(18,63,66,.18);display:flex;flex-direction:column}
+  .scroll{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+  .back{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .back b{color:var(--ink);font-size:18px}
+  .hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+  .hero small{color:var(--muted);font-size:13px}
+  .hero .total{font-size:30px;font-weight:700}
+  .modes{display:flex;gap:8px}
+  .modes span{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;font-size:14px}
+  .modes span.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+  .list{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+  .prow{position:relative;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;border-bottom:1px solid var(--border)}
+  .prow:last-child{border-bottom:0}
+  .prow .fill{position:absolute;inset-block:0;right:0;background:var(--accent-soft)}
+  .prow .main{position:relative;flex:1;display:flex;flex-direction:column;gap:2px}
+  .prow .main b{font-size:15.5px}
+  .prow .main small{font-size:12.5px;color:var(--muted)}
+  .prow .amt{position:relative;font-weight:700;font-size:15.5px}
+  .prow .chev{position:relative;color:var(--muted);font-size:16px}
+  .prow.nopayer{background:var(--grey-row)}
+  .stat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .stat small{color:var(--muted);font-size:13px}
+  .stat b{font-size:22px}
+  h3{margin:4px 0 0;font-size:15px}
+  .entry{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border-bottom:1px solid var(--border)}
+  .entry:last-child{border-bottom:0}
+  .entry .main{flex:1;display:flex;flex-direction:column;gap:2px}
+  .entry .main b{font-size:14.5px}
+  .entry .main small{font-size:12.5px;color:var(--muted)}
+  .entry .amt{display:flex;flex-direction:column;align-items:flex-start;font-size:14.5px;font-weight:600}
+  .entry .amt small{font-weight:400;color:var(--muted);font-size:12px}
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+  /* C14 */
+  .cal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+  .cal .title{display:flex;justify-content:space-between;font-size:14px}
+  .wd,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .wd span{text-align:center;font-size:12px;color:var(--muted)}
+  .cell{height:58px;border-radius:10px;padding:5px 6px;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:3px;border:1px solid transparent}
+  .cell.blank{background:transparent}
+  .cell .chip{width:18px;height:18px;border-radius:6px;background:#EFE8D9;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .full-bkk{background:var(--bkk-tint)}
+  .full-cnx{background:var(--cnx-tint)}
+  .in-bkk{background:linear-gradient(to left, var(--surface) 50%, var(--bkk-tint) 50%);border-color:var(--border)}
+  .out-bkk-in-cnx{background:linear-gradient(to left, var(--bkk-tint) 50%, var(--cnx-tint) 50%)}
+  .out-cnx{background:linear-gradient(to left, var(--cnx-tint) 50%, var(--surface) 50%);border-color:var(--border)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .sw{width:12px;height:12px;border-radius:3px}
+  h1,.intro,.note,.callout,figcaption,.en{direction:ltr;text-align:left}
+  .callout{background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  /* C7 */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--border)}
+  .kv:last-child{border-bottom:0}
+  .btn-outline{min-height:44px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-family:inherit;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+
+<h1>Expense Tracking 0.9.5.2 — HMI (v1, draft, not yet approved)</h1>
+<p class="intro">
+  Mockups the Development Agent asked for: C5 (the משתתף view by who paid, and a person's own page) and C14
+  (half-tinted check-out and check-in days), plus C7 (an item page's linked expenses) for reference. Built from
+  <code>EXPENSE_TRACKING_0_9_5_2_DECISIONS_V1.md</code> (2026-12-01). Every amount follows C13: one decimal, no
+  trailing ".0". Sample trip: four participants (אייל, דנה, נועה, יוסי); a dinner ₪300 paid by אייל and דנה for all
+  four; the night train's own price THB 1,400 (≈ ₪208.2 at 0.1487) for all four; a taxi ₪40.1 paid by נועה for
+  herself; a souvenir ₪120 paid by יוסי for himself. Trip total ₪668.3.
+</p>
+
+<div class="gallery">
+
+<!-- ============ FRAME A: עלות הטיול, משתתף mode, grouped by who paid (C5) ============ -->
+<figure>
+  <div class="phone"><div class="scroll">
+    <div class="back">→ <b>עלות הטיול</b></div>
+    <div class="hero"><small>סה״כ עלות הטיול</small><span class="total" dir="ltr">₪668.3</span><small><bdi dir="ltr">₪460.1 · THB 1,400</bdi> בפועל</small></div>
+    <div class="modes"><span>תחום</span><span class="on">משתתף</span><span>יום</span></div>
+    <div class="list">
+      <div class="prow"><span class="fill" style="width:100%"></span><span class="main"><b>אייל</b><small>שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪127</bdi></small></span><span class="amt" dir="ltr">₪150</span><span class="chev">‹</span></div>
+      <div class="prow"><span class="fill" style="width:100%"></span><span class="main"><b>דנה</b><small>שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪127</bdi></small></span><span class="amt" dir="ltr">₪150</span><span class="chev">‹</span></div>
+      <div class="prow"><span class="fill" style="width:27%"></span><span class="main"><b>נועה</b><small>שולם <bdi dir="ltr">₪40.1</bdi> · עבור <bdi dir="ltr">₪167.1</bdi></small></span><span class="amt" dir="ltr">₪40.1</span><span class="chev">‹</span></div>
+      <div class="prow"><span class="fill" style="width:80%"></span><span class="main"><b>יוסי</b><small>שולם <bdi dir="ltr">₪120</bdi> · עבור <bdi dir="ltr">₪247</bdi></small></span><span class="amt" dir="ltr">₪120</span><span class="chev">‹</span></div>
+      <div class="prow nopayer"><span class="main"><b>ללא משלם</b><small>מחירי פריטים</small></span><span class="amt" dir="ltr">₪208.2</span><span class="chev">‹</span></div>
+    </div>
+    <p class="note">The big amount and the bar are what each person paid; the payers plus "ללא משלם" add up to the trip total. A shared expense counts an equal share (the dinner is ₪150 for each of its two payers, ₪75 for each of the four). "עבור" includes each person's share of expenses for everyone. The old "כולם (משותף)" group is gone: its expenses are inside each person's "עבור". Rows keep the participants page's order.</p>
+  </div></div>
+  <figcaption>Frame A — עלות הטיול · משתתף: grouped by who paid (C5)</figcaption>
+</figure>
+
+<!-- ============ FRAME B: a person's own page (C5) ============ -->
+<figure>
+  <div class="phone"><div class="scroll">
+    <div class="back">→ <b>אייל</b></div>
+    <div class="stat2">
+      <div class="stat"><small>שולם</small><b dir="ltr">₪150</b></div>
+      <div class="stat"><small>עבור</small><b dir="ltr">₪127</b></div>
+    </div>
+    <h3>שולם</h3>
+    <div class="list">
+      <div class="entry"><span class="main"><b>ארוחת ערב</b><small>אוכל · 9.2 · יחד עם דנה</small></span><span class="amt"><span dir="ltr">₪150</span><small>מתוך <bdi dir="ltr">₪300</bdi></small></span></div>
+    </div>
+    <h3>עבור</h3>
+    <div class="list">
+      <div class="entry"><span class="main"><b>ארוחת ערב</b><small>אוכל · 9.2 · משותף ל־4</small></span><span class="amt"><span dir="ltr">₪75</span><small>מתוך <bdi dir="ltr">₪300</bdi></small></span></div>
+      <div class="entry"><span class="main"><b>רכבת לילה בנגקוק ← צ'יאנג מאי</b><small>תחבורה · 12.2 · מחיר הפריט · משותף ל־4</small></span><span class="amt"><span dir="ltr">≈ ₪52</span><small>מתוך <bdi dir="ltr">THB 1,400</bdi></small></span></div>
+    </div>
+    <p class="note">Reached by tapping a person's row in Frame A; back returns to עלות הטיול in משתתף mode. Each row opens the expense (or the item, for an item's own price), as in the dashboard. The "ללא משלם" row opens the same page shape listing only the item prices. A participant who is inactive but paid something is listed with "לא פעיל" after the name.</p>
+  </div></div>
+  <figcaption>Frame B — a person's page: what they paid and what was for them (C5)</figcaption>
+</figure>
+
+<!-- ============ FRAME C: half-day tint on the trip calendar (C14) ============ -->
+<figure>
+  <div class="phone"><div class="scroll">
+    <div class="back"><b>ציר הזמן</b></div>
+    <div class="modes"><span class="on">טיול</span><span>שבוע</span><span>יום</span></div>
+    <div class="cal">
+      <div class="title"><b>פברואר 2027</b><span style="color:var(--muted)">8.2 – 17.2 · 10 ימים</span></div>
+      <div class="wd"><span>א׳</span><span>ב׳</span><span>ג׳</span><span>ד׳</span><span>ה׳</span><span>ו׳</span><span>ש׳</span></div>
+      <div class="wk">
+        <span class="cell blank"></span>
+        <span class="cell in-bkk">8</span>
+        <span class="cell full-bkk">9<span class="chip">🎟️</span></span>
+        <span class="cell full-bkk">10</span>
+        <span class="cell full-bkk">11<span class="chip">🍜</span></span>
+        <span class="cell full-bkk">12<span class="chip">🚆</span></span>
+        <span class="cell out-bkk-in-cnx">13</span>
+      </div>
+      <div class="wk">
+        <span class="cell full-cnx">14</span>
+        <span class="cell full-cnx">15<span class="chip">🎟️</span></span>
+        <span class="cell full-cnx">16</span>
+        <span class="cell out-cnx">17</span>
+        <span class="cell blank"></span>
+        <span class="cell blank"></span>
+        <span class="cell blank"></span>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--bkk-tint);border:1px solid var(--bkk)"></span>מלון בנגקוק</span>
+        <span><span class="sw" style="background:var(--cnx-tint);border:1px solid var(--cnx)"></span>מלון צ'יאנג מאי</span>
+      </div>
+    </div>
+    <div class="callout">
+      <b style="color:var(--ink)">8.2</b> check-in only: the afternoon half (left).<br>
+      <b style="color:var(--ink)">13.2</b> check-out and check-in: morning half (right) Bangkok, afternoon half (left) Chiang Mai, no overlap.<br>
+      <b style="color:var(--ink)">17.2</b> check-out, last day of the trip: the morning half only (today this day has no tint at all).<br>
+      Days with a night in a hotel: fully tinted, as today. The same cells in the חודש view. The week view keeps its stay stripe; the day view keeps the hotel's name and dot.
+    </div>
+  </div></div>
+  <figcaption>Frame C — trip calendar: half-day tint on check-out and check-in days (C14)</figcaption>
+</figure>
+
+<!-- ============ FRAME D: item page, linked expenses (C7, for reference) ============ -->
+<figure>
+  <div class="phone"><div class="scroll">
+    <div class="back">→ <b>רכבת לילה בנגקוק ← צ'יאנג מאי</b></div>
+    <div class="card">
+      <h3 style="margin:0">עלויות</h3>
+      <div>
+        <div class="kv"><span>מחיר הפריט</span><b dir="ltr">THB 1,400</b></div>
+        <div class="kv" style="color:var(--muted);font-size:13px;border-bottom:0;padding-bottom:0"><span>הוצאות מקושרות</span><span></span></div>
+        <div class="kv"><span>שדרוג למיטה תחתונה · 12.2 · שולם ע״י אייל</span><span dir="ltr">THB 300</span></div>
+        <div class="kv"><b>סה״כ לפריט</b><b dir="ltr">THB 1,700</b></div>
+      </div>
+      <button type="button" class="btn-outline">+ הוסיפו הוצאה לפריט</button>
+    </div>
+    <div class="card">
+      <span class="en note" style="margin:0">The same card on a hotel, which has no price field until Phase 2:</span>
+      <h3 style="margin:0">עלויות</h3>
+      <div>
+        <div class="kv" style="color:var(--muted);font-size:13px;border-bottom:0;padding-bottom:0"><span>הוצאות מקושרות</span><span></span></div>
+        <div class="kv"><span>מלון בנגקוק · 8.2 · שולם ע״י דנה</span><span dir="ltr">THB 9,000</span></div>
+        <div class="kv"><span>מס עירוני · 13.2 · שולם ע״י דנה</span><span dir="ltr">THB 250</span></div>
+        <div class="kv"><b>סה״כ לפריט</b><b dir="ltr">THB 9,250</b></div>
+      </div>
+      <button type="button" class="btn-outline">+ הוסיפו הוצאה לפריט</button>
+    </div>
+    <p class="note">On every item type. "מחיר הפריט" appears only on types that have a price (Activity, Transport today). Each linked expense opens its form; the button opens a new expense already linked to this item (domain locked, description pre-filled, as linking does today). With no price and no linked expense, the card shows only the button. Totals in a mixed-currency case show each currency, e.g. "THB 1,400 · $20".</p>
+  </div></div>
+  <figcaption>Frame D — item page: its costs and linked expenses (C7)</figcaption>
+</figure>
+
+</div>
+</body>
+</html>
