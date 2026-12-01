@@ -206,7 +206,7 @@ test('P3-F15 wiring (0.9.4.1 redesign): header + mode control, trip calendar / w
   assert(app.includes("const TL_MODES=[['all','טיול'],['month','חודש'],['week','שבוע'],['day','יום']];"));
   assert(fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'));
   const calendar=fn('timelineCalendar');
-  assert(calendar.includes('stayed')&&calendar.includes('stay-start')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?' today live':''}")&&calendar.includes('calendarRows(mode,trip,cursor)'),'bands, legend, today, the trip rows');
+  assert(calendar.includes('stayed')&&calendar.includes('stayed-half')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?' today live':''}")&&calendar.includes('calendarRows(mode,trip,cursor)'),'bands, legend, today, the trip rows');
   assert(calendar.includes('data-action="calendar-date"'),'tapping a day opens it in יום');
   const day=fn('tlDayView');
   assert(day.includes('class="dy-time" dir="ltr"')&&day.includes('dy-rail')&&day.includes('dy-card')&&day.includes('לינה')&&day.includes('ללא לינה מתוכננת')&&day.includes('relativeTimeLabel('),'time column, rail, cards, tonight, the next item');

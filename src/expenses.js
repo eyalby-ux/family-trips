@@ -33,7 +33,8 @@ export function parseAmount(value){
 }
 // ₪5,840 · $120 · THB 94,200 (a one-character symbol sticks to the number, a code is spaced).
 export function formatAmount(amount,currency){
-  const text=(Math.round(Number(amount||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+  // 0.9.5.2 (C13): at most one decimal and no trailing ".0"; rounding is for display only (sums are always taken over the exact amounts).
+  const text=Number(amount||0).toLocaleString('en-US',{maximumFractionDigits:1});
   const symbol=currencySymbol(currency);
   return !symbol?text:symbol.length===1?`${symbol}${text}`:`${symbol} ${text}`;
 }
@@ -113,21 +114,11 @@ export function totalsOf(entries){
   }
   return {home,unconverted,original,count:entries.length};
 }
-// ... and its groupings: 'domain' | 'participant' | 'day'. Each group: {key,label,entries,total,unconverted,fill}.
+// ... and its groupings: 'domain' | 'day' (the participant view is personFigures below). Each group: {key,label,entries,total,unconverted,fill}.
 export function groupEntries(entries,mode,{trip,participants}){
   const order=[],map=new Map();
   const put=(key,label,entry)=>{if(!map.has(key)){map.set(key,{key,label,entries:[]});order.push(key)}map.get(key).entries.push(entry)};
-  if(mode==='participant'){
-    for(const entry of entries){
-      if(!entry.forIds){put('all','כולם (משותף)',entry);continue}
-      for(const id of entry.forIds){
-        const person=(participants||[]).find(candidate=>candidate.id===id);
-        if(person)put(id,person.name,entry.forIds.length>1?{...entry,note:`משותף ל־${entry.forIds.length}`}:entry);
-      }
-    }
-    const rank=key=>key==='all'?-1:(participants||[]).findIndex(person=>person.id===key);
-    order.sort((a,b)=>rank(a)-rank(b));
-  }else if(mode==='day'){
+  if(mode==='day'){
     for(const entry of entries){
       if(!entry.date){put('none','ללא תאריך',entry);continue}
       if(trip?.startDate&&entry.date<trip.startDate){put('before','לפני הטיול',entry);continue}
@@ -148,5 +139,32 @@ export function groupEntries(entries,mode,{trip,participants}){
   const max=Math.max(0,...groups.map(group=>group.total));
   return groups.map(group=>({...group,fill:max>0?group.total/max:0}));
 }
+// ---- who paid, and for whom (0.9.5.2, C5). A DISPLAY split, never settling up: an entry with several payers counts an equal share under each,
+// and the same for the people it covers ("for everyone" = the participants active now, as coversEveryone() assumes). Item prices have no payer:
+// they form the "no payer" row, so the payers plus that row add up to the trip total (entries without a rate are left out and counted).
+export function entryPeople(entry,participants){
+  const payers=entry.payerIds||[],covered=entry.forIds||activeIds(participants);
+  return {payers,covered};
+}
+export function personFigures(entries,participants){
+  const rows=new Map((participants||[]).map(person=>[person.id,{id:person.id,name:person.name,active:person.active!==false,paid:0,for:0,paidEntries:[],forEntries:[],unconverted:0}]));
+  const noPayer={entries:[],total:0,unconverted:0};
+  const add=(row,list,entry,count,field)=>{
+    list.push({entry,count});
+    if(entry.homeAmount===null)row.unconverted++;else row[field]+=entry.homeAmount/count;
+  };
+  for(const entry of entries){
+    const {payers,covered}=entryPeople(entry,participants);
+    if(!payers.length){noPayer.entries.push(entry);if(entry.homeAmount===null)noPayer.unconverted++;else noPayer.total+=entry.homeAmount}
+    for(const id of payers){const row=rows.get(id);if(row)add(row,row.paidEntries,entry,payers.length,'paid')}
+    for(const id of covered){const row=rows.get(id);if(row)add(row,row.forEntries,entry,covered.length,'for')}
+  }
+  // an inactive participant is listed only when an entry names them (as payer or as covered)
+  const people=[...rows.values()].filter(row=>row.active||row.paidEntries.length||row.forEntries.length);
+  const max=Math.max(0,...people.map(row=>row.paid));
+  return {people:people.map(row=>({...row,fill:max>0?row.paid/max:0})),noPayer};
+}
+// One person's share of an entry: in the home currency (null with no rate) and in the entry's own currency.
+export const shareOf=(entry,count)=>({home:entry.homeAmount===null?null:entry.homeAmount/count,original:entry.amount/count});
 // The Trip Center tile: the running home-currency total, "₪5,840".
 export const tripTotalText=state=>formatAmount(totalsOf(costEntries(state)).home,HOME_CURRENCY);

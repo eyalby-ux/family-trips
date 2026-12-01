@@ -44,7 +44,7 @@ test('domains, the item-type mapping and the currency presets',()=>{
 test('currency and amount parsing and formatting',()=>{
   assert.deepEqual(['$','€','฿','₪','thb','USD','NIS','','xyz','12'].map(normalizeCurrency),['USD','EUR','THB','ILS','THB','USD','ILS','','XYZ','']);
   assert.deepEqual(['1,140.50 THB',1200,'45','',null,'abc'].map(parseAmount),[1140.5,1200,45,null,null,null]);
-  assert.equal(formatAmount(5840,'ILS'),'₪5,840');assert.equal(formatAmount(120,'USD'),'$120');assert.equal(formatAmount(94200,'THB'),'THB 94,200');assert.equal(formatAmount(12.345,'EUR'),'€12.35');assert.equal(formatAmount(7,''),'7');
+  assert.equal(formatAmount(5840,'ILS'),'₪5,840');assert.equal(formatAmount(120,'USD'),'$120');assert.equal(formatAmount(94200,'THB'),'THB 94,200');assert.equal(formatAmount(12.345,'EUR'),'€12.3') /* 0.9.5.2 (C13): one decimal */;assert.equal(formatAmount(7,''),'7');
 });
 
 test('currency settings: one rate per currency, the home currency fixed, a rate must be positive, a code must be valid',()=>{
@@ -107,17 +107,6 @@ test('grouping by תחום: the fixed domain order, a fill proportional to the b
   const byKey=Object.fromEntries(groups.map(group=>[group.key,group]));
   assert.equal(byKey['אוכל'].total,500);assert.equal(byKey['אוכל'].fill,1,'the biggest group fills the bar');assert(Math.abs(byKey['לינה'].fill-0.3)<1e-9);
   assert.equal(byKey['קניות'].total,0);assert.equal(byKey['קניות'].unconverted,1);assert.equal(byKey['פעילויות'].entries.length,2);
-});
-
-test('grouping by משתתף: everyone-entries in "כולם (משותף)" first; a subset appears under each covered participant at its full amount, with a "משותף ל־N" note',()=>{
-  const groups=groupEntries(costEntries(STATE),'participant',{trip:TRIP,participants:PEOPLE});
-  assert.deepEqual(groups.map(group=>group.key),['all','a','b','c']);
-  const all=groups[0],eyal=groups[1];
-  assert.equal(all.label,'כולם (משותף)');assert.deepEqual(all.entries.map(entry=>entry.key).sort(),['expense:e1','expense:e2','expense:e5','item:act2','item:car1'],'e1 e2 e5 + the items for everyone');
-  assert.deepEqual(eyal.entries.map(entry=>[entry.key,entry.note||'']).sort(),[['expense:e3','משותף ל־2'],['item:act1','משותף ל־2']]);
-  assert.equal(eyal.total,20+120,'the full amount of each subset entry');
-  const sole=groups[3].entries;assert.deepEqual(sole.map(entry=>[entry.key,entry.note||'']),[['expense:e4','']],'one person: no "shared" note');
-  const hero=totalsOf(costEntries(STATE)).home;assert(groups.reduce((sum,group)=>sum+group.total,0)!==hero,'the groups need not add up to the hero total (intended)');
 });
 
 test('grouping by יום: day N from the trip start; "לפני הטיול" first, "אחרי הטיול" last',()=>{
@@ -242,9 +231,8 @@ test('render, the dashboard: the hero, the switcher, folded rows with a fill, ex
   assert(html.includes('≈ <bdi dir="ltr">₪120</bdi>')&&html.includes('ללא שער'),'THB shows its home value, EUR says "ללא שער"');
   view.open('לינה');html=view.expensesView();
   assert(html.includes('data-action="expense-edit" data-id="e2"')&&html.includes('מקושר לפריט')&&html.includes('שולם ע״י דנה'),'a freestanding row opens the form; a linked one says so and who paid');
-  view.setMode('participant');view.open('all');html=view.expensesView();
-  assert(html.includes('כולם (משותף)')&&html.includes('data-mode="participant" aria-pressed="true"')&&/<small class="muted">[^<]*אוכל/.test(html),'a participant row is flat, each entry tagged with its domain');
-  view.setMode('participant');view.open('a');html=view.expensesView();assert(html.includes('משותף ל־2'));
+  view.setMode('participant');html=view.expensesView(); // 0.9.5.2 (C5): the משתתף mode is one row per person, by who paid (see tests/beta-0-9-5-2.mjs)
+  assert(html.includes('data-mode="participant" aria-pressed="true"')&&html.includes('data-action="expense-person"')&&!html.includes('כולם (משותף)'));
   view.setMode('day');view.open('before');html=view.expensesView();assert(html.includes('לפני הטיול')&&html.includes('ויזה'));
   const none=sandbox({expenses:[],items:[]});assert(none.expensesView().includes('עוד לא נרשמו עלויות')&&none.expensesView().includes('₪0'),'no costs: an empty state, the hero at ₪0');
   assert(html.includes('data-action="expense-add"'));
@@ -272,7 +260,7 @@ test('wiring: the "+" tile, the form submit, edit and delete, the settings row o
   assert(!/isOwner\)trip\.push\(settingsRow\('מטבעות/.test(fn('settingsHome')),'not Owner-only');
   assert(app.includes("participants:participantsSection,currencies:currenciesSection,sharing:"),'its own settings page');
   assert(fn('center').includes("['expenses',tabler('coin'),'עלות הטיול',`<bdi dir=\"ltr\">${tripTotalText(state)}</bdi>`]"),'the Trip Center tile shows the running total');
-  assert(app.includes('games:gamesView,game:gameView,expenses:expensesView,')&&app.includes("'locations','expenses'];"),'a view, under the Trip Center tab');
+  assert(app.includes('games:gamesView,game:gameView,expenses:expensesView,')&&app.includes("'locations','expenses','expense-person'];"),'a view, under the Trip Center tab');
   assert(app.includes("if(state.modal.type==='expense')return expenseModal();if(state.modal.type==='expense-item')return expenseItemModal();if(state.modal.type==='currency')return currencyModal();"));
   assert(app.includes('data-route="${view}"')&&app.includes('data-route="center" data-cat="${key}"'),'the flights and hotels tiles of Trip Center keep their route (P94.1-P4 is on the timeline)');
   assert(css.includes('.participant-picker[hidden]{display:none}')&&css.includes('.exp-group.open{border-color:var(--ink);background:var(--teal-soft)}')&&css.includes('.exp-fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent-soft)}'),'tokens only: ink, teal-soft, accent-soft');

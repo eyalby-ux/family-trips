@@ -180,7 +180,7 @@ test('wiring: the control, the three views, the next-up card, the "לכל הטי
   const calendar=fn('timelineCalendar');
   assert(fn('tlStays').includes('stayStrip(stays,state.trip,today())')&&fn('tlStays').includes('<bdi>${esc(segment.stay.title)}</bdi>'),'O4 (option B): the strip names each stay by its title');
   assert(!app.includes('tl-band')&&!css.includes('.tl-band')&&!css.includes('.tl-bands')&&!app.includes('weekBands('),'the per-week bands are gone');
-  assert(fn('tlTripView').includes('tlStays(stays)')&&calendar.includes('stayed')&&calendar.includes('stay-start')&&calendar.includes('stay-end'),'the strip sits above the calendar; the cells are tinted by the hotel you sleep in');
+  assert(fn('tlTripView').includes('tlStays(stays)')&&calendar.includes('stayed')&&calendar.includes('stayed-half')&&calendar.includes('stayHalves('),'the strip sits above the calendar; the cells are tinted by the hotel you sleep in (0.9.5.2: halves on the check-in and check-out days)');
   assert(calendar.includes("entry.role!=='item'&&entry.item.type==='hotel'")&&calendar.includes('dayChips(shown,3)'),'no chip for a hotel check-in or check-out; three chip slots');
   assert(calendar.includes('dayChips(shown,3)')&&calendar.includes("tlChip('free')"),'an icon chip per item; a free day shows the sun');
   assert(fn('tlWeekView').includes('לינה אחת')&&fn('tlWeekView').includes('לינות'),'O4: the week subtitle counts nights');
@@ -225,7 +225,7 @@ test('render, trip view: header, today strip, the stays strip, the calendar with
   assert(/class="tl-cell[^"]* today live"/.test(html),'today is marked and may move');
   assert(html.includes('aria-label="יום רביעי, 16 בדצמבר, 3 תוכניות"'),'the day cell says what is on it');
   assert(html.includes('class="tl-stays"')&&html.includes('<bdi>hotel-bkk</bdi>')&&html.includes('3 לילות')&&html.includes('class="tl-stays-here"')&&html.includes('ללא לינה'),'the strip: Bangkok, its nights, today marker, the nights with no hotel');
-  assert(html.includes('class="tl-cell stayed stay-start"')&&html.includes('class="tl-cell stayed stay-end"'),'cells are tinted by the hotel, rounded at the first and last night');
+  assert(html.includes('class="tl-cell stayed"')&&html.includes('class="tl-cell stayed-half"')&&!html.includes('stay-start')&&!html.includes('stay-end'),'cells are tinted by the hotel: whole nights in the middle, a half on the check-in and check-out days (0.9.5.2, C14)');
   assert(!html.includes('class="tl-band'),'no bands');
   assert(html.includes('class="tl-lane"')&&html.includes('<bdi>rental</bdi>'),'the rental has its own thin lane');
   assert(html.includes('class="tl-next live"')&&html.includes('הדבר הבא · היום')&&html.includes('בעוד 40 דק׳')&&html.includes('data-date="2026-12-16"'),'the next-up card opens today');

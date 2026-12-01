@@ -83,6 +83,22 @@ export function nightStay(stays,key){
   return stay?{stay,night:daysBetween(dayOf(stay.startAt),key)+1,nights:daysBetween(dayOf(stay.startAt),dayOf(stay.endAt))}:null;
 }
 
+// 0.9.5.2 (C14): the two halves of a calendar day. The MORNING belongs to the hotel being left (its stay began before this day and runs to this day or later),
+// the AFTERNOON to the hotel being entered or slept in (it began on or before this day and ends after it); a hotel that checks in and out on the same day
+// takes the afternoon when nobody else does. The halves are fixed, never read from the real times. Hotels only: other stays are not tinted.
+// full = the same hotel holds both halves (a night in the middle of a stay).
+export function stayHalves(stays,key){
+  const hotels=(stays||[]).filter(stay=>stay.type==='hotel'&&dayOf(stay.startAt)),start=stay=>dayOf(stay.startAt),end=stay=>dayOf(stay.endAt);
+  const morning=hotels.find(stay=>start(stay)<key&&key<=end(stay))||null;
+  const afternoon=hotels.find(stay=>start(stay)<=key&&key<end(stay))||hotels.find(stay=>start(stay)===key&&end(stay)===key)||null;
+  return {morning,afternoon,full:Boolean(morning&&afternoon&&morning.id===afternoon.id)};
+}
+// The change-over on a day, for the cell's accessible name: the hotel left (its end date is this day) and the hotel entered (its start date is this day).
+export function stayChangeover(stays,key){
+  const hotels=(stays||[]).filter(stay=>stay.type==='hotel'&&dayOf(stay.startAt));
+  return {out:hotels.find(stay=>dayOf(stay.endAt)===key&&dayOf(stay.startAt)<key)||null,in:hotels.find(stay=>dayOf(stay.startAt)===key)||null};
+}
+
 // The ribbon rows for [from, to]: each day with its entries and the stays covering it. Runs of empty, stay-less days collapse when asked.
 export function ribbonRows(items,stays,from,to,{collapse=false,minRun=2}={}){
   const days=[];

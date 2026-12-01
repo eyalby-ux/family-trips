@@ -64,7 +64,7 @@ test('C10: the bottom nav has Games where Packing was; Packing and the games pag
   const nav=fn('nav');
   assert(nav.includes("tab('games','משחקים')")&&!nav.includes("tab('packing'"),'Games replaces Packing');
   assert(nav.includes("state.view==='game'&&key==='games'"),'a single game keeps the Games tab lit');
-  assert(nav.includes("centerSubviews=['detail','suggestion','packing','tasks','shopping','locations','expenses']"),'Packing lights Trip Center; the games pages light Games');
+  assert(nav.includes("centerSubviews=['detail','suggestion','packing','tasks','shopping','locations','expenses','expense-person']"),'Packing lights Trip Center; the games pages light Games');
   assert(/NAV_ICONS=\{[\s\S]*games:'<svg/.test(app));
   assert(app.includes("['packing',tabler('bag'),'ציוד'")&&app.includes("['games',tabler('dice'),'משחקים ופעילויות'"),'Trip Center still has its Packing and Games tiles');
 });
@@ -75,7 +75,7 @@ test('C11: Today\'s quick-access row has "אריזה" beside "משימות" and 
 });
 
 test('the version is 0.9.5.1 and the suite is registered',()=>{
-  assert.equal(pkg.version,'0.9.5.1');assert(pkg.scripts.test.includes('node tests/beta-0-9-5-1.mjs'));
+  assert.match(pkg.version,/^0.9.5.[12]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-1.mjs'));
 });
 
 let failed=0;

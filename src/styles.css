@@ -803,8 +803,9 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .tl-cell{min-height:58px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 5px;border:0;border-top:3px solid transparent;background:transparent;color:var(--ink);font-size:14px}
 .tl-cell.blank{pointer-events:none}
 .tl-cell.stayed{border-top-color:var(--stay);background:color-mix(in srgb,var(--stay) 9%,transparent)}
-.tl-cell.stay-start{border-end-start-radius:10px}
-.tl-cell.stay-end{border-end-end-radius:10px}
+/* 0.9.5.2 (C14): a check-out day tints its MORNING half (the right, reading direction) and a check-in day its AFTERNOON half (the left); a day holding both shows both,
+   each in its own hotel's colour. Nights in the middle of a stay keep the full tint (.stayed). The band's ends fall mid-cell, so the old rounded end cells are gone. */
+.tl-cell.stayed-half{background:linear-gradient(to left,var(--am) 50%,var(--pm) 50%) top/100% 3px no-repeat border-box,linear-gradient(to left,color-mix(in srgb,var(--am) 9%,transparent) 50%,color-mix(in srgb,var(--pm) 9%,transparent) 50%) border-box}
 .tl-num{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px;font-weight:700}
 .tl-cell.past .tl-num{color:var(--muted)}
 .tl-cell.past .tl-chips{opacity:.6}
@@ -1099,3 +1100,16 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .tl-chips{gap:1px}
 .tl-chip{width:14px;height:14px}
 .tl-cell.past .tl-chips{opacity:.75}
+/* 0.9.5.2 (C5): the person rows and page, (C7) the item costs card */
+.exp-nopayer{background:#F3F0EB}
+.exp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.exp-stat{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.exp-stat small{color:var(--muted);font-size:13px}
+.exp-stat b{font-size:22px}
+.exp-page h3{margin:12px 0 6px;font-size:15px}
+.exp-person-list{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.item-costs .ic-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
+.item-costs .ic-total{border-bottom:0}
+.item-costs .ic-sub{margin:8px 0 2px;font-size:13px;font-weight:400;color:var(--muted)}
+.item-costs .exp-entries{border-top:0}
+.item-costs .btn{width:100%;margin-top:10px}
