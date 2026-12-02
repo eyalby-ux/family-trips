@@ -108,10 +108,17 @@ Planning defaults, not asked:
     imported earlier are not migrated: their price stays in notes, to type into מחיר by hand. Flight, Hotel,
     Insurance, Restaurant and Attraction have no price field yet (Phase 2).
 
+## C20 — the balance bar replaces the tag (0.9.5.4)
+19. **A balance bar on the משתתף view** (Product Owner, 2026-12-02, from `QA_SUGGESTIONS_LOG_V1.md`, after approving
+    a design artboard). It replaces decision 17's tag: each row's bar starts from a centre line (₪0), green to the
+    right when the person is owed, terracotta to the left when they owe, the line alone when settled. Planning
+    defaults: bar length relative to the largest balance; the amount and "יש לקבל" / "יש להעביר" / "מסודר" written
+    under the bar; the row's big figure stays "שולם"; the "ללא משלם" row has no bar.
+
 ## What this means for the next builds
 - **0.9.5.2:** C13, C14, C5 (with its dedicated person page) and C7. The developer asked for mockups of C5's
   main row and person page and of C14's half-tinted cell; C13 and C7 can be specified in words.
 - **0.9.5.4** (renumbered from `0.9.5.3` by the Product Owner on 2026-12-02): C6 receipts, the participant balance
-  (decision 11), marking transfers as done (decisions 12–17) and C19 (decision 18). Wherever decisions 10–12 above
+  (decision 11), marking transfers as done (decisions 12–17), C19 (decision 18) and C20 (decision 19). Wherever decisions 10–12 above
   say `0.9.5.3`, read `0.9.5.4`. `0.9.5.3` became a small build of QA round 3's change requests C15–C18.
 - **Phase 2 afterwards:** price fields for Flight, Hotel, Insurance, Restaurant and Attraction.

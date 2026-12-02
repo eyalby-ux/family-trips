@@ -318,7 +318,7 @@ figcaption b{font-size:15px;direction:rtl;text-align:left}
     </div>
   </section>
 </div></div></figure>
-<figure class="frame"><figcaption><b>7 · משתתף: תג יתרה</b><span class="note">The main משתתף view with a balance tag at the end of each row (decision 17): green to receive, terracotta to transfer, grey when settled. The &quot;ללא משלם&quot; row has no tag.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+<figure class="frame"><figcaption><b>7 · משתתף: פס יתרה (C20)</b><span class="note">The main משתתף view (decision 17, C20): each row&#x27;s bar is the balance, from a centre line: green to the right when owed, terracotta to the left when owing, the line alone when settled; the amount and &quot;יש לקבל&quot; / &quot;יש להעביר&quot; / &quot;מסודר&quot; are written under it. The big figure is still what the person paid. The &quot;ללא משלם&quot; row has no bar.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
   <div style="padding:18px 18px 8px;display:flex;flex-direction:column;gap:4px">
     <h1 style="margin:0;font-size:22px;font-weight:700">עלות הטיול</h1>
     <b style="font-size:32px;font-weight:700" dir="ltr">≈ ₪494.1</b>
@@ -333,33 +333,32 @@ figcaption b{font-size:15px;direction:rtl;text-align:left}
 
   <div style="flex:1;overflow:auto;padding:0 18px 18px">
     <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
-      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
-        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">אייל</b><span style="font-size:12.5px;font-weight:600;color:#3D4F49;background:#EEF3F2;border:1px solid #CFDCDA;border-radius:999px;padding:2px 9px" dir="ltr">₪0</span><b style="font-size:16px" dir="ltr">₪150</b></span>
-        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"><span style="width:97%;border-radius:3px;background:#123F42"></span></span>
-        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪75</bdi></small>
+      <a href="#" aria-label="אייל: שולם ₪150, עבור ₪75, יתרה ₪0" style="display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">אייל</b><b style="font-size:16px" dir="ltr">₪150</b></span>
+        <span aria-hidden="true" style="display:block;position:relative;height:8px;border-radius:4px;background:#F1ECE6"><span style="position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;background:#123F42;border-radius:1px"></span></span>
+        <small style="display:flex;justify-content:space-between;font-size:12.5px;color:#5F5853"><span>שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪75</bdi></span><b style="color:#3D4F49">מסודר <bdi dir="ltr">₪0</bdi></b></small>
       </a>
-      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
-        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">דנה</b><span style="font-size:12.5px;font-weight:600;color:#1F5C3B;background:#E6F2EB;border:1px solid #B9D9C6;border-radius:999px;padding:2px 9px" dir="ltr">+₪25</span><b style="font-size:16px" dir="ltr">₪150</b></span>
-        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"><span style="width:97%;border-radius:3px;background:#123F42"></span></span>
-        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪75</bdi></small>
+      <a href="#" aria-label="דנה: שולם ₪150, עבור ₪75, יתרה +₪25" style="display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">דנה</b><b style="font-size:16px" dir="ltr">₪150</b></span>
+        <span aria-hidden="true" style="display:block;position:relative;height:8px;border-radius:4px;background:#F1ECE6"><span style="position:absolute;left:50%;top:0;height:8px;width:50%;background:#2E7D52;border-radius:0 4px 4px 0"></span><span style="position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;background:#123F42;border-radius:1px"></span></span>
+        <small style="display:flex;justify-content:space-between;font-size:12.5px;color:#5F5853"><span>שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪75</bdi></span><b style="color:#1F5C3B">יש לקבל <bdi dir="ltr">+₪25</bdi></b></small>
       </a>
-      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
-        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">נועה</b><span style="font-size:12.5px;font-weight:600;color:#3D4F49;background:#EEF3F2;border:1px solid #CFDCDA;border-radius:999px;padding:2px 9px" dir="ltr">₪0</span><b style="font-size:16px" dir="ltr">₪40.1</b></span>
-        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"><span style="width:26%;border-radius:3px;background:#123F42"></span></span>
-        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪40.1</bdi> · עבור <bdi dir="ltr">₪115.1</bdi></small>
+      <a href="#" aria-label="נועה: שולם ₪40.1, עבור ₪115.1, יתרה ₪0" style="display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">נועה</b><b style="font-size:16px" dir="ltr">₪40.1</b></span>
+        <span aria-hidden="true" style="display:block;position:relative;height:8px;border-radius:4px;background:#F1ECE6"><span style="position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;background:#123F42;border-radius:1px"></span></span>
+        <small style="display:flex;justify-content:space-between;font-size:12.5px;color:#5F5853"><span>שולם <bdi dir="ltr">₪40.1</bdi> · עבור <bdi dir="ltr">₪115.1</bdi></span><b style="color:#3D4F49">מסודר <bdi dir="ltr">₪0</bdi></b></small>
       </a>
-      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
-        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">יוסי</b><span style="font-size:12.5px;font-weight:600;color:#8A3F22;background:#FBEDE8;border:1px solid #E9C9BD;border-radius:999px;padding:2px 9px" dir="ltr">−₪25</span><b style="font-size:16px" dir="ltr">₪0</b></span>
-        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"></span>
-        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪0</bdi> · עבור <bdi dir="ltr">₪75</bdi></small>
+      <a href="#" aria-label="יוסי: שולם ₪0, עבור ₪75, יתרה −₪25" style="display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">יוסי</b><b style="font-size:16px" dir="ltr">₪0</b></span>
+        <span aria-hidden="true" style="display:block;position:relative;height:8px;border-radius:4px;background:#F1ECE6"><span style="position:absolute;right:50%;top:0;height:8px;width:50%;background:#B5562F;border-radius:4px 0 0 4px"></span><span style="position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;background:#123F42;border-radius:1px"></span></span>
+        <small style="display:flex;justify-content:space-between;font-size:12.5px;color:#5F5853"><span>שולם <bdi dir="ltr">₪0</bdi> · עבור <bdi dir="ltr">₪75</bdi></span><b style="color:#8A3F22">יש להעביר <bdi dir="ltr">−₪25</bdi></b></small>
       </a>
       <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:#F7F4F0;color:inherit;text-decoration:none">
         <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px;color:#5F5853">ללא משלם · מחירי פריטים</b><b style="font-size:16px;color:#5F5853" dir="ltr">≈ ₪154</b></span>
-        <span style="height:6px;border-radius:3px;background:#ECE6DF;display:flex"><span style="width:100%;border-radius:3px;background:#9A938C"></span></span>
         <small style="font-size:12.5px;color:#5F5853">לא נכלל ביתרות</small>
       </a>
     </div>
-    <p style="margin:10px 2px 0;font-size:12.5px;color:#5F5853;line-height:1.5">התג הוא היתרה: ירוק = יש לקבל, אדום = יש להעביר, אפור = מסודר. כאן אחרי שתי העברות שסומנו: נועה ← אייל <bdi dir="ltr">₪75</bdi>, יוסי ← דנה <bdi dir="ltr">₪50</bdi>.</p>
+    <p style="margin:10px 2px 0;font-size:12.5px;color:#5F5853;line-height:1.5">הפס הוא היתרה, מהקו האמצעי: ימינה בירוק = יש לקבל, שמאלה באדום = יש להעביר, רק הקו = מסודר. כאן אחרי שתי העברות שסומנו: נועה ← אייל <bdi dir="ltr">₪75</bdi>, יוסי ← דנה <bdi dir="ltr">₪50</bdi>.</p>
   </div>
 </div></div></figure>
 </div></body></html>

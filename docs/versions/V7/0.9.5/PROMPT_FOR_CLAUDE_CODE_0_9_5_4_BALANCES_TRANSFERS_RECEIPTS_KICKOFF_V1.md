@@ -10,17 +10,17 @@ This version reverses one of Phase 1's non-goals: the app now shows **who owes w
 transfer was made. It still moves no money and connects to no payment service.
 
 **Attached (from the planning project):**
-- `EXPENSE_TRACKING_0_9_5_2_DECISIONS_V1.md`: decisions 1–18, with the defaults planning set.
+- `EXPENSE_TRACKING_0_9_5_2_DECISIONS_V1.md`: decisions 1–19, with the defaults planning set.
 - `MOCKUP_EXPENSE_0_9_5_4_V1.html`: seven phone frames exported from the canvas: the payer's page before and after
   marking, the marking sheet, a partial payment, the receiver's page, editing a transfer, and the משתתף view with
-  balance tags. Build against them; if something in the code makes a detail unworkable, say so in your report
+  balance bars. Build against them; if something in the code makes a detail unworkable, say so in your report
   instead of changing it quietly. Receipts and C19 have no frame: they are specified in words below.
-- `MVP_DELIVERY_PLAN_CURRENT_STATE.md` (`V200`).
+- `MVP_DELIVERY_PLAN_CURRENT_STATE.md` (`V201`).
 
 ## 0. Before starting
 
 - Copy this kickoff and its attachments into `docs/versions/V7/0.9.5/` and commit them, documentation only, before
-  any code. Commit the attached `V200` plan to `docs/roadmap/MVP_DELIVERY_PLAN_CURRENT_STATE.md` in the same commit.
+  any code. Commit the attached `V201` plan to `docs/roadmap/MVP_DELIVERY_PLAN_CURRENT_STATE.md` in the same commit.
   The decisions document replaces the copy committed for `0.9.5.2`.
 - Production runs `0.9.5.3-357b0767` (QA round 1 passed C15–C18; your promotion record `3da5322`, rollback to
   `0.9.5.2-552260d2`). Replacing it on `qa` with `0.9.5.4` is expected. `origin/version/V7` is at `9c395c5`; push
@@ -98,11 +98,21 @@ transfer was made. It still moves no money and connects to no payment service.
 - Wording is neutral: the app doesn't know a participant's gender ("חלק בהוצאות", "שולם", "הועבר"; no
   "חלקה/חלקו").
 
-## 4. The משתתף view (decision 17; mockup frame 7)
+## 4. The משתתף view (decision 17 as changed by C20; mockup frame 7)
 
-- Each person row in משתתף mode ends its first line with a small balance tag: green "+₪25", terracotta "−₪25", grey
-  "₪0" when settled. The "ללא משלם" row has no tag. Nothing else on the row changes; תחום and יום modes are unchanged.
-- The tag is not the only signal: the row's accessible name includes the balance in words ("יתרה: יש להעביר ₪25").
+The Product Owner replaced the balance tag of decision 17 with a balance bar (C20, from
+`QA_SUGGESTIONS_LOG_V1.md`, 2026-12-02):
+- **Each person row's bar becomes the balance bar.** A centre line marks ₪0. A person who is owed money gets a
+  green bar from the centre to the **right**; a person who owes gets a terracotta bar from the centre to the
+  **left**; a settled person shows the centre line only. Bar length = |balance| ÷ the largest |balance| among the
+  rows, so the largest fills its half.
+- **Under the bar**, the existing "שולם ₪X · עבור ₪Y" on one side and the balance in words on the other: "יש לקבל
+  +₪25" (green), "יש להעביר −₪25" (terracotta) or "מסודר ₪0". Colour is never the only signal, and the row's
+  accessible name includes the balance ("יתרה: יש להעביר ₪25").
+- **The big figure on the row stays what the person paid**, as in `0.9.5.2`; only the bar changes meaning. The
+  paid bar is removed.
+- The "ללא משלם" row has no bar: its amount and "לא נכלל ביתרות".
+- תחום and יום modes are unchanged.
 
 ## 5. C6 — a receipt on each expense (decisions 8, 9)
 
@@ -143,7 +153,8 @@ Add `tests/beta-0-9-5-4.mjs`, registered in `package.json`:
   the offline pending flow (with the storage calls stubbed).
 - C19: a rail booking with amount and currency fills `details.amount`/`details.currency` and leaves them out of
   notes; one with no price leaves both empty.
-- Renders: the person page as debtor, creditor and settled; the sheet; the משתתף view with tags.
+- Renders: the person page as debtor, creditor and settled; the sheet; the משתתף view with balance bars (owed, owing,
+  settled, and the largest filling its half).
 
 Run the full gate (`npm run check`, the full suite, the production build) and deploy to `qa` as
 **`0.9.5.4-<build-hash>`**. **Don't promote it to Production.** Write the implementation report, a QA brief and a

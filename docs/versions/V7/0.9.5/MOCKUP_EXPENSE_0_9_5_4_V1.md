@@ -15,7 +15,7 @@ train THB 1,400 with no payer (rate 0.11, ≈ ₪154). Balances before any trans
 | 4 | יוסי, partial | ₪50 of ₪75 marked; −₪25 still suggested "לדנה ₪25" |
 | 5 | אייל before | Green card +₪75, "סמנו כהתקבל" on "מנועה ₪75" |
 | 6 | Edit transfer | Same sheet titled "עריכת העברה", amount changed to ₪70, "מחיקה" inside |
-| 7 | משתתף view | A balance tag per row after both transfers: אייל ₪0, דנה +₪25, נועה ₪0, יוסי −₪25; no tag on "ללא משלם" |
+| 7 | משתתף view (C20) | Each row's bar is the balance from a centre line, after both transfers: אייל ₪0 (line only), דנה +₪25 (green, right), נועה ₪0, יוסי −₪25 (terracotta, left); the amount written under the bar; the big figure is still "שולם"; no bar on "ללא משלם" |
 
 Not drawn: receipts (C6) and Smart Import's Transport price (C19); the kickoff specifies them in words.
 Wording is gender-neutral throughout ("חלק בהוצאות", "שולם", "הועבר").
