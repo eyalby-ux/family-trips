@@ -1136,11 +1136,20 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .bal-mark{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-color:var(--ink);font-size:14px;font-weight:600}
 .bal-mark .ti{width:16px;height:16px}
 .bal-note{margin:0 2px 8px}
-.bal-tag{padding:2px 9px;border:1px solid;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.bal-tag.pos{color:#1F5C3B;background:#E6F2EB;border-color:#B9D9C6}
-.bal-tag.neg{color:#8A3F22;background:#FBEDE8;border-color:#E9C9BD}
-.bal-tag.zero{color:#5F5853;background:#F3F0EB;border-color:var(--border)}
-.exp-name{display:flex;align-items:center;gap:8px}
+/* 0.9.5.4 (C20): the משתתף row's bar is the balance from a centre line (green right = owed, terracotta left = owes); the big figure is what was paid */
+.exp-row.exp-bal{flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:12px 14px}
+.exp-bal .exp-line{display:flex;align-items:center;gap:8px}
+.exp-bal .exp-name-b{flex:1;font-size:15px}
+.exp-bal .exp-paid{font-size:16px;font-variant-numeric:tabular-nums}
+.bal-bar{position:relative;display:block;height:8px;border-radius:4px;background:#F1ECE6}
+.bal-bar-fill{position:absolute;top:0;height:8px}
+.bal-bar-fill.pos{left:50%;border-radius:0 4px 4px 0;background:#2E7D52}
+.bal-bar-fill.neg{right:50%;border-radius:4px 0 0 4px;background:#B5562F}
+.bal-bar-mid{position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.exp-bal .exp-sub{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.bal-words.pos{color:#1F5C3B}
+.bal-words.neg{color:#8A3F22}
+.bal-words.zero{color:#3D4F49}
 .tr-sheet .tr-pair{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:15px}
 .tr-sheet .tr-pair .ti{width:20px;height:20px}
 .tr-sheet .tr-pair span{margin-inline-start:auto}

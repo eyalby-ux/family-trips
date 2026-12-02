@@ -141,11 +141,11 @@ const sandbox=(overrides={})=>{
 test('C5, render: the main view — one row per person by who paid, a "ללא משלם" row, no "כולם (משותף)", each row opens the person page',()=>{
   const screen=sandbox();screen.setMode('participant');const html=screen.expensesView();
   assert(html.includes('data-mode="participant" aria-pressed="true"')&&!html.includes('כולם (משותף)'));
-  const order=['אייל','דנה','נועה','יוסי','ללא משלם'].map(name=>html.indexOf(`<b>${name}`));assert(order.every((position,index)=>position>-1&&(index===0||position>order[index-1])),'the participants page\'s order, then "ללא משלם" last');
+  const order=['אייל','דנה','נועה','יוסי','ללא משלם'].map(name=>html.indexOf(name));assert(order.every((position,index)=>position>-1&&(index===0||position>order[index-1])),'the participants page\'s order, then "ללא משלם" last');
   assert.equal((html.match(/data-action="expense-person"/g)||[]).length,5);assert(html.includes('data-id="none"'));
   assert(html.includes('שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪127</bdi>')&&html.includes('שולם <bdi dir="ltr">₪40.1</bdi> · עבור <bdi dir="ltr">₪167.1</bdi>')&&html.includes('שולם <bdi dir="ltr">₪120</bdi> · עבור <bdi dir="ltr">₪247</bdi>'),'the sub-line of the mockup');
-  assert(html.includes('מחירי פריטים')&&html.includes('<bdi dir="ltr">₪208.2</bdi>')&&html.includes('<bdi dir="ltr">₪668.3</bdi>'),'the grey row carries the item prices; the hero is the total');
-  assert(html.includes('class="exp-fill" style="width:100%"')&&html.includes('class="exp-fill" style="width:27%"'),'the bar is what the person paid, against the biggest payer');
+  assert(html.includes('מחירי פריטים')&&html.includes('<bdi dir="ltr">≈ ₪208.2</bdi>')&&html.includes('<bdi dir="ltr">₪668.3</bdi>'),'the grey row carries the item prices; the hero is the total');
+  assert(!html.includes('exp-fill')&&html.includes('class="bal-bar"'),'0.9.5.4 (C20): the paid bar is gone; the bar is the balance (tests/beta-0-9-5-4.mjs)');
   assert(html.includes('class="exp-group exp-nopayer"')&&!html.includes('data-action="expense-toggle"'));
   assert(sandbox({expenses:[dinner],items:[]}).expensesView().includes('data-mode="domain" aria-pressed="true"'),'the other modes are unchanged (the default is תחום)');
   const inactive=sandbox({participants:[...PEOPLE,{id:'x',name:'מאור',active:false},{id:'y',name:'ריק',active:false}],expenses:[{...taxi,paidBy:['x'],covers:['x']}],items:[]});inactive.setMode('participant');

@@ -2439,8 +2439,15 @@ function expensesView(){
   const money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`,missing=count=>count?` · לא כולל ${count===1?'סכום אחד':`${count} סכומים`} ללא שער`:'';
   const peopleList=()=>{
     const {people,noPayer}=personFigures(entries,state.participants),balanceById=new Map(balances(entries,state.transfers,state.participants,state.trip).people.map(row=>[row.id,row])),rowOf=person=>balanceById.get(person.id)||{settled:true,balance:0};
-    const rows=people.map(person=>`<div class="exp-group"><button class="exp-row exp-person" type="button" data-action="expense-person" data-id="${esc(person.id)}" aria-label="${esc(person.name)}${person.active?'':', לא פעיל'}. שולם ${formatAmount(person.paid,HOME_CURRENCY)}, עבור ${formatAmount(person.for,HOME_CURRENCY)}. יתרה: ${balanceWords(rowOf(person))}"><span class="exp-fill" style="width:${Math.round(person.fill*100)}%" aria-hidden="true"></span><span class="exp-row-main"><span class="exp-name"><b>${esc(person.name)}${person.active?'':' · לא פעיל'}</b>${balanceTag(rowOf(person))}</span><small class="muted">שולם ${money(person.paid)} · עבור ${money(person.for)}${missing(person.unconverted)}</small></span><span class="exp-amount">${money(person.paid)}</span>${tabler('chevleft')}</button></div>`).join('');
-    const none=noPayer.entries.length?`<div class="exp-group exp-nopayer"><button class="exp-row" type="button" data-action="expense-person" data-id="none"><span class="exp-row-main"><b>ללא משלם</b><small class="muted">מחירי פריטים${missing(noPayer.unconverted)}</small></span><span class="exp-amount">${money(noPayer.total)}</span>${tabler('chevleft')}</button></div>`:'';
+    // 0.9.5.4 (C20): each row's bar is the BALANCE, drawn from a centre line: green to the right when the person is owed money, terracotta to the left when they owe, the line alone when
+    // settled; its length is |balance| over the largest |balance| among the rows. The big figure stays what the person PAID; the balance is also written out under the bar (never colour alone).
+    const maxBalance=Math.max(0,...people.map(person=>Math.abs(rowOf(person).balance)));
+    const rows=people.map(person=>{
+      const bal=rowOf(person),share=maxBalance>0?Math.min(1,Math.abs(bal.balance)/maxBalance):0,kind=bal.settled?'zero':bal.balance<0?'neg':'pos';
+      const words=bal.settled?`מסודר <bdi dir="ltr">${formatAmount(0,HOME_CURRENCY)}</bdi>`:bal.balance<0?`יש להעביר <bdi dir="ltr">−${formatAmount(-bal.balance,HOME_CURRENCY)}</bdi>`:`יש לקבל <bdi dir="ltr">+${formatAmount(bal.balance,HOME_CURRENCY)}</bdi>`;
+      return `<div class="exp-group"><button class="exp-row exp-person exp-bal" type="button" data-action="expense-person" data-id="${esc(person.id)}" aria-label="${esc(person.name)}${person.active?'':', לא פעיל'}. שולם ${formatAmount(person.paid,HOME_CURRENCY)}, עבור ${formatAmount(person.for,HOME_CURRENCY)}. יתרה: ${balanceWords(bal)}"><span class="exp-line"><b class="exp-name-b">${esc(person.name)}${person.active?'':' · לא פעיל'}</b><b class="exp-paid">${money(person.paid)}</b></span><span class="bal-bar" aria-hidden="true">${share>0?`<span class="bal-bar-fill ${kind}" style="width:${(share*50).toFixed(1)}%"></span>`:''}<span class="bal-bar-mid"></span></span><small class="exp-sub"><span>שולם ${money(person.paid)} · עבור ${money(person.for)}${missing(person.unconverted)}</span><b class="bal-words ${kind}">${words}</b></small></button></div>`;
+    }).join('');
+    const none=noPayer.entries.length?`<div class="exp-group exp-nopayer"><button class="exp-row exp-bal" type="button" data-action="expense-person" data-id="none"><span class="exp-line"><b class="exp-name-b muted">ללא משלם · מחירי פריטים</b><b class="exp-paid muted"><bdi dir="ltr">≈ ${formatAmount(noPayer.total,HOME_CURRENCY)}</bdi></b></span><small class="exp-sub"><span>לא נכלל ביתרות${missing(noPayer.unconverted)}</span></small></button></div>`:'';
     return rows+none;
   };
   const list=mode==='participant'?peopleList():groups.map(group=>{
@@ -2490,7 +2497,6 @@ function itemCostsCard(item){
 const homeMoney=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`;
 const personName=id=>state.participants.find(person=>person.id===id)?.name||'';
 const balanceWords=row=>row.settled?'מסודר':row.balance<0?`יש להעביר ${formatAmount(-row.balance,HOME_CURRENCY)}`:`יש לקבל ${formatAmount(row.balance,HOME_CURRENCY)}`;
-const balanceTag=row=>`<span class="bal-tag ${row.settled?'zero':row.balance<0?'neg':'pos'}" dir="ltr">${row.settled?formatAmount(0,HOME_CURRENCY):`${row.balance<0?'−':'+'}${formatAmount(Math.abs(row.balance),HOME_CURRENCY)}`}</span>`;
 // The card at the top of a person's page: the balance, the working, the suggested transfers (each with its "mark as done" button) and what is left out.
 function balanceBlock(person){
   const {people,suggestions}=balances(costEntries(state),state.transfers,state.participants,state.trip),row=people.find(candidate=>candidate.id===person.id);

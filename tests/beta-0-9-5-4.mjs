@@ -187,12 +187,23 @@ test('render, the marking sheet: who to whom, the suggested amount, a currency w
   const thb=sandbox({modal:{type:'transfer',transferId:'t1',suggested:0,draft:{fromId:'c',toId:'a',amount:'500',currency:'THB',date:'2027-02-12'}}}).transferModal();
   assert(thb.includes('<h2>עריכת העברה</h2>')&&thb.includes('id="transfer-home" >≈ ₪55</p>')&&thb.includes('data-action="transfer-delete" data-id="t1">מחיקה</button>')&&!thb.includes('הסכום המוצע'),'a THB transfer shows its value at the rate; the edit sheet has "מחיקה"');
 });
-test('render, the משתתף view: a balance tag per row (green, terracotta, grey), none on "ללא משלם", the balance in the row\'s accessible name',()=>{
+test('render, the משתתף view (C20): each row\'s bar is the balance from a centre line — green right when owed, terracotta left when owing, the line alone when settled; written out under it; the big figure is what was paid; none on "ללא משלם"',()=>{
+  // after two marked transfers (נועה → אייל ₪75, יוסי → דנה ₪50): אייל ₪0, דנה +₪25, נועה ₪0, יוסי −₪25
   const screen=sandbox({transfers:[tr('t1','c','a',75),tr('t2','d','b',50)]});screen.setMode('participant');const html=screen.expensesView();
-  assert(html.includes('<span class="bal-tag zero" dir="ltr">₪0</span>')&&html.includes('<span class="bal-tag pos" dir="ltr">+₪25</span>')&&html.includes('<span class="bal-tag neg" dir="ltr">−₪25</span>'),'אייל ₪0 (settled), דנה +₪25, יוסי −₪25');
-  assert(/aria-label="דנה\. שולם ₪150, עבור ₪[\d.]+\. יתרה: יש לקבל ₪25"/.test(html)&&/aria-label="יוסי\. שולם ₪0, עבור ₪[\d.]+\. יתרה: יש להעביר ₪25"/.test(html)&&/aria-label="אייל\. [^"]*יתרה: מסודר"/.test(html),'the balance in words');
-  const none=html.slice(html.indexOf('exp-nopayer'));assert(!none.includes('bal-tag'),'no tag on the ללא משלם row');
-  assert((html.match(/class="bal-tag /g)||[]).length===4,'one per person');
+  assert((html.match(/class="bal-bar-mid"/g)||[]).length===4,'a centre line on every person row');
+  assert(html.includes('<span class="bal-bar-fill pos" style="width:50.0%"></span>')&&html.includes('<span class="bal-bar-fill neg" style="width:50.0%"></span>')&&(html.match(/class="bal-bar-fill/g)||[]).length===2,'דנה: green, to the right, the largest balance fills its half; יוסי: terracotta, to the left; the settled two show the line only');
+  assert(html.includes('יש לקבל <bdi dir="ltr">+₪25</bdi>')&&html.includes('יש להעביר <bdi dir="ltr">−₪25</bdi>')&&(html.match(/מסודר <bdi dir="ltr">₪0<\/bdi>/g)||[]).length===2,'the balance in words, never colour alone');
+  assert(html.includes('class="bal-words pos"')&&html.includes('class="bal-words neg"')&&html.includes('class="bal-words zero"'));
+  assert(html.includes('<b class="exp-paid"><bdi dir="ltr">₪150</bdi></b>')&&html.includes('<b class="exp-paid"><bdi dir="ltr">₪0</bdi></b>')&&html.includes('שולם <bdi dir="ltr">₪150</bdi> · עבור'),'the big figure is still what the person paid, and the sub-line is kept');
+  assert(!html.includes('exp-fill')&&!html.includes('bal-tag'),'the paid bar and the small tag are gone');
+  assert(/aria-label="דנה\. שולם ₪150, עבור ₪[\d.]+\. יתרה: יש לקבל ₪25"/.test(html)&&/aria-label="יוסי\. שולם ₪0, עבור ₪[\d.]+\. יתרה: יש להעביר ₪25"/.test(html)&&/aria-label="אייל\. [^"]*יתרה: מסודר"/.test(html),'the row\'s accessible name includes the balance in words');
+  const none=html.slice(html.indexOf('exp-nopayer'));assert(!none.includes('bal-bar')&&none.includes('ללא משלם · מחירי פריטים')&&none.includes('לא נכלל ביתרות')&&none.includes('≈ ₪'),'"ללא משלם": its amount and "לא נכלל ביתרות", no bar');
+  // bar length = |balance| / the largest |balance|: after c → a ₪25 and d → b ₪50 the balances are a +50, b +25, c −50, d −25
+  const scaled=sandbox({transfers:[tr('t1','c','a',25),tr('t2','d','b',50)]});scaled.setMode('participant');const sized=scaled.expensesView();
+  assert((sized.match(/bal-bar-fill pos" style="width:50.0%"/g)||[]).length===1&&(sized.match(/bal-bar-fill pos" style="width:25.0%"/g)||[]).length===1&&(sized.match(/bal-bar-fill neg" style="width:50.0%"/g)||[]).length===1&&(sized.match(/bal-bar-fill neg" style="width:25.0%"/g)||[]).length===1,'lengths are relative to the biggest balance (the largest fills its half, a balance half as big fills a quarter)');
+  const settled=sandbox({transfers:[tr('t1','c','a',75),tr('t2','d','b',75)]});settled.setMode('participant');const flat=settled.expensesView();
+  assert(!flat.includes('bal-bar-fill')&&(flat.match(/bal-bar-mid/g)||[]).length===4,'everyone settled: the centre lines only');
+  assert(css.includes('.bal-bar-fill.pos{left:50%;border-radius:0 4px 4px 0;background:#2E7D52}')&&css.includes('.bal-bar-fill.neg{right:50%;border-radius:4px 0 0 4px;background:#B5562F}')&&css.includes('.bal-bar-mid{position:absolute;left:50%'),'green from the centre to the right, terracotta from the centre to the left');
 });
 test('render, the expense form\'s receipt row: after "עבור מי", before "שמירה"; "צילום" and "קובץ"; a thumbnail with "החלפה" / "הסרה"; a PDF shows its name; the receipt icon on the rows',()=>{
   const screen=sandbox();screen.state.modal={type:'expense',expenseId:null,draft:screen.newExpenseDraft()};
