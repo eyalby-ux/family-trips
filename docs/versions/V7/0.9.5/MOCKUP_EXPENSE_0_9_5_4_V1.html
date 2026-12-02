@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup 0.9.5.4 — balances and transfers</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EDE8E2;font-family:'Heebo',Arial,sans-serif;color:#123F42}
+header{direction:ltr;max-width:1400px;margin:0 auto;padding:24px 20px 8px}
+header h1{margin:0 0 6px;font-size:22px} header p{margin:0;font-size:14px;line-height:1.5;max-width:900px}
+.grid{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:20px}
+.frame{margin:0;display:flex;flex-direction:column;gap:10px;width:390px}
+figcaption{direction:ltr;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.45;min-height:84px}
+figcaption b{font-size:15px;direction:rtl;text-align:left}
+.phone{width:390px;height:844px;border-radius:28px;overflow:hidden;box-shadow:0 2px 14px rgba(18,63,66,.18)}
+</style></head><body>
+<header><h1>0.9.5.4 — participant balances and marking transfers as done</h1>
+<p>Static mockup for the Development Agent, exported from the Product Owner's design canvas "סימון העברה כבוצעה" (2026-12-02). Sample trip: dinner ₪300 paid by אייל and דנה for all four; a taxi ₪40.1 paid by נועה for herself; a night train THB 1,400 with no payer (rate 0.11). Balances before any transfer: אייל +₪75, דנה +₪75, נועה −₪75, יוסי −₪75. Decisions: EXPENSE_TRACKING_0_9_5_2_DECISIONS_V1.md, 11–17. Not shown: receipts (C6) and C19, specified in words in the kickoff.</p></header>
+<div class="grid">
+<figure class="frame"><figcaption><b>1 · נועה לפני: העברה מוצעת</b><span class="note">The payer before marking. The balance card (decision 11) gains a &quot;סמנו כהועבר&quot; button on each suggested transfer, and an empty &quot;העברות&quot; section.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 8px">
+    <a href="#" aria-label="חזרה לעלות הטיול" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:22px;font-weight:700">נועה</h1>
+  </div>
+
+  <div style="flex:1;overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:14px">
+    <section style="background:#FBEDE8;border:1px solid #E9C9BD;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:14px;font-weight:600;color:#8A3F22">יתרה</span>
+        <span style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#8A3F22">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          להעביר
+        </span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <b style="font-size:34px;font-weight:700;color:#8A3F22" dir="ltr">−₪75</b>
+        <span style="font-size:14px">על נועה להעביר ₪75 לאחרים</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5A4038;flex-wrap:wrap">
+        <span>שולם <bdi dir="ltr">₪40.1</bdi></span><span aria-hidden="true">−</span><span>חלק בהוצאות <bdi dir="ltr">₪115.1</bdi></span><span aria-hidden="true">=</span><b dir="ltr">−₪75</b>
+      </div>
+      <div style="border-top:1px solid #E9C9BD;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#8A3F22">יש להעביר</span>
+        <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border-radius:12px;padding:8px 8px 8px 12px;font-size:14.5px">
+          <span style="flex:1">לאייל</span><b dir="ltr">₪75</b>
+          <a href="#" style="min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #123F42;border-radius:12px;color:#123F42;text-decoration:none;font-size:14px;font-weight:600">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            סמנו כהועבר
+          </a>
+        </div>
+      </div>
+    </section>
+    <p style="margin:-4px 2px 0;font-size:12px;color:#5F5853;line-height:1.5">לא כולל מחירי פריטים ללא משלם: רכבת לילה, <bdi dir="ltr">THB 1,400</bdi> (החלק ≈ <bdi dir="ltr">₪52</bdi>).</p>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">העברות</h2>
+    <p style="margin:-6px 2px 0;font-size:13px;color:#5F5853">עדיין לא סומנו העברות.</p>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">שולם</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">מונית משדה התעופה</b><small style="font-size:12.5px;color:#5F5853">תחבורה · 8.2 · רק עבור נועה</small></span>
+        <span style="font-size:14.5px;font-weight:600" dir="ltr">₪40.1</span>
+      </button>
+    </div>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">עבור</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;border-bottom:1px solid #E7E1DA;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">ארוחת ערב</b><small style="font-size:12.5px;color:#5F5853">אוכל · 9.2 · שולם ע״י אייל ודנה · משותף ל־4</small></span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;font-size:14.5px;font-weight:600"><span dir="ltr">₪75</span><small style="font-weight:400;color:#5F5853;font-size:12px">מתוך <bdi dir="ltr">₪300</bdi></small></span>
+      </button>
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">מונית משדה התעופה</b><small style="font-size:12.5px;color:#5F5853">תחבורה · 8.2 · רק עבור נועה</small></span>
+        <span style="font-size:14.5px;font-weight:600" dir="ltr">₪40.1</span>
+      </button>
+    </div>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>2 · סמנו כהועבר</b><span class="note">The marking sheet (decision 15): who to whom (fixed), amount prefilled with the suggestion and editable, currency any of the trip&#x27;s, date today. &quot;שמירה&quot; records the transfer.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#7D8A89;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+  <section aria-labelledby="mark-title" style="background:#FCFAF7;border-radius:22px 22px 0 0;padding:18px 18px 24px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2 id="mark-title" style="margin:0;font-size:20px;font-weight:700">סימון העברה</h2>
+      <a href="#" aria-label="סגירה" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #E7E1DA;border-radius:14px;padding:12px 14px;font-size:15px">
+      <b>נועה</b>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <b>אייל</b>
+      <span style="margin-inline-start:auto;font-size:13px;color:#5F5853">מי העביר למי</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="t-amount" style="font-size:14px;font-weight:600">סכום</label>
+        <input id="t-amount" type="text" inputmode="decimal" value="75" dir="ltr" style="min-height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #C9C0B6;border-radius:12px;background:#FFFFFF;font:inherit;font-size:17px;color:#123F42;text-align:right">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="t-cur" style="font-size:14px;font-weight:600">מטבע</label>
+        <select id="t-cur" style="min-height:48px;box-sizing:border-box;padding:0 10px;border:1px solid #C9C0B6;border-radius:12px;background:#FFFFFF;font:inherit;font-size:16px;color:#123F42"><option>₪</option><option>THB</option><option>$</option></select>
+      </div>
+    </div>
+    <p style="margin:-8px 2px 0;font-size:12.5px;color:#5F5853;line-height:1.5">הסכום המוצע: <bdi dir="ltr">₪75</bdi>. אפשר לשנות לסכום חלקי.</p>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label for="t-date" style="font-size:14px;font-weight:600">תאריך</label>
+      <input id="t-date" type="text" value="12.2.2027" dir="ltr" style="min-height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #C9C0B6;border-radius:12px;background:#FFFFFF;font:inherit;font-size:16px;color:#123F42;text-align:right">
+    </div>
+
+    <p style="margin:0;font-size:12.5px;color:#5F5853;line-height:1.5">העברה אינה הוצאה: עלות הטיול לא משתנה.</p>
+
+    <div style="display:flex;gap:10px">
+      <a href="#" style="flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#123F42;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600">שמירה</a>
+      <a href="#" style="min-height:50px;display:flex;align-items:center;justify-content:center;padding:0 20px;border:1px solid #E7E1DA;border-radius:14px;color:#123F42;text-decoration:none;font-size:16px">ביטול</a>
+    </div>
+  </section>
+</div></div></figure>
+<figure class="frame"><figcaption><b>3 · נועה אחרי: ₪0</b><span class="note">The payer after marking ₪75: balance ₪0 in a neutral card, the working &quot;שולם − חלק בהוצאות + הועבר = ₪0&quot;, and the transfer listed under &quot;העברות&quot; (decision 16).</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 8px">
+    <a href="#" aria-label="חזרה לעלות הטיול" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:22px;font-weight:700">נועה</h1>
+  </div>
+
+  <div style="flex:1;overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:14px">
+    <section style="background:#EEF3F2;border:1px solid #CFDCDA;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:14px;font-weight:600">יתרה</span>
+        <span style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          מסודר
+        </span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <b style="font-size:34px;font-weight:700" dir="ltr">₪0</b>
+        <span style="font-size:14px">אין יתרה פתוחה</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4F49;flex-wrap:wrap">
+        <span>שולם <bdi dir="ltr">₪40.1</bdi></span><span aria-hidden="true">−</span><span>חלק בהוצאות <bdi dir="ltr">₪115.1</bdi></span><span aria-hidden="true">+</span><span>הועבר <bdi dir="ltr">₪75</bdi></span><span aria-hidden="true">=</span><b dir="ltr">₪0</b>
+      </div>
+    </section>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">העברות</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <a href="#" style="display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;color:inherit;text-decoration:none">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">לאייל</b><small style="font-size:12.5px;color:#5F5853">12.2 · הקישו לעריכה או למחיקה</small></span>
+        <span style="font-size:14.5px;font-weight:600" dir="ltr">₪75</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+    </div>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">שולם</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">מונית משדה התעופה</b><small style="font-size:12.5px;color:#5F5853">תחבורה · 8.2 · רק עבור נועה</small></span>
+        <span style="font-size:14.5px;font-weight:600" dir="ltr">₪40.1</span>
+      </button>
+    </div>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">עבור</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;border-bottom:1px solid #E7E1DA;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">ארוחת ערב</b><small style="font-size:12.5px;color:#5F5853">אוכל · 9.2 · שולם ע״י אייל ודנה · משותף ל־4</small></span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;font-size:14.5px;font-weight:600"><span dir="ltr">₪75</span><small style="font-weight:400;color:#5F5853;font-size:12px">מתוך <bdi dir="ltr">₪300</bdi></small></span>
+      </button>
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">מונית משדה התעופה</b><small style="font-size:12.5px;color:#5F5853">תחבורה · 8.2 · רק עבור נועה</small></span>
+        <span style="font-size:14.5px;font-weight:600" dir="ltr">₪40.1</span>
+      </button>
+    </div>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>4 · יוסי: העברה חלקית</b><span class="note">A partial payment: יוסי marked ₪50 of ₪75 to דנה, so ₪25 is still suggested, with its own button.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 8px">
+    <a href="#" aria-label="חזרה לעלות הטיול" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:22px;font-weight:700">יוסי</h1>
+  </div>
+
+  <div style="flex:1;overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:14px">
+    <section style="background:#FBEDE8;border:1px solid #E9C9BD;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:14px;font-weight:600;color:#8A3F22">יתרה</span>
+        <span style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#8A3F22">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          להעביר
+        </span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <b style="font-size:34px;font-weight:700;color:#8A3F22" dir="ltr">−₪25</b>
+        <span style="font-size:14px">על יוסי להעביר עוד ₪25</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5A4038;flex-wrap:wrap">
+        <span>שולם <bdi dir="ltr">₪0</bdi></span><span aria-hidden="true">−</span><span>חלק בהוצאות <bdi dir="ltr">₪75</bdi></span><span aria-hidden="true">+</span><span>הועבר <bdi dir="ltr">₪50</bdi></span><span aria-hidden="true">=</span><b dir="ltr">−₪25</b>
+      </div>
+      <div style="border-top:1px solid #E9C9BD;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#8A3F22">יש להעביר</span>
+        <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border-radius:12px;padding:8px 8px 8px 12px;font-size:14.5px">
+          <span style="flex:1">לדנה</span><b dir="ltr">₪25</b>
+          <a href="#" style="min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #123F42;border-radius:12px;color:#123F42;text-decoration:none;font-size:14px;font-weight:600">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            סמנו כהועבר
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">העברות</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <a href="#" style="display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;color:inherit;text-decoration:none">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">לדנה</b><small style="font-size:12.5px;color:#5F5853">11.2 · הקישו לעריכה או למחיקה</small></span>
+        <span style="font-size:14.5px;font-weight:600" dir="ltr">₪50</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+    </div>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">עבור</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">ארוחת ערב</b><small style="font-size:12.5px;color:#5F5853">אוכל · 9.2 · שולם ע״י אייל ודנה · משותף ל־4</small></span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;font-size:14.5px;font-weight:600"><span dir="ltr">₪75</span><small style="font-weight:400;color:#5F5853;font-size:12px">מתוך <bdi dir="ltr">₪300</bdi></small></span>
+      </button>
+    </div>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>5 · אייל: סמנו כהתקבל</b><span class="note">The receiver before marking (decision 13): the same transfer offered as &quot;סמנו כהתקבל&quot;. Either button records the same transfer.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 8px">
+    <a href="#" aria-label="חזרה לעלות הטיול" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:22px;font-weight:700">אייל</h1>
+  </div>
+
+  <div style="flex:1;overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:14px">
+    <section style="background:#E6F2EB;border:1px solid #B9D9C6;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:14px;font-weight:600;color:#1F5C3B">יתרה</span>
+        <span style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#1F5C3B">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          לקבל
+        </span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <b style="font-size:34px;font-weight:700;color:#1F5C3B" dir="ltr">+₪75</b>
+        <span style="font-size:14px">לאייל מגיעים ₪75 מאחרים</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#3D4F49;flex-wrap:wrap">
+        <span>שולם <bdi dir="ltr">₪150</bdi></span><span aria-hidden="true">−</span><span>חלק בהוצאות <bdi dir="ltr">₪75</bdi></span><span aria-hidden="true">=</span><b dir="ltr">+₪75</b>
+      </div>
+      <div style="border-top:1px solid #B9D9C6;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#1F5C3B">יש לקבל</span>
+        <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border-radius:12px;padding:8px 8px 8px 12px;font-size:14.5px">
+          <span style="flex:1">מנועה</span><b dir="ltr">₪75</b>
+          <a href="#" style="min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #123F42;border-radius:12px;color:#123F42;text-decoration:none;font-size:14px;font-weight:600">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            סמנו כהתקבל
+          </a>
+        </div>
+      </div>
+    </section>
+    <p style="margin:-4px 2px 0;font-size:12px;color:#5F5853;line-height:1.5">לא כולל מחירי פריטים ללא משלם: רכבת לילה, <bdi dir="ltr">THB 1,400</bdi> (החלק ≈ <bdi dir="ltr">₪52</bdi>).</p>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">העברות</h2>
+    <p style="margin:-6px 2px 0;font-size:13px;color:#5F5853">עדיין לא סומנו העברות.</p>
+
+    <h2 style="margin:4px 0 0;font-size:15px;font-weight:700">שולם</h2>
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <button type="button" style="width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:0;background:transparent;font-family:inherit;color:inherit;text-align:right">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14.5px">ארוחת ערב</b><small style="font-size:12.5px;color:#5F5853">אוכל · 9.2 · יחד עם דנה</small></span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;font-size:14.5px;font-weight:600"><span dir="ltr">₪150</span><small style="font-weight:400;color:#5F5853;font-size:12px">מתוך <bdi dir="ltr">₪300</bdi></small></span>
+      </button>
+    </div>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>6 · עריכת העברה</b><span class="note">Tapping a transfer opens the same sheet to edit, with &quot;מחיקה&quot; inside (decision 16). The hint shows the effect of the change.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#7D8A89;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+  <section aria-labelledby="edit-title" style="background:#FCFAF7;border-radius:22px 22px 0 0;padding:18px 18px 24px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2 id="edit-title" style="margin:0;font-size:20px;font-weight:700">עריכת העברה</h2>
+      <a href="#" aria-label="סגירה" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #E7E1DA;border-radius:14px;padding:12px 14px;font-size:15px">
+      <b>נועה</b>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <b>אייל</b>
+      <span style="margin-inline-start:auto;font-size:13px;color:#5F5853">מי העביר למי</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="e-amount" style="font-size:14px;font-weight:600">סכום</label>
+        <input id="e-amount" type="text" inputmode="decimal" value="70" dir="ltr" style="min-height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #C9C0B6;border-radius:12px;background:#FFFFFF;font:inherit;font-size:17px;color:#123F42;text-align:right">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="e-cur" style="font-size:14px;font-weight:600">מטבע</label>
+        <select id="e-cur" style="min-height:48px;box-sizing:border-box;padding:0 10px;border:1px solid #C9C0B6;border-radius:12px;background:#FFFFFF;font:inherit;font-size:16px;color:#123F42"><option>₪</option><option>THB</option><option>$</option></select>
+      </div>
+    </div>
+    <p style="margin:-8px 2px 0;font-size:12.5px;color:#5F5853;line-height:1.5">נרשם: <bdi dir="ltr">₪75</bdi>. אחרי השמירה יישארו לנועה <bdi dir="ltr">₪5</bdi> להעביר.</p>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label for="e-date" style="font-size:14px;font-weight:600">תאריך</label>
+      <input id="e-date" type="text" value="12.2.2027" dir="ltr" style="min-height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #C9C0B6;border-radius:12px;background:#FFFFFF;font:inherit;font-size:16px;color:#123F42;text-align:right">
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <a href="#" style="flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#123F42;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600">שמירה</a>
+      <a href="#" style="min-height:50px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 18px;border:1px solid #E9C9BD;border-radius:14px;color:#8A3F22;text-decoration:none;font-size:16px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        מחיקה
+      </a>
+    </div>
+  </section>
+</div></div></figure>
+<figure class="frame"><figcaption><b>7 · משתתף: תג יתרה</b><span class="note">The main משתתף view with a balance tag at the end of each row (decision 17): green to receive, terracotta to transfer, grey when settled. The &quot;ללא משלם&quot; row has no tag.</span></figcaption><div class="phone"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:18px 18px 8px;display:flex;flex-direction:column;gap:4px">
+    <h1 style="margin:0;font-size:22px;font-weight:700">עלות הטיול</h1>
+    <b style="font-size:32px;font-weight:700" dir="ltr">≈ ₪494.1</b>
+    <span style="font-size:13px;color:#5F5853"><bdi dir="ltr">₪340.1</bdi> · <bdi dir="ltr">THB 1,400</bdi></span>
+  </div>
+
+  <div role="group" aria-label="תצוגה" style="margin:6px 18px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#F1ECE6;border-radius:14px;padding:4px">
+    <button type="button" aria-pressed="false" style="min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:14.5px;color:#123F42">תחום</button>
+    <button type="button" aria-pressed="true" style="min-height:44px;border:0;border-radius:11px;background:#FFFFFF;font:inherit;font-size:14.5px;font-weight:600;color:#123F42">משתתף</button>
+    <button type="button" aria-pressed="false" style="min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:14.5px;color:#123F42">יום</button>
+  </div>
+
+  <div style="flex:1;overflow:auto;padding:0 18px 18px">
+    <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">אייל</b><span style="font-size:12.5px;font-weight:600;color:#3D4F49;background:#EEF3F2;border:1px solid #CFDCDA;border-radius:999px;padding:2px 9px" dir="ltr">₪0</span><b style="font-size:16px" dir="ltr">₪150</b></span>
+        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"><span style="width:97%;border-radius:3px;background:#123F42"></span></span>
+        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪75</bdi></small>
+      </a>
+      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">דנה</b><span style="font-size:12.5px;font-weight:600;color:#1F5C3B;background:#E6F2EB;border:1px solid #B9D9C6;border-radius:999px;padding:2px 9px" dir="ltr">+₪25</span><b style="font-size:16px" dir="ltr">₪150</b></span>
+        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"><span style="width:97%;border-radius:3px;background:#123F42"></span></span>
+        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪150</bdi> · עבור <bdi dir="ltr">₪75</bdi></small>
+      </a>
+      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">נועה</b><span style="font-size:12.5px;font-weight:600;color:#3D4F49;background:#EEF3F2;border:1px solid #CFDCDA;border-radius:999px;padding:2px 9px" dir="ltr">₪0</span><b style="font-size:16px" dir="ltr">₪40.1</b></span>
+        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"><span style="width:26%;border-radius:3px;background:#123F42"></span></span>
+        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪40.1</bdi> · עבור <bdi dir="ltr">₪115.1</bdi></small>
+      </a>
+      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-bottom:1px solid #E7E1DA;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">יוסי</b><span style="font-size:12.5px;font-weight:600;color:#8A3F22;background:#FBEDE8;border:1px solid #E9C9BD;border-radius:999px;padding:2px 9px" dir="ltr">−₪25</span><b style="font-size:16px" dir="ltr">₪0</b></span>
+        <span style="height:6px;border-radius:3px;background:#F1ECE6;display:flex"></span>
+        <small style="font-size:12.5px;color:#5F5853">שולם <bdi dir="ltr">₪0</bdi> · עבור <bdi dir="ltr">₪75</bdi></small>
+      </a>
+      <a href="#" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:#F7F4F0;color:inherit;text-decoration:none">
+        <span style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px;color:#5F5853">ללא משלם · מחירי פריטים</b><b style="font-size:16px;color:#5F5853" dir="ltr">≈ ₪154</b></span>
+        <span style="height:6px;border-radius:3px;background:#ECE6DF;display:flex"><span style="width:100%;border-radius:3px;background:#9A938C"></span></span>
+        <small style="font-size:12.5px;color:#5F5853">לא נכלל ביתרות</small>
+      </a>
+    </div>
+    <p style="margin:10px 2px 0;font-size:12.5px;color:#5F5853;line-height:1.5">התג הוא היתרה: ירוק = יש לקבל, אדום = יש להעביר, אפור = מסודר. כאן אחרי שתי העברות שסומנו: נועה ← אייל <bdi dir="ltr">₪75</bdi>, יוסי ← דנה <bdi dir="ltr">₪50</bdi>.</p>
+  </div>
+</div></div></figure>
+</div></body></html>
