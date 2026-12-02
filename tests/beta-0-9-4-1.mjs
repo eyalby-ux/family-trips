@@ -79,7 +79,6 @@ test('tripWeekRows: only the Sunday-first weeks that hold trip days; the trip vi
   const whole=calendarRows('all',TRIP,'2026-12-16');assert.equal(whole.paged,false);assert.equal(whole.rows.length,3);
   const long=calendarRows('all',{startDate:'2026-12-01',endDate:'2027-01-20'},'2026-12-16');
   assert.equal(long.paged,true);assert.equal(long.rows.flat().filter(Boolean)[0],'2026-12-01','a long trip pages by calendar month');
-  assert.equal(calendarRows('month',TRIP,'2026-12-16').paged,true,'חודש reuses the same cells and bands, paged');
 });
 
 test('dayPart: no time and before 12:00 = morning, 12:00 to 16:59 = noon, 17:00 on = evening',()=>{
@@ -173,7 +172,7 @@ test('stayStrip (option B): hotel runs and nights with no hotel sized by nights,
 });
 
 test('wiring: the control, the three views, the next-up card, the "לכל הטיול" row and its sheet, the today button',()=>{
-  assert(app.includes("const TL_MODES=[['all','טיול'],['month','חודש'],['week','שבוע'],['day','יום']];"));
+  assert(app.includes("const TL_MODES=[['all','טיול'],['week','שבוע'],['day','יום']];")); // 0.9.5.3 (C16): the month mode is gone
   assert(!app.includes('function tlRibbon(')&&!app.includes('ribbonRows')&&!css.includes('.rb-row')&&!css.includes('.ag-card'),'the ribbon list and the old agenda are gone');
   const view=fn('timeline');
   assert(view.includes('tlTripView(items,stays)')&&view.includes('tlWeekView(items,stays)')&&view.includes('tlDayView(items,stays)'));
@@ -210,7 +209,7 @@ const render=(mode,cursor,items=ITEMS,trip=TRIP)=>{
   const state={trip:{name:'תאילנד',...trip},items,timelineMode:mode,timelineCursor:cursor,modal:null};
   const context=vm.createContext({...view,state,Date:class extends Date{constructor(...args){args.length?super(...args):super(NOW)}},
     today:()=>'2026-12-16',tabler:name=>'<svg class="ti" data-i="'+name+'"></svg>',esc:value=>String(value),empty:()=>'EMPTY',emptyState:(icon,headline)=>'<div class="empty-state">'+headline+'</div>',
-    itemRow:entry=>'<button class="row" data-id="'+entry.id+'"></button>',relativeTimeLabel:()=>'בעוד 40 דק׳',mapsUrl:value=>value?'https://maps/'+value:'',availableTimelineModes:()=>['all','month','week','day']});
+    itemRow:entry=>'<button class="row" data-id="'+entry.id+'"></button>',relativeTimeLabel:()=>'בעוד 40 דק׳',mapsUrl:value=>value?'https://maps/'+value:'',availableTimelineModes:()=>['all','week','day']});
   const source=app.slice(app.indexOf('const TL_MODES='),app.indexOf('// Beta 0.8 Phase 3.1 (P3-F13)'));
   return vm.runInContext(source+';timeline()',context);
 };
@@ -261,13 +260,12 @@ test('render, day view: strip, header, night, timeline states, free time, the ne
   assert(!other.includes('class="dy-row next')&&!other.includes('class="dy-row done'),'another day has no done or next');
   assert(render('day','2026-12-18').includes('אין תוכניות ביום הזה'),'an empty day');
 });
-test('render, a long trip pages by month with arrows; חודש does too; the control carries the four modes',()=>{
+test('render, a long trip pages by month with arrows; the control carries the three modes (0.9.5.3: no חודש)',()=>{
   const long={startDate:'2026-12-01',endDate:'2027-01-20'};
   const all=render('all','2026-12-16',[],long);
   assert(all.includes('class="tl-cal-head"')&&all.includes('data-dir="-1"')&&all.includes('data-dir="1"')&&all.includes('דצמבר 2026'),'paged: arrows and the month title');
-  assert(render('month','2026-12-16').includes('data-mode="month"')&&render('month','2026-12-16').includes('data-dir="-1"'));
   const control=render('all','2026-12-16').match(/data-action="timeline-mode" data-mode="(\w+)"/g).map(part=>part.split('"')[3]);
-  assert.deepEqual(control,['all','month','week','day']);
+  assert.deepEqual(control,['all','week','day']);
 });
 test('QA P94.1-P1: a hotel segment of the strip and the rental lane open that item',()=>{
   const html=render('all','2026-12-14',RENDER_ITEMS);
@@ -280,13 +278,13 @@ test('QA P94.1-P1: a hotel segment of the strip and the rental lane open that it
 });
 test('QA P94.1-F2: the month arrows stop at the trip\'s first and last month',()=>{
   const long={startDate:'2026-12-01',endDate:'2027-01-20'};
-  for(const mode of ['all','month']){
+  for(const mode of ['all']){
     const first=render(mode,'2026-12-16',[],long),last=render(mode,'2027-01-05',[],long);
     assert(first.includes('data-dir="-1" aria-label="החודש הקודם" disabled'),mode+': no month before the trip');
     assert(!first.includes('data-dir="1" aria-label="החודש הבא" disabled'),mode+': the next month is open');
     assert(last.includes('data-dir="1" aria-label="החודש הבא" disabled')&&!last.includes('data-dir="-1" aria-label="החודש הקודם" disabled'),mode+': no month after the trip');
   }
-  const single=render('month','2026-12-16',[],{startDate:'2026-12-01',endDate:'2026-12-31'});
+  const single=render('all','2026-12-16',[],{startDate:'2026-12-01',endDate:'2026-12-31'});
   assert(single.includes('data-dir="-1" aria-label="החודש הקודם" disabled')&&single.includes('data-dir="1" aria-label="החודש הבא" disabled'),'a one-month trip has neither');
 });
 test('QA P94.1-P3: a swipe moves a day or a week, never out of the trip, never on a vertical drag',()=>{
@@ -298,10 +296,10 @@ test('QA P94.1-P3: a swipe moves a day or a week, never out of the trip, never o
   assert.equal(swipeCursor('all','2026-12-16',TRIP,1),null,'a whole-trip calendar has no month to page to');
   const long={startDate:'2026-12-01',endDate:'2027-01-20'};
   assert.equal(swipeCursor('all','2026-12-16',long,1),'2027-01-01','a trip that pages by month: the next month');assert.equal(swipeCursor('all','2026-12-16',long,-1),null,'not before the first month');
-  assert.equal(swipeCursor('all','2027-01-01',long,1),null,'not after the last month');assert.equal(swipeCursor('month','2027-01-01',long,-1),'2026-12-01');
-  assert.equal(swipeCursor('month','2026-12-16',TRIP,1),null,'a one-month trip');assert.equal(swipeCursor('day','2026-12-16',{},1),'2026-12-17','a trip without dates is not limited');
+  assert.equal(swipeCursor('all','2027-01-01',long,1),null,'not after the last month');assert.equal(swipeCursor('all','2027-01-01',long,-1),'2026-12-01');
+  assert.equal(swipeCursor('month','2026-12-16',TRIP,1),null,'there is no month mode any more');assert.equal(swipeCursor('day','2026-12-16',{},1),'2026-12-17','a trip without dates is not limited');
   const drag=app.slice(app.indexOf("addEventListener('pointerdown'"),app.indexOf("addEventListener('pointerup',finishDrag)"));
-  assert(drag.includes("const tline=!timelineSwiping&&['all','month','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;")&&drag.includes("const slider=tline?tline.querySelector('[data-timeline-slide]')||tline:null;"),'the views are drag areas, one drag at a time; the content under the date header moves');
+  assert(drag.includes("const tline=!timelineSwiping&&['all','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;")&&drag.includes("const slider=tline?tline.querySelector('[data-timeline-slide]')||tline:null;"),'the views are drag areas, one drag at a time; the content under the date header moves');
   assert(drag.includes('Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)'),'a mostly vertical drag is not a swipe (the same rule as the tickets)');
   assert(drag.includes("slider.style.transition='transform 180ms ease-out, opacity 180ms ease-out'")&&drag.includes("slider.style.transition=reduced?'none':'transform 160ms ease-out, opacity 160ms ease-out'"),'slide on 180ms, snap back 160ms: the ticket timings');
   assert(drag.includes('swipeCursor(state.timelineMode,state.timelineCursor,state.trip,dx>0?1:-1)')&&!drag.includes('state.trip,dx<0?1:-1)')&&drag.includes('Math.min(40,(slot||120)/3)'),'the ticket threshold; never out of the trip');
@@ -311,7 +309,7 @@ test('QA P94.1-P3: a swipe moves a day or a week, never out of the trip, never o
   assert(!app.includes("addEventListener('touchstart',event=>{if(event.target.closest('[data-timeline-calendar]'))"),'the old touch handler is gone');
   assert(render('day','2026-12-16').includes('data-timeline-swipe data-mode="day"'),'the day view is a swipe area');
   assert(render('week','2026-12-15').includes('data-timeline-swipe data-mode="week"'),'so is the week view');
-  assert(render('month','2026-12-16').includes('data-timeline-calendar data-timeline-swipe data-mode="month"')&&render('all','2026-12-16',[],{startDate:'2026-12-01',endDate:'2027-01-20'}).includes('data-timeline-swipe data-mode="all"'),'so are חודש and a trip that pages by month');
+  assert(render('all','2026-12-16',[],{startDate:'2026-12-01',endDate:'2027-01-20'}).includes('data-timeline-swipe data-mode="all"'),'so is a trip that pages by month');
   assert(!render('all','2026-12-14').includes('data-timeline-swipe'),'the whole-trip calendar has nothing to swipe to');
   assert(css.includes('.dy-swipe{touch-action:pan-y;user-select:none}')&&css.includes('touch-action:pan-y}')&&css.includes('.timeline-calendar[data-timeline-swipe]{user-select:none}'),'vertical scrolling stays the browser; text is not selected while dragging');
 });
@@ -336,7 +334,7 @@ test('QA swipe feedback: dragging right goes forward like the tickets; the activ
   assert(day.indexOf('class="dy-body" data-timeline-slide')>day.indexOf('class="tl-day-title"')&&day.indexOf('class="dy-body" data-timeline-slide')<day.indexOf('class="dy-row'),'day: the night card and the timeline are the moving part');
   const week=render('week','2026-12-15');
   assert(week.indexOf('class="wk-content" data-timeline-slide')>week.indexOf('class="tl-cal-head wk-head"')&&week.indexOf('class="wk-content" data-timeline-slide')<week.indexOf('class="wk-row'),'week: the rows move, the week header stays');
-  const month=render('month','2026-12-16');
+  const month=render('all','2026-12-16',[],{startDate:'2026-12-01',endDate:'2027-01-20'});
   assert(month.indexOf('class="tl-body" data-timeline-slide')>month.indexOf('class="tl-cal-head"')&&month.indexOf('class="tl-body" data-timeline-slide')<month.indexOf('class="tl-week"'),'month: the grid moves, the month title stays');
   assert(app.includes("document.querySelector('[data-timeline-swipe] [data-timeline-slide]')"),'the incoming content slides in');
 });

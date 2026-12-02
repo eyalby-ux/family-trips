@@ -1113,3 +1113,5 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .item-costs .ic-sub{margin:8px 0 2px;font-size:13px;font-weight:400;color:var(--muted)}
 .item-costs .exp-entries{border-top:0}
 .item-costs .btn{width:100%;margin-top:10px}
+/* 0.9.5.3 (C15): each packing list's "+ הוספת פריט" sits at the left edge (the end side in RTL); the same button elsewhere keeps its place */
+.packing-card .add-dashed{align-self:flex-end}

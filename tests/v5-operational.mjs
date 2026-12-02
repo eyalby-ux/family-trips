@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {availableTimelineModes,currentOperational,normalizeDateRange,packingDuplicate,periodBounds,quickAccessTasks,shiftCursor,uniqueRecordsById} from '../src/operational-data.js';
 assert.deepEqual(availableTimelineModes({startDate:'2026-01-01',endDate:'2026-01-05'}),['all','day']);
 assert.deepEqual(availableTimelineModes({startDate:'2026-01-01',endDate:'2026-01-12'}),['all','day','week']);
-assert(availableTimelineModes({startDate:'2026-01-01',endDate:'2026-02-15'}).includes('month'));
+assert.deepEqual(availableTimelineModes({startDate:'2026-01-01',endDate:'2026-02-15'}),['all','day','week']); // 0.9.5.3 (C16): no month mode
 assert.deepEqual(periodBounds('day','2026-01-07'),['2026-01-07','2026-01-07']);
 assert.equal(shiftCursor('2026-01-07','day',1),'2026-01-08');
 assert.equal(packingDuplicate([{items:[{id:'1',name:'Passport'}]}],' passport '),true);

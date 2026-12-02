@@ -232,7 +232,6 @@ export function tripDurationDays(trip){
 export function availableTimelineModes(trip){
   const days=tripDurationDays(trip),modes=['all','day'];
   if(days>=8)modes.push('week');
-  if(days>=32)modes.push('month');
   return modes;
 }
 
@@ -243,13 +242,12 @@ export function periodBounds(mode,cursor){
     const end=new Date(start);end.setDate(end.getDate()+6);
     return [dateKey(start),dateKey(end)];
   }
-  if(mode==='month')return [`${base.getFullYear()}-${String(base.getMonth()+1).padStart(2,'0')}-01`,dateKey(new Date(base.getFullYear(),base.getMonth()+1,0))];
   return [dateKey(base),dateKey(base)];
 }
 
 export function shiftCursor(cursor,mode,direction){
   const date=new Date(`${cursor||today()}T12:00:00`);
-  date.setDate(date.getDate()+direction*(mode==='week'?7:mode==='month'?30:1));
+  date.setDate(date.getDate()+direction*(mode==='week'?7:1));
   return dateKey(date);
 }
 

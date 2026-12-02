@@ -81,9 +81,9 @@ const renderCalendar=(mode,cursor,items,trip)=>{
   return vm.runInContext(source+';timeline()',context);
 };
 const cellOf=(html,date)=>{const match=html.match(new RegExp(`<button class="tl-cell[^"]*"[^>]*data-date="${date}"[^>]*>`));assert(match,date);return match[0]};
-test('C14, render: the trip view and the month view tint the halves; the label names the change-over; no rounded end cells',()=>{
+test('C14, render: the trip view tints the halves; the label names the change-over; no rounded end cells',()=>{
   const items=[{...BKK,schedule:'range'},{...CNX,schedule:'range'},{id:'rental',type:'car',title:'רכב',startAt:'2027-02-09T09:00',endAt:'2027-02-12T09:00',schedule:'range'}];
-  for(const mode of ['all','month']){
+  for(const mode of ['all']){ // 0.9.5.3 (C16): the month view is gone; the trip view is the one calendar
     const html=renderCalendar(mode,'2027-02-08',items,TRIP);
     const bkkHue=view.stayHue(stayList(items),stayList(items).find(stay=>stay.id==='bkk')),cnxHue=view.stayHue(stayList(items),stayList(items).find(stay=>stay.id==='cnx'));
     const checkIn=cellOf(html,'2027-02-08'),night=cellOf(html,'2027-02-10'),changeOver=cellOf(html,'2027-02-13'),last=cellOf(html,'2027-02-17');
@@ -190,7 +190,7 @@ test('C5, wiring: the person page is a view under the Trip Center tab; back keep
   assert(app.includes("if(view==='expenses'&&state.view!=='expenses'&&state.view!=='expense-person'){expenseGroupMode='domain';expenseOpenKey=''}"),'coming back from a person keeps the mode');
   assert(app.includes("else if(action==='expense-person'){expensePersonId=button.dataset.id;route('expense-person')}"));
   assert.deepEqual(groupEntries(costEntries(STATE),'participant',{trip:TRIP,participants:PEOPLE}).map(group=>group.key),['לינה','תחבורה','אוכל','קניות'].filter(key=>key!=='לינה'),'groupEntries no longer has a participant mode (it falls back to תחום)');
-  assert(!rules.includes('expense-person')&&pkg.version==='0.9.5.2'&&pkg.scripts.test.includes('node tests/beta-0-9-5-2.mjs')&&pkg.scripts.check.includes('src/timeline-view.js'));
+  assert(!rules.includes('expense-person')&&/^0.9.5.[23]/.test(pkg.version)&&pkg.scripts.test.includes('node tests/beta-0-9-5-2.mjs')&&pkg.scripts.check.includes('src/timeline-view.js'));
 });
 
 let failed=0;

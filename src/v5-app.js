@@ -601,8 +601,8 @@ function todayView(){
 // Beta 0.9.4.1: ציר הזמן redesign (spec: docs/versions/V7/0.9.4.1). One header + one mode control (טיול / חודש / שבוע / יום), then the view: a compact
 // calendar of the trip (stays as bands, an icon chip per item, a next-up card), a day x part-of-day week matrix, or a day timeline. Pure logic lives in
 // timeline-view.js; every colour and icon comes from its CATEGORY table.
-const TL_MODES=[['all','טיול'],['month','חודש'],['week','שבוע'],['day','יום']];
-const TL_SHIFT_LABEL={day:['היום הקודם','היום הבא'],week:['השבוע הקודם','השבוע הבא'],month:['החודש הקודם','החודש הבא'],all:['החודש הקודם','החודש הבא']};
+const TL_MODES=[['all','טיול'],['week','שבוע'],['day','יום']]; // 0.9.5.3 (C16): no month mode -- a long trip pages by month in the טיול view
+const TL_SHIFT_LABEL={day:['היום הקודם','היום הבא'],week:['השבוע הקודם','השבוע הבא'],all:['החודש הקודם','החודש הבא']};
 const tlDate=(key,options)=>new Intl.DateTimeFormat('he-IL',options).format(new Date(`${key}T12:00:00`));
 const tlPlans=count=>count===1?'תוכנית אחת':`${count} תוכניות`;
 const tlShort=key=>`${Number(key.slice(8))}.${Number(key.slice(5,7))}`;
@@ -641,10 +641,10 @@ function tlStrip(items,stays){
   const tile=(category,value,label,openCategory='')=>{const body=`<span class="tl-stat-n">${tlIcon(category,14)}${value}</span><span class="tl-stat-l">${label}</span>`,style=`background:${CATEGORY[category].tint}`;return openCategory?`<button class="tl-stat" type="button" data-route="center" data-cat="${openCategory}" style="${style}">${body}</button>`:`<span class="tl-stat" style="${style}">${body}</span>`};
   return `<div class="tl-strip"><div class="tl-strip-text"><b class="tl-strip-big">${big}</b></div><div class="tl-stats">${tile('flight',stats.flights,'טיסות','flight')}${tile('hotel',stats.hotels,'מלונות','hotel')}${tile('free',stats.free,'חופשיים')}</div></div>`;
 }
-// The month-style calendar of the trip view (and of חודש): stays as labelled bands under their dates, an icon chip per item, one legend.
+// The month-style calendar of the trip view: stays as labelled bands under their dates, an icon chip per item, one legend.
 function timelineCalendar(items,stays){
   const mode=state.timelineMode,trip=state.trip,cursor=state.timelineCursor,todayKey=today();
-  const {rows:weeks,paged}=calendarRows(mode,trip,cursor);
+  const {rows:weeks,paged}=calendarRows(mode,trip,cursor,items);
   const all=weeks.flat().filter(Boolean),first=all[0],last=all[all.length-1];
   const usedFree={value:false};
   const cell=key=>{
@@ -660,11 +660,9 @@ function timelineCalendar(items,stays){
     return `<button class="tl-cell${halves.full?' stayed':tinted?' stayed-half':''}${isToday?' today live':''}${key<todayKey?' past':''}"${halves.full?` style="--stay:${hue(halves.morning)}"`:tinted?` style="--am:${hue(halves.morning)};--pm:${hue(halves.afternoon)}"`:''} type="button" data-action="calendar-date" data-date="${key}" aria-label="${label}"><span class="tl-num">${Number(key.slice(8))}</span><span class="tl-chips" aria-hidden="true">${chips}</span></button>`;
   };
   const rows=weeks.map(week=>`<div class="tl-week">${week.map(cell).join('')}</div>`).join('');
-  // the stays strip names the stays on the trip view; חודש has no strip, so its legend lists them
-  const shownStays=mode==='month'?stays.filter(stay=>dayOf(stay.startAt)<=last&&dayOf(stay.endAt)>=first):[];
   const cats=[...new Set(items.filter(item=>!['none','entire'].includes(item.schedule)&&item.startAt&&dayOf(item.startAt)>=first&&dayOf(item.startAt)<=last).map(categoryOf))];
   if(usedFree.value)cats.push('free');
-  const legend=shownStays.length||cats.length?`<div class="tl-legend">${shownStays.map(stay=>`<span><i class="tl-key-band" style="background:${stayHue(stays,stay)}"></i><bdi>${esc(stay.title)}</bdi></span>`).join('')}${cats.map(category=>`<span class="tl-key-cat" style="background:${CATEGORY[category].tint}">${tlIcon(category,13)}${CATEGORY[category].label}</span>`).join('')}</div>`:'';
+  const legend=cats.length?`<div class="tl-legend">${cats.map(category=>`<span class="tl-key-cat" style="background:${CATEGORY[category].tint}">${tlIcon(category,13)}${CATEGORY[category].label}</span>`).join('')}</div>`:'';
   const label=paged?tlDate(cursor,{month:'long',year:'numeric'}):(trip.startDate.slice(0,7)===trip.endDate.slice(0,7)?tlDate(trip.startDate,{month:'long',year:'numeric'}):`${tlDate(trip.startDate,{month:'long',year:'numeric'})} – ${tlDate(trip.endDate,{month:'long',year:'numeric'})}`);
   const tripLine=mode==='all'&&trip.startDate&&trip.endDate?`<span class="tl-sub">הטיול: <bdi>${tlShort(trip.startDate)}</bdi> – <bdi>${tlShort(trip.endDate)}</bdi> · ${daysBetween(trip.startDate,trip.endDate)+1} ימים</span>`:'';
   const cursorMonth=cursor.slice(0,7),atFirst=Boolean(trip.startDate)&&cursorMonth<=trip.startDate.slice(0,7),atLast=Boolean(trip.endDate)&&cursorMonth>=trip.endDate.slice(0,7);
@@ -770,7 +768,7 @@ function timeline(){
   const modes=availableTimelineModes(state.trip);if(!modes.includes(state.timelineMode))state.timelineMode='all';
   if(!state.timelineCursor)state.timelineCursor=state.trip.startDate||today();
   const items=state.items,stays=stayList(items.filter(item=>!['none','entire'].includes(item.schedule)));
-  const body=state.timelineMode==='day'?tlDayView(items,stays):state.timelineMode==='week'?tlWeekView(items,stays):state.timelineMode==='month'?`${timelineCalendar(items,stays)}${tlEntireRow(items)}`:tlTripView(items,stays);
+  const body=state.timelineMode==='day'?tlDayView(items,stays):state.timelineMode==='week'?tlWeekView(items,stays):tlTripView(items,stays);
   return `<section class="card timeline-card">${tlHead(modes)}<div class="timeline-list" aria-live="polite">${body}</div></section>`;
 }
 
@@ -2475,7 +2473,7 @@ function itemCostsCard(item){
   const rows=linked.map(entry=>{const sub=[shortDay(entry.date)?`<bdi dir="ltr">${shortDay(entry.date)}</bdi>`:'',entry.payerIds.length?`שולם ע״י ${esc(names(entry.payerIds).join('، '))}`:''].filter(Boolean).join(' · ');return `<button class="exp-entry" type="button" data-action="expense-edit" data-id="${entry.expenseId}"><span class="exp-entry-main"><b>${esc(entry.label)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount">${money(entry)}</span></button>`}).join('');
   const sums={};for(const entry of entries)sums[entry.currency]=(sums[entry.currency]||0)+entry.amount;
   const total=Object.entries(sums).map(([code,amount])=>formatAmount(amount,code)).join(' · ');
-  return `<section class="card nested item-costs"><h3>עלויות</h3>${price?`<div class="ic-row"><span>מחיר הפריט</span><b>${money(price)}</b></div>`:''}${linked.length?`<h4 class="ic-sub">הוצאות מקושרות</h4><div class="exp-entries">${rows}</div>`:''}${entries.length>1?`<div class="ic-row ic-total"><b>סה״כ לפריט</b><b><bdi dir="ltr">${total}</bdi></b></div>`:''}<button class="btn ghost" type="button" data-action="expense-add-for-item" data-id="${item.id}">+ הוסיפו הוצאה לפריט</button></section>`;
+  return `<section class="card nested item-costs"><h3>עלויות</h3>${price?`<div class="ic-row"><span>מחיר הפריט</span><b>${money(price)}</b></div>`:''}${linked.length?`<h4 class="ic-sub">הוצאות מקושרות</h4><div class="exp-entries">${rows}</div>`:''}${linked.length>0?`<div class="ic-row ic-total"><b>סה״כ לפריט</b><b><bdi dir="ltr">${total}</bdi></b></div>`:''}<button class="btn ghost" type="button" data-action="expense-add-for-item" data-id="${item.id}">+ הוסיפו הוצאה לפריט</button></section>`;
 }
 
 function modal(){if(!state.modal)return '';if(state.modal.type==='source-link')return sourceLinkModal();if(state.modal.type==='intake')return intakeModal();if(state.modal.type==='attachment')return attachmentModal();if(state.modal.type==='edit-item')return editModal();if(state.modal.type==='timeline-entire')return timelineEntireModal();if(state.modal.type==='expense')return expenseModal();if(state.modal.type==='expense-item')return expenseItemModal();if(state.modal.type==='currency')return currencyModal();if(state.modal.type==='duplicate')return duplicateModal();if(state.modal.type==='participant')return participantModal();if(state.modal.type==='packing-item')return packingItemModal();if(state.modal.type==='source-participants')return sourceParticipantsModal();if(['task','shopping','location'].includes(state.modal.type))return simpleFormModal();return ''}
@@ -3365,7 +3363,7 @@ addEventListener('pointerdown',event=>{
   if(event.pointerType==='mouse'&&event.button!==0){drag=null;return}
   const carousel=event.target.closest('[data-carousel]'),card=event.target.closest('[data-swipe-end]'),tcar=event.target.closest('[data-tcarousel]');
   // 0.9.4.1 (QA P94.1-P3): the day and week views drag like the tickets -- the view follows the finger, then slides on or snaps back
-  const tline=!timelineSwiping&&['all','month','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;
+  const tline=!timelineSwiping&&['all','week','day'].includes(state.timelineMode)?event.target.closest('[data-timeline-swipe]'):null;
   // the activities (everything under the date header) move with the finger; the day / week / month label above stays and just changes on release
   const slider=tline?tline.querySelector('[data-timeline-slide]')||tline:null;
   drag=carousel||card||tcar||tline?{x:event.clientX,y:event.clientY,dx:0,carousel,card,tcar,tline,slider,active:false,slot:carousel?carouselSlotPx(carousel):tcar?(tcar.querySelector('.ticket')?.getBoundingClientRect().width||0)+12:tline?slider.offsetWidth+12:0}:null;

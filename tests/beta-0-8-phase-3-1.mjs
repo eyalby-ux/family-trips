@@ -191,7 +191,6 @@ test('P3-F15 logic: month grid, stay bands, day entries, the night, the ribbon, 
   assert(all.every((row,index)=>row.collapsed?row.count>=2:row.entries.length||row.covering.length||!(all[index+1]&&!all[index+1].collapsed&&!all[index+1].entries.length&&!all[index+1].covering.length)),'empty runs of 2+ days always collapse; a single empty day stays a row');
   assert.equal(ribbonRows(items,stays,'2026-10-01','2026-10-02',{collapse:true,minRun:3}).length,2,'a short empty run stays as rows');
   assert.deepEqual(ribbonRange('week','2026-10-07',null),['2026-10-04','2026-10-10']);
-  assert.deepEqual(ribbonRange('month','2026-10-07',null),['2026-10-01','2026-10-31']);
   assert.deepEqual(ribbonRange('all','2026-10-07',{startDate:'2026-10-01',endDate:'2026-11-01'}),['2026-10-01','2026-11-01']);
   // arrows move by the mode's unit
   assert.equal(shiftTimeline('2026-10-09','day',1),'2026-10-10');assert.equal(shiftTimeline('2026-10-09','week',-1),'2026-10-02');
@@ -203,10 +202,10 @@ test('P3-F15 logic: month grid, stay bands, day entries, the night, the ribbon, 
 test('P3-F15 wiring (0.9.4.1 redesign): header + mode control, trip calendar / week matrix / day timeline',()=>{
   const view=fn('timeline');
   assert(view.includes('${tlHead(modes)}')&&view.includes("state.timelineMode==='day'?tlDayView(items,stays):state.timelineMode==='week'?tlWeekView(items,stays)"),'the view follows the mode');
-  assert(app.includes("const TL_MODES=[['all','טיול'],['month','חודש'],['week','שבוע'],['day','יום']];"));
+  assert(app.includes("const TL_MODES=[['all','טיול'],['week','שבוע'],['day','יום']];")); // 0.9.5.3 (C16): the month mode is gone
   assert(fn('tlHead').includes('aria-pressed="${state.timelineMode===mode}"'));
   const calendar=fn('timelineCalendar');
-  assert(calendar.includes('stayed')&&calendar.includes('stayed-half')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?' today live':''}")&&calendar.includes('calendarRows(mode,trip,cursor)'),'bands, legend, today, the trip rows');
+  assert(calendar.includes('stayed')&&calendar.includes('stayed-half')&&calendar.includes('class="tl-legend"')&&calendar.includes("${isToday?' today live':''}")&&calendar.includes('calendarRows(mode,trip,cursor,items)'),'bands, legend, today, the trip rows');
   assert(calendar.includes('data-action="calendar-date"'),'tapping a day opens it in יום');
   const day=fn('tlDayView');
   assert(day.includes('class="dy-time" dir="ltr"')&&day.includes('dy-rail')&&day.includes('dy-card')&&day.includes('לינה')&&day.includes('ללא לינה מתוכננת')&&day.includes('relativeTimeLabel('),'time column, rail, cards, tonight, the next item');

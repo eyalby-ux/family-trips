@@ -119,17 +119,16 @@ export function ribbonRows(items,stays,from,to,{collapse=false,minRun=2}={}){
   return rows;
 }
 
-// The range the ribbon covers, by mode. cursor: the day / week / month being looked at; trip: {startDate,endDate}.
+// The range the ribbon covers, by mode. cursor: the day / week being looked at; trip: {startDate,endDate}.
 export function ribbonRange(mode,cursor,trip,items){
   const base=at(cursor);
   if(mode==='week'){const start=addDays(cursor,-base.getDay());return [start,addDays(start,6)]}
-  if(mode==='month')return [`${base.getFullYear()}-${pad(base.getMonth()+1)}-01`,keyOf(new Date(base.getFullYear(),base.getMonth()+1,0))];
   const dated=(items||[]).map(item=>dayOf(item.startAt)).filter(Boolean).sort();
   const from=trip?.startDate||dated[0]||cursor,to=trip?.endDate||dated[dated.length-1]||cursor;
   return [from,to<from?from:to];
 }
 
-// Arrows move by the mode's own unit: a day, a week, or a calendar month (month and the whole trip).
+// Arrows move by the mode's own unit: a day, a week, or a calendar month (the whole trip, on a trip that pages).
 export function shiftTimeline(cursor,mode,direction){
   if(mode==='day')return addDays(cursor,direction);
   if(mode==='week')return addDays(cursor,7*direction);
@@ -149,10 +148,20 @@ export function tripWeekRows(trip){
 }
 // The trip view shows the whole trip when it covers at most this many week rows; a longer trip pages by calendar month (the arrows).
 export const TRIP_GRID_MAX_ROWS=4;
-export function calendarRows(mode,trip,cursor){
+// 0.9.5.3 (C17): on a paged page, the week rows BEFORE the trip's first day and AFTER its last day in which every cell would render blank (no day of the trip, no dated entry) are dropped,
+// so the page starts at the trip's first row and ends at its last. A row with a trip day or an entry stays, blank cells and all, so the weekday columns never shift. items: optional, for the entries.
+export function calendarRows(mode,trip,cursor,items=[]){
   const base=at(cursor||trip?.startDate||keyOf(new Date()));
   if(mode==='all'){const rows=tripWeekRows(trip);if(rows.length&&rows.length<=TRIP_GRID_MAX_ROWS)return {rows,paged:false}}
-  return {rows:monthWeeks(base.getFullYear(),base.getMonth()),paged:true};
+  const rows=monthWeeks(base.getFullYear(),base.getMonth());
+  if(mode==='all'&&trip?.startDate&&trip?.endDate){
+    const live=key=>(key>=trip.startDate&&key<=trip.endDate)||dayEntries(items,key).length>0;
+    let from=0,to=rows.length;
+    while(to-from>1&&rows[from].every(key=>!key||(key<trip.startDate&&!live(key))))from++;
+    while(to-from>1&&rows[to-1].every(key=>!key||(key>trip.endDate&&!live(key))))to--;
+    return {rows:rows.slice(from,to),paged:true};
+  }
+  return {rows,paged:true};
 }
 // Which part of the day a time belongs to: no time or before 12:00 = morning, 12:00-16:59 = noon, 17:00 on = evening.
 export function dayPart(time){
@@ -277,7 +286,7 @@ export function swipeCursor(mode,cursor,trip,direction){
     const key=addDays(cursor,7*direction),[from,to]=ribbonRange('week',key);
     return (trip?.startDate&&to<trip.startDate)||(trip?.endDate&&from>trip.endDate)?null:key;
   }
-  if(mode==='month'||(mode==='all'&&calendarRows('all',trip,cursor).paged)){
+  if(mode==='all'&&calendarRows('all',trip,cursor).paged){
     const key=shiftTimeline(cursor,mode,direction);
     return (trip?.startDate&&key.slice(0,7)<trip.startDate.slice(0,7))||(trip?.endDate&&key.slice(0,7)>trip.endDate.slice(0,7))?null:key;
   }
