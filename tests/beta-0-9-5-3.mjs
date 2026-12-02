@@ -18,7 +18,7 @@ const fnSource=name=>{const start=app.indexOf(`function ${name}(`);assert(start>
 
 // ---- C15 ----------------------------------------------------------------------------------------
 test('C15: the packing list\'s add button is pushed to the end (left, in RTL) by a rule scoped to the packing page; the other .add-dashed buttons keep their place',()=>{
-  assert(css.includes('.packing-card .add-dashed{align-self:flex-end}'),'the scoped rule');
+  assert(css.includes('.packing-card .add-dashed{align-self:flex-end;display:block;width:fit-content;margin-inline-start:auto}'),'the scoped rule: the packing list is a block, so the button is a fit-content block pushed to the end (the left) by an auto start margin');
   assert(/\.add-dashed\{align-self:flex-start;/.test(css),'the base rule, and so every other use, is untouched');
   const packing=app.slice(app.indexOf('function packingView('),app.indexOf('\n',app.indexOf('function packingView(')));
   assert(packing.includes('class="card packing-card"')&&packing.includes('<button class="add-dashed" data-action="pack-add" data-list="${list.id}">+ הוספת פריט</button>'),'the same label and action, inside the packing card');
