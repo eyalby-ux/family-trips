@@ -1,0 +1,21 @@
+# Beta 0.9.5.4 — summary for the Planning Agent
+
+**Status: built and on `qa` as `0.9.5.4-2e7e47a4`, waiting for QA; not promoted** (Production runs `0.9.5.3-357b0767`). Full gate green. **No `firestore.rules`, `storage.rules` or function change, no Firebase deployment.** Built from the 0.9.5.4 kickoff, the updated decisions, the mockup and plan V200 (committed first, `2f4e2ed`). Reports: `IMPLEMENTATION_REPORT_0_9_5_4.md`, `QA_BRIEF_0_9_5_4.md` (same folder).
+
+## What shipped
+**Balances** (`balances()` in `src/expenses.js`, reusing the 0.9.5.2 shares): per person, in ₪, paid − share of expenses + transfers sent − transfers received; item prices with no payer and amounts with no rate left out and named; under ₪0.05 is settled; the fewest suggested transfers (largest debtor with largest creditor). **Transfers:** a new synced collection `transfers` (never an expense: the trip total and every figure ignore it; anyone with access can mark, edit, delete; a named participant cannot be deleted; the erase and the account delete remove it). **The person page:** the balance card (debtor, creditor, settled), the suggested transfers with "סמנו כהועבר / כהתקבל", the marking sheet (amount prefilled and editable, currency with "≈ ₪", date, "העברה אינה הוצאה"), "העברות" with the edit sheet and "מחיקה"; **the משתתף view:** a balance tag per row and the balance in each row's accessible name. **C6:** one receipt per expense in the form ("צילום", "קובץ", thumbnail, "החלפה", "הסרה"), stored at `trips/{tripId}/sources/{expenseId}/…` through the existing upload path (no rules change), shrunk photos, offline pending upload as Bingo's photos, replace / remove / delete deletes the object, the erase sweeps every receipt, a receipt icon on the rows. **C19:** Smart Import puts a Transport booking's price in `details.amount` / `details.currency` and no longer in the notes.
+
+## Verification
+16 new tests (the balance and suggestion logic, transfers, receipts including the offline flow with the storage calls stubbed, C19, renders of the person page as debtor / creditor / settled / partial, the sheet, the tags and the receipt row) and a live pass on `qa` with the real Storage: a partial transfer and a THB transfer recorded, the trip total unchanged; a receipt attached, uploaded, loaded back from Storage after the device copy was deleted, replaced by a PDF (the old object **200 → 404**), removed. **Not verified:** a phone and its camera, the offline receipt flow on a device, an Editor, a real Smart Import of a priced booking (needs a real document), the receipt erase live.
+
+## For planning to look at
+1. **The person page drops the two figure tiles** ("שולם" / "עבור") that 0.9.5.2 added: the mockup's frames show the balance card straight above "העברות", and the card's working line carries "שולם" and "חלק בהוצאות". A person's "עבור" total including item prices is therefore no longer one number on that page (the main משתתף row still shows it). Easy to restore under the card if the Product Owner wants it.
+2. **"צילום"** is the browser's native camera input, not Bingo's in-page viewfinder; "החלפה" opens the file chooser. A PDF opens in a new tab (tab opened inside the tap).
+3. **The mockup's "(החלק ≈ ₪52)"** for the night train does not follow from its own rate; the app uses the settings' rate.
+4. **A balance counts only entries with a payer**, so a person's balance can differ from "עבור − שולם" by their share of item prices; the card says so under it. If planning wants item prices to enter the balance (with an assumed payer), that is a decision for a later version.
+5. **QA needs a real Smart Import** of a priced rail, ferry or car booking (C19) and the **Editor account** for the transfer and receipt checks; the Editor account exists (familytriptzs@gmail.com, shared on the 45-day trip) but has not exercised this version.
+
+## State
+- Commits since the last push (`origin/version/V7` at `3da5322`): `2f4e2ed`, `2e7e47a` and this version's documents. **Unpushed.**
+- QA data: the 45-day trip holds a partial transfer, a THB transfer, balances needing two transfers, an inactive payer, a photo receipt and a PDF receipt (details in the report).
+- Next: QA on `0.9.5.4`; then Phase 2 (price fields for Flight, Hotel, Insurance, Restaurant, Attraction) on the planning's kickoff.
