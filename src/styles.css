@@ -1115,3 +1115,43 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .item-costs .btn{width:100%;margin-top:10px}
 /* 0.9.5.3 (C15): each packing list's "+ הוספת פריט" sits at the left edge (the end side in RTL); its parent is a block, so align-self alone does nothing: it becomes a fit-content block pushed to the end by an auto start margin. The same button elsewhere keeps its place. */
 .packing-card .add-dashed{align-self:flex-end;display:block;width:fit-content;margin-inline-start:auto}
+/* 0.9.5.4: the balance card and tags, the transfer sheet, the receipt in the expense form */
+.bal-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--border);border-radius:18px;margin:0 0 6px}
+.bal-card.debt{background:#FBEDE8;border-color:#E9C9BD;color:#5A4038}
+.bal-card.debt .bal-title,.bal-card.debt .bal-kind,.bal-card.debt .bal-figure,.bal-card.debt .bal-sugg-title{color:#8A3F22}
+.bal-card.credit{background:#E6F2EB;border-color:#B9D9C6}
+.bal-card.credit .bal-title,.bal-card.credit .bal-kind,.bal-card.credit .bal-figure,.bal-card.credit .bal-sugg-title{color:#1F5C3B}
+.bal-card.settled{background:#EEF3F2;border-color:#CFDCDA}
+.bal-head{display:flex;align-items:center;justify-content:space-between}
+.bal-title{font-size:14px;font-weight:600}
+.bal-kind{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600}
+.bal-kind .ti{width:16px;height:16px}
+.bal-main{display:flex;flex-direction:column;gap:2px}
+.bal-figure{font-size:34px;font-weight:700;line-height:1.15}
+.bal-working{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.bal-sugg{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.bal-sugg-title{font-size:13px;font-weight:600}
+.bal-sugg-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--surface);color:var(--ink);font-size:14.5px}
+.bal-sugg-name{flex:1}
+.bal-mark{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-color:var(--ink);font-size:14px;font-weight:600}
+.bal-mark .ti{width:16px;height:16px}
+.bal-note{margin:0 2px 8px}
+.bal-tag{padding:2px 9px;border:1px solid;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.bal-tag.pos{color:#1F5C3B;background:#E6F2EB;border-color:#B9D9C6}
+.bal-tag.neg{color:#8A3F22;background:#FBEDE8;border-color:#E9C9BD}
+.bal-tag.zero{color:#5F5853;background:#F3F0EB;border-color:var(--border)}
+.exp-name{display:flex;align-items:center;gap:8px}
+.tr-sheet .tr-pair{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:15px}
+.tr-sheet .tr-pair .ti{width:20px;height:20px}
+.tr-sheet .tr-pair span{margin-inline-start:auto}
+.receipt-actions{display:flex;flex-wrap:wrap;gap:8px}
+.receipt-box{display:flex;align-items:center;gap:12px}
+.receipt-thumb{width:84px;height:84px;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.receipt-img{width:100%;height:100%;object-fit:cover}
+.receipt-img.missing{opacity:.3}
+.receipt-doc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;font-size:11px;word-break:break-all}
+.receipt-doc .ti{width:28px;height:28px}
+.receipt-side{display:flex;flex-direction:column;gap:6px}
+.receipt-full{display:block;max-width:100%;max-height:70vh;margin:0 auto;border-radius:12px}
+.exp-receipt{display:inline-flex;vertical-align:middle;margin-inline-start:6px;color:var(--muted)}
+.exp-receipt .ti{width:14px;height:14px}

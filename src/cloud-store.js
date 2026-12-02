@@ -169,6 +169,9 @@ async function deleteAllAttachments(tripId){
     const storagePath=document.data()?.storagePath;
     if(storagePath)await deleteAttachment(storagePath);
   }
+  // 0.9.5.4 (C6): a receipt is kept on its expense (its object sits under sources/{expenseId}/), so sweep those too
+  const expenses=await getDocs(subRef(tripId,'expenses'));
+  for(const document of expenses.docs){const receiptPath=document.data()?.receipt?.path;if(receiptPath)await deleteAttachment(receiptPath)}
   // 0.9.2: Bingo photos live in the same Storage layout but have no `sources` record -- their paths are on the game's own boards, so sweep those too.
   const games=await getDocs(subRef(tripId,'games'));
   for(const document of games.docs){

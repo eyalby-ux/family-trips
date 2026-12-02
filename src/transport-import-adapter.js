@@ -13,7 +13,7 @@ import {TRANSPORT_MODES} from './ingestion.js';
 // structured to go -- TYPE_FIELDS.car has one location field, not two, and this candidate's own
 // scope document does not add a second one -- so it lands in notes via the otherFields fallback
 // below, exactly like every other unmapped field (vehicle_class, driver_names, rental_terms,
-// train_number, platform, seat_class, vessel_name, vehicle_carriage, amount, currency). This is
+// train_number, platform, seat_class, vessel_name, vehicle_carriage; amount and currency moved to details in 0.9.5.4). This is
 // still "no-omission" in the sense the discovery document means it: never silently dropped from
 // the review draft, just not promoted to its own item column.
 const FIELD_TARGETS={
@@ -23,6 +23,9 @@ const FIELD_TARGETS={
   phone:'phone',
   website:'website',
   email:'email',
+  // 0.9.5.4 (C19): the price goes into details.amount / details.currency, where an Activity's has always gone (and where the item page, the cost dashboard and the Transport price field read it)
+  amount:'amount',price:'amount',
+  currency:'currency',
 };
 // transfer/other are recognition-only outputs from the model (see transportSystemPrompt) --
 // rejected here rather than silently building a low-quality proposal, mirroring exactly how
@@ -42,7 +45,7 @@ export function smartImportTransportResultToSuggestion(result,source,now=new Dat
   const otherFields=[];
   const needsReviewFields=[];
   let originDate='',originTime='',destinationDate='',destinationTime='';
-  const values={provider:'',confirmationNumber:'',location:'',phone:'',website:'',email:''};
+  const values={provider:'',confirmationNumber:'',location:'',phone:'',website:'',email:'',amount:'',currency:''};
   for(const field of draft.fields||[]){
     const value=String(field.normalizedValue||field.rawValue||'').trim();
     const canonical=canonicalFieldKey(field.key);
@@ -81,6 +84,8 @@ export function smartImportTransportResultToSuggestion(result,source,now=new Dat
     notes:noteLines.join('\n'),
     schedule:'range',
     details:{
+      amount:values.amount,
+      currency:values.currency,
       smartImportFields:draft.fields||[],
       importantNotes:draft.importantNotes||[],
     },

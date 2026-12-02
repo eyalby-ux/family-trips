@@ -1,7 +1,7 @@
 // Beta 0.9.5 -- Expense Tracking, Phase 1: the pure model behind "עלות הטיול". No DOM, no network: the screens in v5-app.js only render what these
 // functions return. Cost VISIBILITY only (no splitting, no settling up). Spec: docs/versions/V7/0.9.5.
 import {daysBetween,dayOf} from './timeline-view.js';
-
+import {cleanReceipt} from './receipts.js';
 export const HOME_CURRENCY='ILS';
 export const EXPENSE_DOMAINS=['לינה','טיסות','תחבורה','פעילויות','ביטוח','אוכל','קניות','אחר'];
 // The domain an item type implies (a linked expense takes it and locks it; an item's own price uses it). קניות and אחר have no item type.
@@ -84,7 +84,8 @@ export function buildExpense(values,{items,participants,today,currencies}){
   const currency=normalizeCurrency(values.currency)||HOME_CURRENCY;
   if(currencies&&!currencies.includes(currency))return {ok:false,error:'currency'};
   const label=String(values.label||'').trim()||(linked?linked.title:'');
-  return {ok:true,expense:{amount,currency,domain,linkedItemId:linked?linked.id:'',date:/^\d{4}-\d{2}-\d{2}$/.test(values.date||'')?values.date:today,label,paidBy,covers:covers.length?covers:activeIds(participants)}};
+  // 0.9.5.4 (C6): one receipt per expense; null (not absent) when there is none, so removing it reaches the synced record
+  return {ok:true,expense:{amount,currency,domain,linkedItemId:linked?linked.id:'',date:/^\d{4}-\d{2}-\d{2}$/.test(values.date||'')?values.date:today,label,paidBy,covers:covers.length?covers:activeIds(participants),receipt:cleanReceipt(values.receipt)}};
 }
 
 // ---- the dashboard: every cost of the trip as one flat list of entries (item prices and expenses alike) ...
@@ -99,7 +100,7 @@ export function costEntries(state){
   }
   for(const expense of state.expenses||[]){
     const item=items.find(candidate=>candidate.id===expense.linkedItemId),covers=Array.isArray(expense.covers)?expense.covers:[];
-    entries.push({key:`expense:${expense.id}`,source:'expense',itemId:item?item.id:'',expenseId:expense.id,linked:Boolean(item),label:expense.label||(item?item.title:'')||expense.domain,domain:expense.domain,amount:Number(expense.amount),currency:expense.currency,date:expense.date||'',forIds:!covers.length||coversEveryone(covers,participants)?null:covers,payerIds:expense.paidBy||[]});
+    entries.push({key:`expense:${expense.id}`,source:'expense',itemId:item?item.id:'',expenseId:expense.id,linked:Boolean(item),label:expense.label||(item?item.title:'')||expense.domain,domain:expense.domain,amount:Number(expense.amount),currency:expense.currency,date:expense.date||'',forIds:!covers.length||coversEveryone(covers,participants)?null:covers,payerIds:expense.paidBy||[],hasReceipt:Boolean(expense.receipt)});
   }
   for(const entry of entries)entry.homeAmount=toHome(entry.amount,entry.currency,trip);
   return entries.sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))||a.key.localeCompare(b.key));
@@ -166,5 +167,65 @@ export function personFigures(entries,participants){
 }
 // One person's share of an entry: in the home currency (null with no rate) and in the entry's own currency.
 export const shareOf=(entry,count)=>({home:entry.homeAmount===null?null:entry.homeAmount/count,original:entry.amount/count});
+// ---- balances and transfers (0.9.5.4). Still no money moves and nothing connects to a payment service: the app shows who owes whom and lets people RECORD a transfer.
+// A typed amount: "79,90" is a decimal, "1,250" a thousands separator; null when it is not a number.
+export function parseAmountInput(value){
+  const raw=String(value??'').trim().replace(/\s/g,'');
+  if(!raw)return null;
+  const text=/^\d+,\d{1,2}$/.test(raw)?raw.replace(',','.'):raw.replace(/,/g,'');
+  return /^\d+(?:\.\d+)?$/.test(text)?Number(text):null;
+}
+// Under this (in the home currency) a balance counts as settled and a transfer is not suggested.
+export const SETTLE_EPSILON=0.05;
+export const transferHome=(transfer,trip)=>toHome(Number(transfer.amount),normalizeCurrency(transfer.currency)||HOME_CURRENCY,trip);
+// Per participant, in the home currency: balance = paid − share of expenses + transfers sent − transfers received.
+//  paid     their equal share of each entry they paid (the משתתף view's "שולם")
+//  share    their equal share of each entry that HAS a payer and covers them (item prices with no payer are left out, listed in leftOut)
+//  amounts with no rate (entries or transfers) are left out and counted (unconverted, unconvertedTransfers)
+// An inactive participant gets a row only when an entry or a transfer names them. Balances add up to zero (within rounding).
+// suggestions: the fewest transfers that settle everyone (largest debtor to largest creditor, repeatedly), from the unrounded balances.
+export function balances(entries,transfers,participants,trip){
+  const rows=new Map((participants||[]).map(person=>[person.id,{id:person.id,name:person.name,active:person.active!==false,paid:0,share:0,sent:0,received:0,unconverted:0,unconvertedTransfers:0,leftOut:[],involved:false}]));
+  for(const entry of entries||[]){
+    const {payers,covered}=entryPeople(entry,participants);
+    for(const id of [...payers,...covered]){const row=rows.get(id);if(row)row.involved=true}
+    if(!payers.length){for(const id of covered){const row=rows.get(id);if(row)row.leftOut.push({entry,count:covered.length})}continue}
+    for(const id of payers){const row=rows.get(id);if(!row)continue;if(entry.homeAmount===null)row.unconverted++;else row.paid+=entry.homeAmount/payers.length}
+    for(const id of covered){const row=rows.get(id);if(!row)continue;if(entry.homeAmount===null)row.unconverted++;else row.share+=entry.homeAmount/covered.length}
+  }
+  for(const transfer of transfers||[]){
+    const from=rows.get(transfer.fromId),to=rows.get(transfer.toId),home=transferHome(transfer,trip);
+    if(from)from.involved=true;if(to)to.involved=true;
+    if(home===null){if(from)from.unconvertedTransfers++;if(to)to.unconvertedTransfers++;continue}
+    if(from)from.sent+=home;if(to)to.received+=home;
+  }
+  const people=[...rows.values()].filter(row=>row.active||row.involved).map(row=>{
+    const exact=row.paid-row.share+row.sent-row.received,settled=Math.abs(exact)<SETTLE_EPSILON;
+    return {...row,exact,balance:settled?0:exact,settled};
+  });
+  const debtors=people.filter(row=>row.exact<=-SETTLE_EPSILON).map(row=>({id:row.id,amount:-row.exact})),creditors=people.filter(row=>row.exact>=SETTLE_EPSILON).map(row=>({id:row.id,amount:row.exact}));
+  const suggestions=[];
+  for(let guard=0;guard<500&&debtors.length&&creditors.length;guard+=1){
+    debtors.sort((a,b)=>b.amount-a.amount);creditors.sort((a,b)=>b.amount-a.amount);
+    const debtor=debtors[0],creditor=creditors[0],amount=Math.min(debtor.amount,creditor.amount);
+    if(amount>=SETTLE_EPSILON)suggestions.push({fromId:debtor.id,toId:creditor.id,amount});
+    debtor.amount-=amount;creditor.amount-=amount;
+    if(debtor.amount<SETTLE_EPSILON)debtors.shift();
+    if(creditor.amount<SETTLE_EPSILON)creditors.shift();
+  }
+  return {people,suggestions};
+}
+// Validates and builds a transfer record. values: {fromId,toId,amount,currency,date}. A transfer is not an expense: it never enters the trip total.
+export function buildTransfer(values,{participants,today,currencies}){
+  const amount=parseAmountInput(values.amount);
+  if(!(amount>0))return {ok:false,error:'amount'};
+  const fromId=String(values.fromId||''),toId=String(values.toId||''),known=id=>(participants||[]).some(person=>person.id===id);
+  if(!fromId||!toId||fromId===toId||!known(fromId)||!known(toId))return {ok:false,error:'people'};
+  const currency=normalizeCurrency(values.currency)||HOME_CURRENCY;
+  if(currencies&&!currencies.includes(currency))return {ok:false,error:'currency'};
+  return {ok:true,transfer:{fromId,toId,amount,currency,date:/^\d{4}-\d{2}-\d{2}$/.test(values.date||'')?values.date:today}};
+}
+// A transfer that names the participant (as the one who paid or the one who received) blocks deleting them, like an expense does.
+export const transferNames=(transfer,participantId)=>transfer.fromId===participantId||transfer.toId===participantId;
 // The Trip Center tile: the running home-currency total, "₪5,840".
 export const tripTotalText=state=>formatAmount(totalsOf(costEntries(state)).home,HOME_CURRENCY);

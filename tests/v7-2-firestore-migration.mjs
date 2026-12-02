@@ -17,7 +17,7 @@ function test_0_7_2_synced_collections_covers_every_state_array_save_used_to_per
   // literal list is preserved in git history at commit 2795f2a's src/v5-app.js) -- every array
   // that used to go into the single localStorage blob now has a real Firestore subcollection.
   const stateKeys=SYNCED_COLLECTIONS.map(([stateKey])=>stateKey).sort();
-  assert.deepEqual(stateKeys,['expenses','games','items','locationRecords','packing','participants','rejectedSuggestions','shopping','sources','suggestions','tasks'].sort()); // 0.9.5: expenses
+  assert.deepEqual(stateKeys,['expenses','games','items','locationRecords','packing','participants','rejectedSuggestions','shopping','sources','suggestions','tasks','transfers'].sort()); // 0.9.5: expenses; 0.9.5.4: transfers
   assert(SYNCED_COLLECTIONS.some(([stateKey,collectionName])=>stateKey==='packing'&&collectionName==='packingLists'));
 }
 function test_0_7_2_trip_field_lists_do_not_overlap(){
@@ -306,7 +306,7 @@ function test_0_7_2_storeOriginal_creates_the_firestore_trip_doc_before_uploadin
 function test_0_7_2_ensureTripDocSynced_is_shared_by_save_and_storeOriginal_not_duplicated(){
   assert(app.includes('async function ensureTripDocSynced(tripId,trip){'));
   const callers=[...app.matchAll(/ensureTripDocSynced\(/g)].length;
-  assert.equal(callers,4); // its own definition + save()'s call + storeOriginal()'s call + (0.9.2) syncBingoPhotos()'s call before uploading an offline-saved Bingo photo -- the same shared helper, not a copy
+  assert.equal(callers,5); // its own definition + save()'s call + storeOriginal()'s call + (0.9.2) syncBingoPhotos()'s call before uploading an offline-saved Bingo photo + (0.9.5.4) syncReceipts()'s call before uploading an offline-saved receipt -- the same shared helper, not a copy
 }
 // A third real gap, found by auditing every other direct Firestore/Storage call site in
 // v5-app.js for the same "operates against a Trip document that may not exist yet" bug class,

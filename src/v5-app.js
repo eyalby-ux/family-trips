@@ -15,7 +15,8 @@ import {onboardingTripFrom,showsOnboarding} from './onboarding.js';
 import {syncStripText,cloudFailureMessage} from './ui-states.js';
 import {normalizeThaiPua} from './text-normalize.js';
 import {CATEGORY,addDays,calendarRows,categoryOf,dayChips,dayEntries,dayGaps,dayOf,daysBetween,durationText,entryMinutes,entryStates,nextEntry,nightStay,ribbonRange,shiftTimeline,stayChangeover,stayHalves,stayHue,stayList,stayStrip,swipeCursor,tripProgress,tripStats,weekMatrix} from './timeline-view.js';
-import {CURRENCY_PRESETS,EXPENSE_DOMAINS,HOME_CURRENCY,activeIds,buildExpense,costEntries,coversEveryone,currencyCodes,currencyName,currencySymbol,currencyUseCount,defaultPayerId,domainForItem,formatAmount,groupEntries,personFigures,setCurrency,shareOf,totalsOf,tripTotalText} from './expenses.js';
+import {CURRENCY_PRESETS,EXPENSE_DOMAINS,HOME_CURRENCY,activeIds,buildExpense,costEntries,coversEveryone,currencyCodes,currencyName,currencySymbol,currencyUseCount,defaultPayerId,domainForItem,balances,buildTransfer,formatAmount,groupEntries,parseAmountInput,personFigures,rateOf,setCurrency,shareOf,totalsOf,transferNames,tripTotalText} from './expenses.js';
+import {RECEIPT_ACCEPT,checkReceiptFile,isPdf,newReceipt,pendingReceipts,receiptsToDelete,syncPendingReceipts} from './receipts.js';
 import {DOC_FILTERS,documentCounts,documentFlags,documentMatchesFilter,documentSummary,linkageLabels,linkedItemsOf,sourceDeleteMessage} from './documents.js';
 import {TICKET_ITEM_TYPES,coverageSummary,additionalDetails,partitionItemDocuments,ticketHolderDetail,ticketHolderLabel} from './ticket-card.js';
 import {importStatusPill,largePalm,isConfirmBlocked,sourceImportState,suggestionImportState,canDeleteSource,suggestionsAfterSourceDelete} from './import-status.js';
@@ -38,7 +39,7 @@ import './v4.css';
 // pattern every existing call site in this file already uses.
 const KEY='family-trips-alpha-0.2';
 const ACTIVE_TRIP_KEY='family-trips-active-trip';
-const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],expenses:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared'};
+const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],expenses:[],transfers:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared'};
 const qrCollector=new MultipartQrCollector();
 let cameraStream=null,cameraTimer=null;
 let timelineSwiping=false;
@@ -432,6 +433,10 @@ Object.assign(TABLER,{
   file:'<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/>',
   users:'<path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
   store:'<path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/>',
+  receipt:'<path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+  camera:'<path d="M5 7h1a2 2 0 0 0 2-2 1 1 0 0 1 1-1h6a1 1 0 0 1 1 1 2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2"/><path d="M9 13a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>',
+  arrowup:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  arrowdown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
   dice:'<path d="M3 3m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M8.5 8.5h.01"/><path d="M15.5 8.5h.01"/><path d="M15.5 15.5h.01"/><path d="M8.5 15.5h.01"/><path d="M12 12h.01"/>',
   bag:'<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/><path d="M3 13a20 20 0 0 0 18 0"/>',
   checklist:'<path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8"/><path d="M14 19l2 2l4 -4"/><path d="M9 8h4"/><path d="M9 12h2"/>',
@@ -1144,6 +1149,10 @@ function hydrateBingoPhotos(){
 }
 addEventListener('change',event=>{if(event.target?.id==='bingo-file')bingoPhotoChosen(event.target)});
 addEventListener('online',()=>syncBingoPhotos());
+// 0.9.5.4: a chosen receipt file, the transfer sheet's live "≈ ₪" line, and receipts waiting for a connection
+addEventListener('change',event=>{if(event.target?.matches?.('#receipt-camera,#receipt-file'))receiptChosen(event.target);const sheet=event.target?.closest?.('#transfer-form');if(sheet)syncTransferForm(sheet)});
+addEventListener('input',event=>{const sheet=event.target?.closest?.('#transfer-form');if(sheet)syncTransferForm(sheet)});
+addEventListener('online',()=>{receiptFailed.clear();syncReceipts()});
 addEventListener('keydown',event=>{if(event.key==='Escape'&&bingoViewing){closeBingoViewer();render()}});
 // Beta 0.9.3: Pantomime. The deck of phrases is built once per tap by the same server function as Trivia (destination-only, one of the day's calls), kept on the
 // game's own record and playable offline afterwards. Each round: the app picks the actor at random, shows a "pass the phone, look away" screen naming them, the
@@ -1848,7 +1857,7 @@ function suggestionView(){const suggestion=suggestionById(state.suggestionId);if
   // S7 interaction rule: while a source is still Processing (or its state is unknown) every confirming
   // action stays visibly disabled -- never tappable mid-analysis, never a false "no document selected".
   const confirmBlocked=isConfirmBlocked(sources),reviewState=suggestionImportState(suggestion,sources),disabled=confirmBlocked?' disabled aria-disabled="true"':'';
-  return `<section class="card">${backRow('center','document',`<span class="badge">${experimental?'PDF ניסיוני':`ביטחון ${confidenceLabel(suggestion.confidence)}`}</span>`)}<h2>${isUpdate?'בדיקת הצעת עדכון':'בדיקת הצעה'}</h2><p class="muted">${isUpdate?existingItemUnchangedNotice(p.type):'המידע יישמר כפריט רק לאחר אישור מפורש.'}</p>${reviewState?`<div class="review-status">${importStatusPill(reviewState)}</div>`:''}${confirmBlocked?'<p class="muted small">הניתוח עדיין רץ — האישור יתאפשר כשהטיוטה תהיה מוכנה.</p>':''}${experimental?'<div class="experimental-warning"><b>קליטה ניסיונית:</b> יש לבדוק כל שדה. מידע חסר נשאר ריק והקובץ המקורי נשמר.</div>':''}<div class="source-summary"><b>מקורות:</b> ${sources.map(source=>esc(source.name)).join(', ')||'ייבוא חיצוני'}</div>${suggestion.origin==='external-import'?`<div class="privacy-warning">${tabler('lock')} ה־QR אינו מוצפן. אין לשתף אותו בפומבי.</div>`:''}${warningEntries.length?`<div class="warning-list">${warningEntries.map(({warning,index})=>warningRow(warning,p.details,'suggestion',suggestion.id,index)).join('')}</div>`:''}${mergeCandidatePanel('suggestion',suggestion.id,p,p.details)}${p.type==='flight'?directionPickerPanel(suggestion.id,p):''}${p.type==='flight'?flightSummaryBlock(p.details):''}${p.type==='activity'?activitySummaryBlock(p.details):''}${p.type==='insurance'?insuranceSummaryBlock(p.details):''}${smartEvidencePanel(p)}${reviewDocumentsBlock(suggestion,sources)}<form id="suggestion-form" data-id="${suggestion.id}">${proposalFields(displayP)}<div class="actions"><button class="btn" name="decision" value="approve"${disabled}>${isUpdate?`אישור ועדכון ה${ITEM_TYPES[p.type]?.label||'פריט'}`:'אישור ויצירת פריט'}</button><button class="btn secondary" name="decision" value="save"${disabled}>שמירת עריכה</button><button class="btn ghost" type="button" data-action="defer-suggestion" data-id="${suggestion.id}">אחר כך</button><button class="btn danger" type="button" data-action="reject-suggestion" data-id="${suggestion.id}">דחייה</button></div></form></section>`}
+  return `<section class="card">${backRow('center','document',`<span class="badge">${experimental?'PDF ניסיוני':`ביטחון ${confidenceLabel(suggestion.confidence)}`}</span>`)}<h2>${isUpdate?'בדיקת הצעת עדכון':'בדיקת הצעה'}</h2><p class="muted">${isUpdate?existingItemUnchangedNotice(p.type):'המידע יישמר כפריט רק לאחר אישור מפורש.'}</p>${reviewState?`<div class="review-status">${importStatusPill(reviewState)}</div>`:''}${confirmBlocked?'<p class="muted small">הניתוח עדיין רץ — האישור יתאפשר כשהטיוטה תהיה מוכנה.</p>':''}${experimental?'<div class="experimental-warning"><b>קליטה ניסיונית:</b> יש לבדוק כל שדה. מידע חסר נשאר ריק והקובץ המקורי נשמר.</div>':''}<div class="source-summary"><b>מקורות:</b> ${sources.map(source=>esc(source.name)).join(', ')||'ייבוא חיצוני'}</div>${suggestion.origin==='external-import'?`<div class="privacy-warning">${tabler('lock')} ה־QR אינו מוצפן. אין לשתף אותו בפומבי.</div>`:''}${warningEntries.length?`<div class="warning-list">${warningEntries.map(({warning,index})=>warningRow(warning,p.details,'suggestion',suggestion.id,index)).join('')}</div>`:''}${mergeCandidatePanel('suggestion',suggestion.id,p,p.details)}${p.type==='flight'?directionPickerPanel(suggestion.id,p):''}${p.type==='flight'?flightSummaryBlock(p.details):''}${p.type==='activity'?activitySummaryBlock(p.details):''}${p.type==='car'&&p.details?.amount?activitySummaryBlock({amount:p.details.amount,currency:p.details.currency},{holders:false}):''}${p.type==='insurance'?insuranceSummaryBlock(p.details):''}${smartEvidencePanel(p)}${reviewDocumentsBlock(suggestion,sources)}<form id="suggestion-form" data-id="${suggestion.id}">${proposalFields(displayP)}<div class="actions"><button class="btn" name="decision" value="approve"${disabled}>${isUpdate?`אישור ועדכון ה${ITEM_TYPES[p.type]?.label||'פריט'}`:'אישור ויצירת פריט'}</button><button class="btn secondary" name="decision" value="save"${disabled}>שמירת עריכה</button><button class="btn ghost" type="button" data-action="defer-suggestion" data-id="${suggestion.id}">אחר כך</button><button class="btn danger" type="button" data-action="reject-suggestion" data-id="${suggestion.id}">דחייה</button></div></form></section>`}
 // Beta 0.8 Phase 2.1 (P2-F3): the review / creation screen offers "שיוך למשתתפים" -- and confirm-as-ticket -- directly
 // on each attached document, so the linking is not repeated on the item page afterwards. Linking a ticket document
 // to someone also adds them to the item's own participant list (add only, never removes); an item-only link creates
@@ -2362,11 +2371,11 @@ const EXPENSE_NOTICE={amount:'כתבו סכום גדול מאפס.',payer:'בח�
 const meId=()=>defaultPayerId(state.participants,currentEmail());
 function newExpenseDraft(){
   const codes=currencyCodes(state.trip),last=[...state.expenses].reverse().find(expense=>codes.includes(expense.currency))?.currency,me=meId();
-  return {amount:'',currency:last||codes.find(code=>code!==HOME_CURRENCY)||HOME_CURRENCY,domain:'אוכל',linkedItemId:'',date:today(),label:'',paidScope:me?'me':'specific',paidBy:me?[me]:[],coversScope:'all',covers:[],autoLabel:''};
+  return {amount:'',currency:last||codes.find(code=>code!==HOME_CURRENCY)||HOME_CURRENCY,domain:'אוכל',linkedItemId:'',date:today(),label:'',paidScope:me?'me':'specific',paidBy:me?[me]:[],coversScope:'all',covers:[],autoLabel:'',receipt:null,originalReceipt:null,id:uid('exp')};
 }
 function draftFromExpense(expense){
   const me=meId(),covers=expense.covers||[];
-  return {amount:String(expense.amount),currency:expense.currency,domain:expense.domain,linkedItemId:expense.linkedItemId||'',date:expense.date||today(),label:expense.label||'',paidScope:me&&expense.paidBy.length===1&&expense.paidBy[0]===me?'me':'specific',paidBy:[...expense.paidBy],coversScope:!covers.length||coversEveryone(covers,state.participants)?'all':'specific',covers:[...covers],autoLabel:''};
+  return {amount:String(expense.amount),currency:expense.currency,domain:expense.domain,linkedItemId:expense.linkedItemId||'',date:expense.date||today(),label:expense.label||'',paidScope:me&&expense.paidBy.length===1&&expense.paidBy[0]===me?'me':'specific',paidBy:[...expense.paidBy],coversScope:!covers.length||coversEveryone(covers,state.participants)?'all':'specific',covers:[...covers],autoLabel:'',receipt:expense.receipt||null,originalReceipt:expense.receipt||null,id:expense.id};
 }
 // What is typed in the form right now, so opening the item picker (or unlinking) never loses it.
 function readExpenseForm(form,previous){
@@ -2387,7 +2396,7 @@ function expenseModal(){
   const payerOptions=me?`<option value="me" ${payScope==='me'?'selected':''}>אני</option><option value="specific" ${payScope!=='me'?'selected':''}>נבחרים</option>`:'<option value="specific" selected>נבחרים</option>';
   const linkField=linked?`<div class="expense-linked"><span class="expense-linked-text">${typeIcon(linked.type)} <b>${esc(linked.title)}</b></span><button type="button" class="icon-btn" data-action="expense-unlink" aria-label="הסרת הקישור לפריט">${tabler('x')}</button></div>`:`<button type="button" class="btn ghost expense-pick" data-action="expense-pick-item">+ בחירת פריט מהטיול</button>`;
   const hint=!state.participants.length?'הוסיפו משתתפים בהגדרות כדי לרשום הוצאה.':!me?'בחרו מי שילם — אי אפשר לשמור בלי משלם.':'';
-  return `<div class="modal-bg"><section class="modal"><div class="modal-head"><h2>${editing?'עריכת הוצאה':'הוצאה חדשה'}</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><form id="expense-form" data-id="${expenseId||''}" novalidate><p class="required-note"><span class="required" aria-hidden="true">*</span> שדה חובה</p><fieldset class="form-group"><legend>ההוצאה</legend><div class="grid two"><label class="field"><span class="field-label">${requiredLabel('סכום')}</span><input name="amount" type="number" inputmode="decimal" step="any" min="0" required aria-required="true" value="${esc(draft.amount)}"></label><label class="field"><span class="field-label">${requiredLabel('מטבע')}</span><select name="currency">${codes.map(code=>`<option value="${code}" ${draft.currency===code?'selected':''}>${code===HOME_CURRENCY?'₪':esc(currencySymbol(code)===code?code:`${code} ${currencySymbol(code)}`)}</option>`).join('')}</select></label></div><div class="field"><span class="field-label">קשר לפריט (אופציונלי)</span>${linkField}</div><label class="field"><span class="field-label">${requiredLabel('תחום')}</span><select name="domain" ${locked?'disabled':''}>${EXPENSE_DOMAINS.map(name=>`<option ${domain===name?'selected':''}>${name}</option>`).join('')}</select>${locked?'<small class="muted">נקבע אוטומטית מהפריט המקושר</small>':''}</label><label class="field"><span class="field-label">תאריך</span><input type="date" name="date" value="${esc(draft.date)}"></label><label class="field"><span class="field-label">תיאור</span><input name="label" maxlength="80" value="${esc(draft.label)}"></label></fieldset><fieldset class="form-group"><legend>משתתפים</legend><div class="field"><span class="field-label">מי שילם</span><select name="paidScope" data-expense-scope="paidBy">${payerOptions}</select><div class="participant-picker" data-expense-picker="paidBy" ${payScope==='specific'?'':'hidden'}>${participantCheckboxes(draft.paidBy,{name:'paidBy'})}</div></div><div class="field"><span class="field-label">עבור מי</span><select name="coversScope" data-expense-scope="covers"><option value="all" ${draft.coversScope!=='specific'?'selected':''}>כולם</option><option value="specific" ${draft.coversScope==='specific'?'selected':''}>נבחרים</option></select><small class="muted">כולם = מי שבטיול עכשיו</small><div class="participant-picker" data-expense-picker="covers" ${draft.coversScope==='specific'?'':'hidden'}>${participantCheckboxes(draft.covers,{name:'covers'})}</div></div><p class="muted small" id="expense-payer-hint" ${hint&&!payerOk?'':'hidden'}>${hint}</p></fieldset><p class="field-error" id="expense-error" role="alert" hidden></p><div class="form-actions"><button class="btn" id="expense-save" ${payerOk?'':'disabled'}>שמירה</button>${editing?`<button type="button" class="btn danger" data-action="expense-delete" data-id="${expenseId}">מחיקת ההוצאה</button>`:''}</div></form></section></div>`;
+  return `<div class="modal-bg"><section class="modal"><div class="modal-head"><h2>${editing?'עריכת הוצאה':'הוצאה חדשה'}</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><form id="expense-form" data-id="${expenseId||''}" novalidate><p class="required-note"><span class="required" aria-hidden="true">*</span> שדה חובה</p><fieldset class="form-group"><legend>ההוצאה</legend><div class="grid two"><label class="field"><span class="field-label">${requiredLabel('סכום')}</span><input name="amount" type="number" inputmode="decimal" step="any" min="0" required aria-required="true" value="${esc(draft.amount)}"></label><label class="field"><span class="field-label">${requiredLabel('מטבע')}</span><select name="currency">${codes.map(code=>`<option value="${code}" ${draft.currency===code?'selected':''}>${code===HOME_CURRENCY?'₪':esc(currencySymbol(code)===code?code:`${code} ${currencySymbol(code)}`)}</option>`).join('')}</select></label></div><div class="field"><span class="field-label">קשר לפריט (אופציונלי)</span>${linkField}</div><label class="field"><span class="field-label">${requiredLabel('תחום')}</span><select name="domain" ${locked?'disabled':''}>${EXPENSE_DOMAINS.map(name=>`<option ${domain===name?'selected':''}>${name}</option>`).join('')}</select>${locked?'<small class="muted">נקבע אוטומטית מהפריט המקושר</small>':''}</label><label class="field"><span class="field-label">תאריך</span><input type="date" name="date" value="${esc(draft.date)}"></label><label class="field"><span class="field-label">תיאור</span><input name="label" maxlength="80" value="${esc(draft.label)}"></label></fieldset><fieldset class="form-group"><legend>משתתפים</legend><div class="field"><span class="field-label">מי שילם</span><select name="paidScope" data-expense-scope="paidBy">${payerOptions}</select><div class="participant-picker" data-expense-picker="paidBy" ${payScope==='specific'?'':'hidden'}>${participantCheckboxes(draft.paidBy,{name:'paidBy'})}</div></div><div class="field"><span class="field-label">עבור מי</span><select name="coversScope" data-expense-scope="covers"><option value="all" ${draft.coversScope!=='specific'?'selected':''}>כולם</option><option value="specific" ${draft.coversScope==='specific'?'selected':''}>נבחרים</option></select><small class="muted">כולם = מי שבטיול עכשיו</small><div class="participant-picker" data-expense-picker="covers" ${draft.coversScope==='specific'?'':'hidden'}>${participantCheckboxes(draft.covers,{name:'covers'})}</div></div><p class="muted small" id="expense-payer-hint" ${hint&&!payerOk?'':'hidden'}>${hint}</p></fieldset>${receiptField(draft)}<p class="field-error" id="expense-error" role="alert" hidden></p><div class="form-actions"><button class="btn" id="expense-save" ${payerOk?'':'disabled'}>שמירה</button>${editing?`<button type="button" class="btn danger" data-action="expense-delete" data-id="${expenseId}">מחיקת ההוצאה</button>`:''}</div></form></section></div>`;
 }
 // The expense form's item picker: the same markup as "קישור מסמך לפריט" (itemPickGroups), with the linked item pre-checked.
 function expenseItemModal(){
@@ -2418,7 +2427,7 @@ function expenseEntryRow(entry,mode,participants){
   const original=`<bdi dir="ltr">${formatAmount(entry.amount,entry.currency)}</bdi>`;
   const home=entry.currency===HOME_CURRENCY?'':entry.homeAmount===null?'<small class="muted">ללא שער</small>':`<small class="muted">≈ <bdi dir="ltr">${formatAmount(entry.homeAmount,HOME_CURRENCY)}</bdi></small>`;
   const attrs=entry.source==='expense'?`data-action="expense-edit" data-id="${entry.expenseId}"`:`data-route="detail" data-id="${entry.itemId}"`;
-  return `<button class="exp-entry" type="button" ${attrs}><span class="exp-entry-main"><b>${esc(entry.label)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount">${original}${home}</span></button>`;
+  return `<button class="exp-entry" type="button" ${attrs}><span class="exp-entry-main"><b>${esc(entry.label)}${receiptMark(entry)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount">${original}${home}</span></button>`;
 }
 function expensesView(){
   if(!state.trip)return empty();
@@ -2429,8 +2438,8 @@ function expensesView(){
   const switcher=`<div class="tl-modes exp-modes" role="group" aria-label="קיבוץ">${EXPENSE_GROUPS.map(([key,label])=>`<button type="button" data-action="expense-group" data-mode="${key}" aria-pressed="${mode===key}">${label}</button>`).join('')}</div>`;
   const money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`,missing=count=>count?` · לא כולל ${count===1?'סכום אחד':`${count} סכומים`} ללא שער`:'';
   const peopleList=()=>{
-    const {people,noPayer}=personFigures(entries,state.participants);
-    const rows=people.map(person=>`<div class="exp-group"><button class="exp-row exp-person" type="button" data-action="expense-person" data-id="${esc(person.id)}"><span class="exp-fill" style="width:${Math.round(person.fill*100)}%" aria-hidden="true"></span><span class="exp-row-main"><b>${esc(person.name)}${person.active?'':' · לא פעיל'}</b><small class="muted">שולם ${money(person.paid)} · עבור ${money(person.for)}${missing(person.unconverted)}</small></span><span class="exp-amount">${money(person.paid)}</span>${tabler('chevleft')}</button></div>`).join('');
+    const {people,noPayer}=personFigures(entries,state.participants),balanceById=new Map(balances(entries,state.transfers,state.participants,state.trip).people.map(row=>[row.id,row])),rowOf=person=>balanceById.get(person.id)||{settled:true,balance:0};
+    const rows=people.map(person=>`<div class="exp-group"><button class="exp-row exp-person" type="button" data-action="expense-person" data-id="${esc(person.id)}" aria-label="${esc(person.name)}${person.active?'':', לא פעיל'}. שולם ${formatAmount(person.paid,HOME_CURRENCY)}, עבור ${formatAmount(person.for,HOME_CURRENCY)}. יתרה: ${balanceWords(rowOf(person))}"><span class="exp-fill" style="width:${Math.round(person.fill*100)}%" aria-hidden="true"></span><span class="exp-row-main"><span class="exp-name"><b>${esc(person.name)}${person.active?'':' · לא פעיל'}</b>${balanceTag(rowOf(person))}</span><small class="muted">שולם ${money(person.paid)} · עבור ${money(person.for)}${missing(person.unconverted)}</small></span><span class="exp-amount">${money(person.paid)}</span>${tabler('chevleft')}</button></div>`).join('');
     const none=noPayer.entries.length?`<div class="exp-group exp-nopayer"><button class="exp-row" type="button" data-action="expense-person" data-id="none"><span class="exp-row-main"><b>ללא משלם</b><small class="muted">מחירי פריטים${missing(noPayer.unconverted)}</small></span><span class="exp-amount">${money(noPayer.total)}</span>${tabler('chevleft')}</button></div>`:'';
     return rows+none;
   };
@@ -2452,7 +2461,7 @@ function expensePersonEntry({entry,count},kind,person){
   const others=kind==='paid'?names(entry.payerIds.filter(id=>id!==person?.id)):[];
   const sub=[esc(entry.domain),shortDay(entry.date)?`<bdi dir="ltr">${shortDay(entry.date)}</bdi>`:'',others.length?`יחד עם ${esc(others.join('، '))}`:'',kind!=='paid'&&entry.source==='item'?'מחיר הפריט':'',kind!=='paid'&&count>1?`משותף ל־${count}`:''].filter(Boolean).join(' · ');
   const attrs=entry.source==='expense'?`data-action="expense-edit" data-id="${entry.expenseId}"`:`data-route="detail" data-id="${entry.itemId}"`;
-  return `<button class="exp-entry" type="button" ${attrs}><span class="exp-entry-main"><b>${esc(entry.label)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount"><bdi dir="ltr">${top}</bdi>${full?`<small class="muted"><bdi dir="ltr">${full}</bdi></small>`:''}</span></button>`;
+  return `<button class="exp-entry" type="button" ${attrs}><span class="exp-entry-main"><b>${esc(entry.label)}${receiptMark(entry)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount"><bdi dir="ltr">${top}</bdi>${full?`<small class="muted"><bdi dir="ltr">${full}</bdi></small>`:''}</span></button>`;
 }
 function expensePersonView(){
   if(!state.trip)return empty();
@@ -2461,7 +2470,7 @@ function expensePersonView(){
   const money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`,list=(items,kind)=>items.length?`<div class="exp-list exp-person-list">${items.map(item=>expensePersonEntry(item,kind,person)).join('')}</div>`:'<p class="muted small">אין הוצאות.</p>';
   const body=none
     ?`<div class="exp-stats"><div class="exp-stat"><small>מחירי פריטים</small><b>${money(noPayer.total)}</b></div></div><h3>מחירי פריטים</h3>${list(noPayer.entries.map(entry=>({entry,count:1})),'item')}`
-    :`<div class="exp-stats"><div class="exp-stat"><small>שולם</small><b>${money(person.paid)}</b></div><div class="exp-stat"><small>עבור</small><b>${money(person.for)}</b></div></div>${person.unconverted?`<p class="muted small">לא כולל ${person.unconverted===1?'סכום אחד':`${person.unconverted} סכומים`} ללא שער</p>`:''}<h3>שולם</h3>${list(person.paidEntries,'paid')}<h3>עבור</h3>${list(person.forEntries,'for')}`;
+    :`${balanceBlock(person)}${transfersSection(person)}<h3>שולם</h3>${list(person.paidEntries,'paid')}<h3>עבור</h3>${list(person.forEntries,'for')}`;
   return `<div class="exp-page">${backRow('expenses','','',esc(none?'ללא משלם':`${person.name}${person.active?'':' · לא פעיל'}`))}${body}</div>`;
 }
 // 0.9.5.2 (C7): an item page's costs -- its own price (the types that have one), the expenses linked to it, the total per currency, and a button that
@@ -2476,7 +2485,134 @@ function itemCostsCard(item){
   return `<section class="card nested item-costs"><h3>עלויות</h3>${price?`<div class="ic-row"><span>מחיר הפריט</span><b>${money(price)}</b></div>`:''}${linked.length?`<h4 class="ic-sub">הוצאות מקושרות</h4><div class="exp-entries">${rows}</div>`:''}${linked.length>0?`<div class="ic-row ic-total"><b>סה״כ לפריט</b><b><bdi dir="ltr">${total}</bdi></b></div>`:''}<button class="btn ghost" type="button" data-action="expense-add-for-item" data-id="${item.id}">+ הוסיפו הוצאה לפריט</button></section>`;
 }
 
-function modal(){if(!state.modal)return '';if(state.modal.type==='source-link')return sourceLinkModal();if(state.modal.type==='intake')return intakeModal();if(state.modal.type==='attachment')return attachmentModal();if(state.modal.type==='edit-item')return editModal();if(state.modal.type==='timeline-entire')return timelineEntireModal();if(state.modal.type==='expense')return expenseModal();if(state.modal.type==='expense-item')return expenseItemModal();if(state.modal.type==='currency')return currencyModal();if(state.modal.type==='duplicate')return duplicateModal();if(state.modal.type==='participant')return participantModal();if(state.modal.type==='packing-item')return packingItemModal();if(state.modal.type==='source-participants')return sourceParticipantsModal();if(['task','shopping','location'].includes(state.modal.type))return simpleFormModal();return ''}
+// ==== Beta 0.9.5.4 -- participant balances, recorded transfers, and a receipt on each expense (docs/versions/V7/0.9.5). Still no money moves and nothing connects to a payment service:
+// the app shows who owes whom (src/expenses.js: balances()) and lets people RECORD a transfer (the `transfers` collection); a transfer is never an expense.
+const homeMoney=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`;
+const personName=id=>state.participants.find(person=>person.id===id)?.name||'';
+const balanceWords=row=>row.settled?'מסודר':row.balance<0?`יש להעביר ${formatAmount(-row.balance,HOME_CURRENCY)}`:`יש לקבל ${formatAmount(row.balance,HOME_CURRENCY)}`;
+const balanceTag=row=>`<span class="bal-tag ${row.settled?'zero':row.balance<0?'neg':'pos'}" dir="ltr">${row.settled?formatAmount(0,HOME_CURRENCY):`${row.balance<0?'−':'+'}${formatAmount(Math.abs(row.balance),HOME_CURRENCY)}`}</span>`;
+// The card at the top of a person's page: the balance, the working, the suggested transfers (each with its "mark as done" button) and what is left out.
+function balanceBlock(person){
+  const {people,suggestions}=balances(costEntries(state),state.transfers,state.participants,state.trip),row=people.find(candidate=>candidate.id===person.id);
+  if(!row)return '';
+  const kind=row.settled?'settled':row.balance<0?'debt':'credit',amount=Math.abs(row.balance);
+  const tag={settled:['check','מסודר'],debt:['arrowup','להעביר'],credit:['arrowdown','לקבל']}[kind];
+  const figure=row.settled?formatAmount(0,HOME_CURRENCY):`${kind==='debt'?'−':'+'}${formatAmount(amount,HOME_CURRENCY)}`;
+  const sentence=kind==='debt'?`על ${esc(row.name)} להעביר ${homeMoney(amount)} לאחרים`:kind==='credit'?`ל${esc(row.name)} מגיעים ${homeMoney(amount)} מאחרים`:'אין יתרה פתוחה';
+  const terms=[['שולם',row.paid,1],['חלק בהוצאות',row.share,-1],['הועבר',row.sent,1],['התקבל',row.received,-1]].filter(([,value])=>value>=0.05);
+  const working=terms.length?`<div class="bal-working">${terms.map(([label,value,sign],index)=>`${index===0?(sign<0?'<span aria-hidden="true">−</span>':''):`<span aria-hidden="true">${sign<0?'−':'+'}</span>`}<span>${label} ${homeMoney(value)}</span>`).join('')}<span aria-hidden="true">=</span><b dir="ltr">${figure}</b></div>`:'';
+  const group=(list,title,label,prefix,otherOf)=>list.length?`<div class="bal-sugg"><span class="bal-sugg-title">${title}</span>${list.map(item=>`<div class="bal-sugg-row"><span class="bal-sugg-name">${prefix}${esc(personName(otherOf(item)))}</span><b>${homeMoney(item.amount)}</b><button class="btn ghost bal-mark" type="button" data-action="transfer-mark" data-from="${esc(item.fromId)}" data-to="${esc(item.toId)}" data-amount="${Math.round(item.amount*100)/100}">${tabler('check')} ${label}</button></div>`).join('')}</div>`:'';
+  const sugg=group(suggestions.filter(item=>item.fromId===row.id),'יש להעביר','סמנו כהועבר','ל',item=>item.toId)+group(suggestions.filter(item=>item.toId===row.id),'יש לקבל','סמנו כהתקבל','מ',item=>item.fromId);
+  const itemsOut=row.leftOut.filter(({entry})=>entry.homeAmount!==null),noRate=row.unconverted+row.unconvertedTransfers+row.leftOut.filter(({entry})=>entry.homeAmount===null).length;
+  const notes=(itemsOut.length?`<p class="muted small bal-note">לא כולל מחירי פריטים ללא משלם: ${itemsOut.map(({entry,count})=>`${esc(entry.label)}, <bdi dir="ltr">${formatAmount(entry.amount,entry.currency)}</bdi> (החלק ≈ ${homeMoney(shareOf(entry,count).home)})`).join('; ')}.</p>`:'')+(noRate?`<p class="muted small bal-note">לא כולל ${noRate===1?'סכום אחד':`${noRate} סכומים`} ללא שער.</p>`:'');
+  return `<section class="bal-card ${kind}" aria-label="יתרה"><div class="bal-head"><span class="bal-title">יתרה</span><span class="bal-kind">${tabler(tag[0])} ${tag[1]}</span></div><div class="bal-main"><b class="bal-figure" dir="ltr">${figure}</b><span>${sentence}</span></div>${working}${sugg}</section>${notes}`;
+}
+// "העברות" on a person's page: the transfers that name them, newest first; a row opens the same sheet to edit or delete.
+function transfersSection(person){
+  const list=state.transfers.filter(item=>transferNames(item,person.id)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  const rows=list.map(item=>`<button class="exp-entry" type="button" data-action="transfer-edit" data-id="${esc(item.id)}"><span class="exp-entry-main"><b>${item.fromId===person.id?`ל${esc(personName(item.toId))}`:`מ${esc(personName(item.fromId))}`}</b><small class="muted"><bdi dir="ltr">${shortDay(item.date)}</bdi> · הקישו לעריכה או למחיקה</small></span><span class="exp-entry-amount"><bdi dir="ltr">${formatAmount(item.amount,item.currency)}</bdi></span></button>`).join('');
+  return `<h3>העברות</h3>${list.length?`<div class="exp-list exp-person-list">${rows}</div>`:'<p class="muted small">עדיין לא סומנו העברות.</p>'}`;
+}
+// "≈ ₪55" under the amount when the currency is not the home one (at the settings' rate; changing the currency never converts the typed number).
+function transferHomeLine(amountText,currency){
+  if(!currency||currency===HOME_CURRENCY)return '';
+  const amount=parseAmountInput(amountText),rate=rateOf(currency,state.trip);
+  return amount>0&&rate!==null?`≈ ${formatAmount(amount*rate,HOME_CURRENCY)}`:'';
+}
+function syncTransferForm(form){
+  const line=transferHomeLine(form.elements.amount?.value,form.elements.currency?.value),element=form.querySelector('#transfer-home');
+  if(element){element.textContent=line;element.hidden=!line}
+}
+// The marking sheet: who paid whom is fixed; the amount (the suggestion, editable for a partial payment), the currency, the date.
+function transferModal(){
+  const {draft,transferId,suggested}=state.modal,editing=Boolean(transferId),codes=currencyCodes(state.trip),line=transferHomeLine(draft.amount,draft.currency);
+  return `<div class="modal-bg"><section class="modal tr-sheet"><div class="modal-head"><h2>${editing?'עריכת העברה':'סימון העברה'}</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><form id="transfer-form" data-id="${transferId||''}" novalidate><div class="tr-pair"><b>${esc(personName(draft.fromId))}</b>${tabler('arrow').replace('class="ti"','class="ti icon-directional"')}<b>${esc(personName(draft.toId))}</b><span class="muted small">מי העביר למי</span></div><div class="grid two"><label class="field"><span class="field-label">סכום</span><input name="amount" inputmode="decimal" dir="ltr" required aria-required="true" value="${esc(draft.amount)}"></label><label class="field"><span class="field-label">מטבע</span><select name="currency">${codes.map(code=>`<option value="${code}" ${draft.currency===code?'selected':''}>${code===HOME_CURRENCY?'₪':esc(currencySymbol(code)===code?code:`${code} ${currencySymbol(code)}`)}</option>`).join('')}</select></label></div><p class="muted small" id="transfer-home" ${line?'':'hidden'}>${line}</p>${suggested?`<p class="muted small">הסכום המוצע: ${homeMoney(suggested)}. אפשר לשנות לסכום חלקי.</p>`:''}<label class="field"><span class="field-label">תאריך</span><input type="date" name="date" value="${esc(draft.date)}"></label><p class="muted small">העברה אינה הוצאה: עלות הטיול לא משתנה.</p><p class="field-error" id="transfer-error" role="alert" hidden></p><div class="form-actions"><button class="btn">שמירה</button><button type="button" class="btn ghost" data-action="close">ביטול</button>${editing?`<button type="button" class="btn danger" data-action="transfer-delete" data-id="${esc(transferId)}">מחיקה</button>`:''}</div></form></section></div>`;
+}
+const TRANSFER_NOTICE={amount:'כתבו סכום גדול מאפס.',people:'בחרו שני משתתפים שונים.',currency:'המטבע אינו מוגדר בטיול.'};
+
+// ---- a receipt on each expense: a thumbnail (or a document icon) in the form, a small icon on the rows ------------------------------------------------------------------------
+let receiptBusy=false,receiptSyncing=false;
+const receiptUrls=new Map(),receiptLoading=new Set(),receiptFailed=new Set();
+const receiptMark=entry=>entry.hasReceipt?`<span class="exp-receipt" role="img" aria-label="יש קבלה">${tabler('receipt')}</span>`:'';
+const RECEIPT_NOTICE={empty:'הקובץ ריק.',type:'אפשר לצרף תמונה או קובץ PDF.',size:'הקובץ גדול מ־15MB.'};
+function receiptField(draft){
+  const receipt=draft.receipt,inputs=`<input type="file" id="receipt-camera" accept="image/*" capture="environment" hidden><input type="file" id="receipt-file" accept="${RECEIPT_ACCEPT}" hidden>`;
+  if(!receipt)return `<div class="field receipt-field"><span class="field-label">קבלה</span><div class="receipt-actions"><button type="button" class="btn ghost" data-action="receipt-camera">${tabler('camera')} צילום</button><button type="button" class="btn ghost" data-action="receipt-pick">${tabler('file')} קובץ</button></div>${inputs}</div>`;
+  const thumb=isPdf(receipt)?`<span class="receipt-doc">${tabler('file')}<small>${esc(receipt.name||'PDF')}</small></span>`:`<img class="receipt-img" alt="קבלה" data-receipt-path="${esc(receipt.path)}" data-type="${esc(receipt.type||'image/jpeg')}">`;
+  return `<div class="field receipt-field"><span class="field-label">קבלה</span><div class="receipt-box"><button type="button" class="receipt-thumb" data-action="receipt-open" aria-label="פתיחת הקבלה בגודל מלא">${thumb}</button><div class="receipt-side">${receipt.pending?'<small class="muted">נשמרת במכשיר ותועלה כשיש חיבור.</small>':''}<div class="receipt-actions"><button type="button" class="btn ghost small-btn" data-action="receipt-pick">החלפה</button><button type="button" class="btn ghost small-btn" data-action="receipt-remove">הסרה</button></div></div></div>${inputs}</div>`;
+}
+function receiptViewModal(){
+  const receipt=state.modal.receipt;
+  return `<div class="modal-bg"><section class="modal receipt-view"><div class="modal-head"><h2>קבלה</h2><button class="close" data-action="receipt-view-close" aria-label="סגירה">${tabler('x')}</button></div><img class="receipt-full" alt="קבלה" data-receipt-path="${esc(receipt.path)}" data-type="${esc(receipt.type||'image/jpeg')}"></section></div>`;
+}
+// The device copy first (a receipt taken offline, or opened before), else Storage (and keep what came down, so it opens offline next time).
+async function receiptBlob(path,type){
+  const local=await getLocalPhoto(path);if(local)return local;
+  if(!navigator.onLine)return null;
+  const blob=await downloadAttachment(path,type);putLocalPhoto(path,blob);return blob;
+}
+function hydrateReceipts(){
+  for(const element of document.querySelectorAll('img[data-receipt-path]')){
+    const path=element.dataset.receiptPath,url=receiptUrls.get(path);
+    if(url){if(element.getAttribute('src')!==url)element.src=url;element.classList.remove('missing');continue}
+    if(receiptFailed.has(path)){element.classList.add('missing');continue}
+    if(receiptLoading.has(path))continue;
+    receiptLoading.add(path);
+    receiptBlob(path,element.dataset.type||'image/jpeg').then(blob=>{if(blob)receiptUrls.set(path,URL.createObjectURL(blob));else receiptFailed.add(path)}).catch(()=>{receiptFailed.add(path)}).finally(()=>{receiptLoading.delete(path);hydrateReceipts()});
+  }
+}
+// A receipt replaced or removed, or an expense deleted: the device copy goes, and the Storage object (never left behind: removing an UPLOADED receipt needs a connection, checked before).
+async function deleteReceiptObjects(list){
+  for(const receipt of list){
+    try{
+      await deleteLocalPhoto(receipt.path);const url=receiptUrls.get(receipt.path);if(url){URL.revokeObjectURL(url);receiptUrls.delete(receipt.path)}
+      if(navigator.onLine)await deleteAttachment(receipt.path);
+    }catch(error){console.warn('Deleting a receipt failed',error);notify('מחיקת הקבלה מהענן נכשלה.',5000)}
+  }
+}
+// What was attached in the open form but never saved leaves nothing behind on the device.
+function discardDraftReceipt(){
+  const draft=state.modal?.draft,receipt=draft?.receipt;
+  if(state.modal?.type==='expense'&&receipt&&receipt.path!==draft.originalReceipt?.path)deleteReceiptObjects([receipt]);
+}
+// Replacing or removing an uploaded receipt deletes its object, so it needs a connection (a receipt still waiting on the device does not).
+const receiptNeedsConnection=draft=>Boolean(draft?.originalReceipt&&!draft.originalReceipt.pending&&draft.receipt?.path===draft.originalReceipt.path&&!navigator.onLine);
+async function receiptChosen(input){
+  const file=input.files?.[0];input.value='';
+  const form=document.querySelector('#expense-form');if(!file||!form||state.modal?.type!=='expense'||receiptBusy)return;
+  const draft=readExpenseForm(form,state.modal.draft),check=checkReceiptFile(file);
+  if(!check.ok){notify(RECEIPT_NOTICE[check.error],5000);return}
+  if(receiptNeedsConnection(draft)){notify('אפשר להחליף קבלה שכבר הועלתה רק בחיבור לאינטרנט.',5000);return}
+  receiptBusy=true;
+  try{
+    const blob=file.type.startsWith('image/')?await shrinkImage(file):file,receipt=newReceipt({tripId:state.trip.id,expenseId:draft.id,blob,name:file.name});
+    await putLocalPhoto(receipt.path,blob);
+    if(draft.receipt&&draft.receipt.path!==draft.originalReceipt?.path)await deleteReceiptObjects([draft.receipt]);
+    receiptUrls.set(receipt.path,URL.createObjectURL(blob));
+    state.modal={...state.modal,draft:{...draft,receipt}};
+  }catch(error){notify('צירוף הקבלה נכשל. נסו שוב.',5000)}
+  finally{receiptBusy=false;render()}
+}
+// Uploads the receipts waiting on this device. Runs after a save, on every render and when the connection comes back; a failure just leaves them pending.
+async function syncReceipts(){
+  if(receiptSyncing||!navigator.onLine||!state.trip||!pendingReceipts(state.expenses).length)return;
+  receiptSyncing=true;
+  try{
+    await ensureTripDocSynced(state.trip.id,state.trip);
+    const result=await syncPendingReceipts({getExpenses:()=>state.expenses,getBlob:getLocalPhoto,online:()=>navigator.onLine,save:()=>save(),upload:({expense,receipt,blob})=>uploadAttachment(state.trip.id,expense.id,new File([blob],receipt.path.split('/').pop(),{type:receipt.type||blob.type||'application/octet-stream'}))});
+    if(result.uploaded)render();
+  }catch(error){console.warn('Receipt upload will retry',error)}
+  finally{receiptSyncing=false}
+}
+// A PDF opens in its own tab; the tab is opened inside the tap (a popup after an await would be blocked) and pointed at the file once it is read.
+async function openReceiptPdf(receipt,tab){
+  const blob=await receiptBlob(receipt.path,receipt.type||'application/pdf').catch(()=>null);
+  if(!blob){tab?.close();notify('אי אפשר לפתוח את הקבלה עכשיו. בדקו את החיבור.',5000);return}
+  const url=URL.createObjectURL(blob);
+  if(tab)tab.location.href=url;else window.open(url,'_blank');
+}
+
+function modal(){if(!state.modal)return '';if(state.modal.type==='source-link')return sourceLinkModal();if(state.modal.type==='intake')return intakeModal();if(state.modal.type==='attachment')return attachmentModal();if(state.modal.type==='edit-item')return editModal();if(state.modal.type==='timeline-entire')return timelineEntireModal();if(state.modal.type==='expense')return expenseModal();if(state.modal.type==='expense-item')return expenseItemModal();if(state.modal.type==='transfer')return transferModal();if(state.modal.type==='receipt-view')return receiptViewModal();if(state.modal.type==='currency')return currencyModal();if(state.modal.type==='duplicate')return duplicateModal();if(state.modal.type==='participant')return participantModal();if(state.modal.type==='packing-item')return packingItemModal();if(state.modal.type==='source-participants')return sourceParticipantsModal();if(['task','shopping','location'].includes(state.modal.type))return simpleFormModal();return ''}
 // Beta 0.8 Phase 1 (design spec V7 S3): 5-item nav (Today, Timeline, central +, Trip Center,
 // Packing) replaces the old 4-item emoji nav + separate floating .fab -- the + is now one of the
 // nav's own 5 grid cells (styles.css's .nav-plus-circle), not a floating element, so it's built
@@ -2531,7 +2667,7 @@ function render(){
 const keepChipScroll=document.querySelector('.doc-filters,.game-filters')?.scrollLeft;
 document.querySelector('#app').innerHTML=`<div class="shell">${syncBanner()}${header()}<main>${body}</main>${nav()}${modal()}${state.toast?`<div class="toast">${esc(state.toast)}</div>`:''}</div>`;
   const chipRow=document.querySelector('.doc-filters,.game-filters');if(chipRow&&keepChipScroll!==undefined)chipRow.scrollLeft=keepChipScroll;
-  fitActionRows();hydrateBingoPhotos();
+  fitActionRows();hydrateBingoPhotos();hydrateReceipts();syncReceipts();
 }
 
 // 0.7.2: source bytes now go to Firebase Storage (trips/{tripId}/sources/{sourceId}/...), not the
@@ -2900,7 +3036,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='extra-toggle'){extraOpenFor=extraOpenFor===button.dataset.id?null:button.dataset.id;render()}
   else if(action==='item-end')endItem(button.dataset.id);
   else if(action==='item-unend'){const item=state.items.find(candidate=>candidate.id===button.dataset.id);if(item){item.endedAt='';save();render()}}
-  else if(action==='close'){stopCamera();pendingSourceFile=null;state.modal=null;render()}
+  else if(action==='close'){discardDraftReceipt();stopCamera();pendingSourceFile=null;state.modal=null;render()}
   else if(action==='source'){stopCamera();pendingSourceFile=null;state.modal.source=button.dataset.source;render()}
   else if(action==='ingest')await ingest();
   else if(action==='smart-ingest')await smartIngest();
@@ -3140,9 +3276,22 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='expense-pick-item'){const form=document.querySelector('#expense-form');if(form&&state.modal?.draft){state.modal={...state.modal,type:'expense-item',draft:readExpenseForm(form,state.modal.draft)};render()}}
   else if(action==='expense-pick-cancel'){if(state.modal?.draft){state.modal={...state.modal,type:'expense'};render()}}
   else if(action==='expense-unlink'){const form=document.querySelector('#expense-form');if(form&&state.modal?.draft){state.modal={...state.modal,draft:{...readExpenseForm(form,state.modal.draft),linkedItemId:''}};render()}}
-  else if(action==='expense-delete'){if(confirm('למחוק את ההוצאה לצמיתות?')){state.expenses=state.expenses.filter(candidate=>candidate.id!==button.dataset.id);state.modal=null;save();render()}}
+  else if(action==='expense-delete'){
+    const expense=state.expenses.find(candidate=>candidate.id===button.dataset.id);
+    // an uploaded receipt is deleted with the expense, which needs a connection (never an orphaned file)
+    if(expense?.receipt&&!expense.receipt.pending&&!navigator.onLine){notify('מחיקת הוצאה עם קבלה דורשת חיבור לאינטרנט.',5000);return}
+    if(confirm('למחוק את ההוצאה לצמיתות?')){state.expenses=state.expenses.filter(candidate=>candidate.id!==button.dataset.id);state.modal=null;save();render();if(expense?.receipt)deleteReceiptObjects([expense.receipt])}
+  }
   else if(action==='expense-person'){expensePersonId=button.dataset.id;route('expense-person')}
   else if(action==='expense-add-for-item'){const item=state.items.find(candidate=>candidate.id===button.dataset.id);if(item){const draft={...newExpenseDraft(),linkedItemId:item.id,domain:domainForItem(item)||'אוכל',label:item.title||'',autoLabel:item.title||''};state.modal={type:'expense',expenseId:null,draft};render()}}
+  else if(action==='transfer-mark'){const suggested=Number(button.dataset.amount)||0;state.modal={type:'transfer',transferId:null,suggested,draft:{fromId:button.dataset.from,toId:button.dataset.to,amount:String(suggested),currency:HOME_CURRENCY,date:today()}};render()}
+  else if(action==='transfer-edit'){const record=state.transfers.find(candidate=>candidate.id===button.dataset.id);if(record){state.modal={type:'transfer',transferId:record.id,suggested:0,draft:{fromId:record.fromId,toId:record.toId,amount:String(record.amount),currency:record.currency,date:record.date||today()}};render()}}
+  else if(action==='transfer-delete'){if(confirm('למחוק את ההעברה?')){state.transfers=state.transfers.filter(candidate=>candidate.id!==button.dataset.id);state.modal=null;save();render()}}
+  else if(action==='receipt-camera'){document.getElementById('receipt-camera')?.click()}
+  else if(action==='receipt-pick'){document.getElementById('receipt-file')?.click()}
+  else if(action==='receipt-remove'){const form=document.querySelector('#expense-form');if(form&&state.modal?.draft){const draft=readExpenseForm(form,state.modal.draft);if(receiptNeedsConnection(draft)){notify('אפשר להסיר קבלה שכבר הועלתה רק בחיבור לאינטרנט.',5000);return}if(draft.receipt&&draft.receipt.path!==draft.originalReceipt?.path)deleteReceiptObjects([draft.receipt]);state.modal={...state.modal,draft:{...draft,receipt:null}};render()}}
+  else if(action==='receipt-open'){const receipt=state.modal?.draft?.receipt;if(receipt){if(isPdf(receipt))openReceiptPdf(receipt,window.open('','_blank'));else{state.modal={type:'receipt-view',receipt,prev:state.modal};render()}}}
+  else if(action==='receipt-view-close'){state.modal=state.modal?.prev||null;render()}
   else if(action==='expense-group'){expenseGroupMode=button.dataset.mode;expenseOpenKey='';render()}
   else if(action==='expense-toggle'){expenseOpenKey=expenseOpenKey===button.dataset.key?'':button.dataset.key;render()}
   else if(action==='currency-add'){state.modal={type:'currency'};render()}
@@ -3261,11 +3410,20 @@ addEventListener('submit',async event=>{event.preventDefault();const form=event.
   }
   else if(form.id==='expense-form'){
     const draft=readExpenseForm(form,state.modal.draft);
-    const built=buildExpense({amount:draft.amount,currency:draft.currency,domain:draft.domain,linkedItemId:draft.linkedItemId,date:draft.date,label:draft.label,paidBy:draft.paidScope==='me'?[meId()].filter(Boolean):draft.paidBy,covers:draft.coversScope==='all'?activeIds(state.participants):draft.covers},{items:state.items,participants:state.participants,today:today(),currencies:currencyCodes(state.trip)});
+    const built=buildExpense({amount:draft.amount,currency:draft.currency,domain:draft.domain,linkedItemId:draft.linkedItemId,date:draft.date,label:draft.label,paidBy:draft.paidScope==='me'?[meId()].filter(Boolean):draft.paidBy,covers:draft.coversScope==='all'?activeIds(state.participants):draft.covers,receipt:draft.receipt},{items:state.items,participants:state.participants,today:today(),currencies:currencyCodes(state.trip)});
     // an inline message, not notify(): a re-render would lose what was typed
     if(!built.ok){const error=form.querySelector('#expense-error');if(error){error.textContent=EXPENSE_NOTICE[built.error]||'';error.hidden=false}return}
     const existing=state.expenses.find(candidate=>candidate.id===form.dataset.id);
-    if(existing)Object.assign(existing,built.expense);else state.expenses.push({id:uid('exp'),...built.expense});
+    const stale=receiptsToDelete({receipt:draft.originalReceipt},{receipt:built.expense.receipt});
+    if(existing)Object.assign(existing,built.expense);else state.expenses.push({id:draft.id||uid('exp'),...built.expense});
+    save();state.modal=null;render();deleteReceiptObjects(stale);syncReceipts();
+  }
+  else if(form.id==='transfer-form'){
+    const draft=state.modal.draft;
+    const built=buildTransfer({fromId:draft.fromId,toId:draft.toId,amount:data.get('amount'),currency:data.get('currency'),date:data.get('date')},{participants:state.participants,today:today(),currencies:currencyCodes(state.trip)});
+    if(!built.ok){const error=form.querySelector('#transfer-error');if(error){error.textContent=TRANSFER_NOTICE[built.error]||'';error.hidden=false}return}
+    const existing=state.transfers.find(candidate=>candidate.id===form.dataset.id);
+    if(existing)Object.assign(existing,built.transfer);else state.transfers.push({id:uid('tr'),createdAt:new Date().toISOString(),...built.transfer});
     save();state.modal=null;render();
   }
   else if(form.id==='currency-form'){

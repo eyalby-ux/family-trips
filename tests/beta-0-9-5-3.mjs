@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as model from '../src/expenses.js';
+import * as receiptsModel from '../src/receipts.js';
 import * as view from '../src/timeline-view.js';
 import {TRIP_GRID_MAX_ROWS,calendarRows,monthWeeks,swipeCursor,tripWeekRows} from '../src/timeline-view.js';
 import {availableTimelineModes} from '../src/operational-data.js';
@@ -93,8 +94,8 @@ test('C17, render: the 45-day trip\'s January page starts on 10 Jan and its Febr
 // ---- C18 ----------------------------------------------------------------------------------------
 const SCREEN=[fnSource('participantCheckboxes'),fnSource('itemPickGroups'),between('// ==== Beta 0.9.5','function modal(){')].join('\n');
 const sandbox=(overrides={})=>{
-  const state={trip:{id:'t',startDate:'2027-02-08',endDate:'2027-02-17',currencies:[{code:'THB',rate:0.1487}]},items:[],participants:[{id:'a',name:'אייל',active:true},{id:'b',name:'דנה',active:true}],expenses:[],modal:null,view:'detail',...overrides};
-  const context=vm.createContext({...model,state,ITEM_TYPES,ITEM_TYPE_PLURALS,pickerParticipants,sortItemsByStartAt,currentEmail:()=>'a@x.il',today:()=>'2027-02-10',uid:prefix=>prefix+'-1',
+  const state={trip:{id:'t',startDate:'2027-02-08',endDate:'2027-02-17',currencies:[{code:'THB',rate:0.1487}]},items:[],participants:[{id:'a',name:'אייל',active:true},{id:'b',name:'דנה',active:true}],expenses:[],transfers:[],modal:null,view:'detail',...overrides};
+  const context=vm.createContext({...model,...receiptsModel,state,ITEM_TYPES,ITEM_TYPE_PLURALS,pickerParticipants,sortItemsByStartAt,currentEmail:()=>'a@x.il',today:()=>'2027-02-10',uid:prefix=>prefix+'-1',
     esc:value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char])),
     tabler:name=>`<svg data-i="${name}"></svg>`,typeIcon:type=>`[${type}]`,requiredLabel:text=>`${text} *`,fmt:value=>String(value).slice(0,10),
     emptyState:()=>'',backRow:()=>'',empty:()=>'EMPTY'});
@@ -116,7 +117,7 @@ test('C18: "סה״כ לפריט" shows with at least one linked expense, with or
 });
 
 test('the version is 0.9.5.3 and the suite is registered',()=>{
-  assert.equal(pkg.version,'0.9.5.3');assert(pkg.scripts.test.includes('node tests/beta-0-9-5-3.mjs'));
+  assert.match(pkg.version,/^0.9.5.[34]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-3.mjs'));
 });
 
 let failed=0;

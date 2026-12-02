@@ -56,6 +56,8 @@ export const SYNCED_COLLECTIONS=[
   ['shopping','shopping'],['locationRecords','locationRecords'],['games','games'],['participants','participants'],
   // 0.9.5: Expense Tracking -- a freestanding cost record, synced like every other per-trip list (firestore.rules already allows any trip subcollection)
   ['expenses','expenses'],
+  // 0.9.5.4: a recorded transfer between two participants (who paid whom), synced like an expense; it is not a cost
+  ['transfers','transfers'],
 ];
 // 0.7.4: destinationCountries added -- an ordered array of country names, per MVP scope's binding
 // "Destination Countries as an ordered list of one or more countries" (Trip Settings requirement).
@@ -180,6 +182,7 @@ export function normalizeOperationalState(state){
   state.locationRecords=Array.isArray(state.locationRecords)?state.locationRecords:[];
   state.participants=Array.isArray(state.participants)?state.participants:[];
   state.expenses=Array.isArray(state.expenses)?state.expenses:[];
+  state.transfers=Array.isArray(state.transfers)?state.transfers:[];
   state.packingCollapsed=state.packingCollapsed&&typeof state.packingCollapsed==='object'?state.packingCollapsed:{};
   state.packedCollapsed=state.packedCollapsed!==false;
   // 0.7.7.1 (Test 1, found live): mirrors packedCollapsed exactly -- collapsed by default (hidden),
@@ -669,7 +672,9 @@ export function participantAssignments(state,participantId){
   const shopping=participant?(state?.shopping||[]).filter(item=>item.owner&&item.owner===participant.name).length:0;
   // 0.9.5: an expense that names the participant as payer or as covered counts too (deactivate, not delete)
   const expenses=(state?.expenses||[]).filter(expense=>(expense.paidBy||[]).includes(participantId)||(expense.covers||[]).includes(participantId)).length;
-  return {documents,items,tasks,packing,shopping,expenses,total:documents+items+tasks+packing+shopping+expenses};
+  // 0.9.5.4: so does a recorded transfer that names them
+  const transfers=(state?.transfers||[]).filter(transfer=>transfer.fromId===participantId||transfer.toId===participantId).length;
+  return {documents,items,tasks,packing,shopping,expenses,transfers,total:documents+items+tasks+packing+shopping+expenses+transfers};
 }
 
 // Beta 0.8 Phase 2.1 (P2-F5): the participant chip, always one line. Everyone assigned reads "כולם"; up to two

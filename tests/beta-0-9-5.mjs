@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as model from '../src/expenses.js';
+import * as receiptsModel from '../src/receipts.js';
 import {CURRENCY_PRESETS,EXPENSE_DOMAINS,HOME_CURRENCY,PRICED_ITEM_TYPES,activeIds,buildExpense,costEntries,coversEveryone,currencyCodes,currencyUseCount,defaultPayerId,domainForItem,formatAmount,groupEntries,normalizeCurrency,parseAmount,rateOf,setCurrency,toHome,totalsOf,tripTotalText} from '../src/expenses.js';
 import {SYNCED_COLLECTIONS,TRIP_NESTED_FIELDS,normalizeOperationalState,participantAssignments,pickerParticipants,sortItemsByStartAt} from '../src/operational-data.js';
 import {ITEM_TYPES,ITEM_TYPE_PLURALS} from '../src/ingestion.js';
@@ -142,8 +143,8 @@ const between=(from,to)=>{const start=app.indexOf(from),end=app.indexOf(to,start
 const fnSource=name=>{const start=app.indexOf(`function ${name}(`);assert(start>-1,name);return app.slice(start,app.indexOf('\n}\n',start)+2)};
 const SCREEN=[fnSource('participantCheckboxes'),fnSource('itemPickGroups'),between('// ==== Beta 0.9.5','function modal(){')].join('\n');
 const sandbox=(overrides={})=>{
-  const state={trip:TRIP,items:ITEMS,participants:PEOPLE,expenses:EXPENSES,modal:null,view:'expenses',...overrides};
-  const context=vm.createContext({...model,state,ITEM_TYPES,ITEM_TYPE_PLURALS,pickerParticipants,sortItemsByStartAt,
+  const state={trip:TRIP,items:ITEMS,participants:PEOPLE,expenses:EXPENSES,transfers:[],modal:null,view:'expenses',...overrides};
+  const context=vm.createContext({...model,...receiptsModel,state,ITEM_TYPES,ITEM_TYPE_PLURALS,pickerParticipants,sortItemsByStartAt,
     currentEmail:()=>overrides.email??'eyal@example.com',today:()=>'2026-12-09',uid:prefix=>prefix+'-1',
     esc:value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char])),
     tabler:name=>`<svg data-i="${name}"></svg>`,typeIcon:type=>`[${type}]`,requiredLabel:text=>`${text} *`,fmt:value=>String(value).slice(0,10),
@@ -254,14 +255,14 @@ test('render, the currency settings: the home currency fixed, one rate each, the
 
 test('wiring: the "+" tile, the form submit, edit and delete, the settings row open to every editor, the Trip Center tile, the route',()=>{
   assert(app.includes("const expenseChoice=`<button data-action=\"expense-add\">${tabler('coin')} הוצאה</button>`;")&&app.includes('${taskChoice}${expenseChoice}</div>${body}'),'a "הוצאה" tile next to "משימה"');
-  assert(app.includes("else if(form.id==='expense-form'){")&&app.includes("state.expenses.push({id:uid('exp'),...built.expense})")&&app.includes('Object.assign(existing,built.expense)'),'create and edit');
-  assert(app.includes("else if(action==='expense-delete'){if(confirm('למחוק את ההוצאה לצמיתות?'))"),'delete (the task form\'s pattern)');
+  assert(app.includes("else if(form.id==='expense-form'){")&&app.includes("state.expenses.push({id:draft.id||uid('exp'),...built.expense})")&&app.includes('Object.assign(existing,built.expense)'),'create and edit');
+  assert(app.includes("else if(action==='expense-delete'){")&&app.includes("if(confirm('למחוק את ההוצאה לצמיתות?')){state.expenses="),'delete (the task form\'s pattern)');
   assert(fn('settingsHome').includes("settingsRow('מטבעות ושערי חליפין'")&&fn('settingsHome').indexOf("page:'participants'")<fn('settingsHome').indexOf("page:'currencies'"),'the row follows משתתפים');
   assert(!/isOwner\)trip\.push\(settingsRow\('מטבעות/.test(fn('settingsHome')),'not Owner-only');
   assert(app.includes("participants:participantsSection,currencies:currenciesSection,sharing:"),'its own settings page');
   assert(fn('center').includes("['expenses',tabler('coin'),'עלות הטיול',`<bdi dir=\"ltr\">${tripTotalText(state)}</bdi>`]"),'the Trip Center tile shows the running total');
   assert(app.includes('games:gamesView,game:gameView,expenses:expensesView,')&&app.includes("'locations','expenses','expense-person'];"),'a view, under the Trip Center tab');
-  assert(app.includes("if(state.modal.type==='expense')return expenseModal();if(state.modal.type==='expense-item')return expenseItemModal();if(state.modal.type==='currency')return currencyModal();"));
+  assert(app.includes("if(state.modal.type==='expense')return expenseModal();if(state.modal.type==='expense-item')return expenseItemModal();"));
   assert(app.includes('data-route="${view}"')&&app.includes('data-route="center" data-cat="${key}"'),'the flights and hotels tiles of Trip Center keep their route (P94.1-P4 is on the timeline)');
   assert(css.includes('.participant-picker[hidden]{display:none}')&&css.includes('.exp-group.open{border-color:var(--ink);background:var(--teal-soft)}')&&css.includes('.exp-fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent-soft)}'),'tokens only: ink, teal-soft, accent-soft');
 });
@@ -273,7 +274,7 @@ test('Transport\'s price: the same "פרטים נוספים" row as an Activity\
   const rows=vm.runInContext(`${read('../src/ticket-card.js').replace(/export /g,'')};additionalDetails({amount:'350',currency:'THB',duration:'1h',meetingPoint:'Pier 4'})`,context);
   assert.deepEqual(JSON.parse(JSON.stringify(rows.filter(row=>row.key==='price').map(row=>[row.label,row.value]))),[['מחיר','350 THB']]);
   assert.equal(rows.filter(row=>row.key==='price'||false).length,1);
-  assert(!read('../src/transport-import-adapter.js').includes('0.9.5'),'no Smart Import change');
+  assert(read('../src/transport-import-adapter.js').includes('0.9.5.4 (C19)'),'0.9.5.4 (C19): Smart Import now fills the Transport price');
 });
 
 test('the version is 0.9.5 and the suite is registered',()=>{

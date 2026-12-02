@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as model from '../src/expenses.js';
+import * as receiptsModel from '../src/receipts.js';
 import {HOME_CURRENCY,buildExpense,costEntries,entryPeople,formatAmount,groupEntries,personFigures,setCurrency,shareOf,totalsOf,tripTotalText} from '../src/expenses.js';
 import * as view from '../src/timeline-view.js';
 import {stayChangeover,stayHalves,stayList} from '../src/timeline-view.js';
@@ -129,8 +130,8 @@ test('C5: an item scoped to some people is for them only; inactive people count 
 // ---- the screens, rendered from their real source ------------------------------------------------
 const SCREEN=[fnSource('participantCheckboxes'),fnSource('itemPickGroups'),between('// ==== Beta 0.9.5','function modal(){')].join('\n');
 const sandbox=(overrides={})=>{
-  const state={trip:TRIP,items:[TRAIN,HOTEL],participants:PEOPLE,expenses:[dinner,taxi,souvenir],modal:null,view:'expenses',...overrides};
-  const context=vm.createContext({...model,state,ITEM_TYPES,ITEM_TYPE_PLURALS,pickerParticipants,sortItemsByStartAt,currentEmail:()=>'a@x.il',today:()=>'2027-02-10',uid:prefix=>prefix+'-1',
+  const state={trip:TRIP,items:[TRAIN,HOTEL],participants:PEOPLE,expenses:[dinner,taxi,souvenir],transfers:[],modal:null,view:'expenses',...overrides};
+  const context=vm.createContext({...model,...receiptsModel,state,ITEM_TYPES,ITEM_TYPE_PLURALS,pickerParticipants,sortItemsByStartAt,currentEmail:()=>'a@x.il',today:()=>'2027-02-10',uid:prefix=>prefix+'-1',
     esc:value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char])),
     tabler:name=>`<svg data-i="${name}"></svg>`,typeIcon:type=>`[${type}]`,requiredLabel:text=>`${text} *`,fmt:value=>String(value).slice(0,10),
     emptyState:(icon,headline,line)=>`<div class="empty-state">${headline}|${line}</div>`,backRow:(route,cat,chip,title)=>`<div class="detail-top" data-back="${route}"><h2>${title}</h2></div>`,empty:()=>'EMPTY'});
@@ -153,7 +154,7 @@ test('C5, render: the main view — one row per person by who paid, a "ללא מ
 test('C5, render: a person\'s page — the two figures, two lists at their share and the full amount, the co-payers, the shared count, the item price; rows open the expense or the item',()=>{
   const screen=sandbox();screen.setPerson('a');const html=screen.expensePersonView();
   assert(html.includes('data-back="expenses"')&&html.includes('<h2>אייל</h2>'),'back returns to עלות הטיול');
-  assert(html.includes('<small>שולם</small><b><bdi dir="ltr">₪150</bdi></b>')&&html.includes('<small>עבור</small><b><bdi dir="ltr">₪127</bdi></b>'));
+  assert(html.includes('class="bal-card')&&html.includes('<h3>העברות</h3>'),'0.9.5.4: the balance card and the transfers list lead the page (the two figure tiles are gone)');
   const paid=html.slice(html.indexOf('<h3>שולם</h3>'),html.indexOf('<h3>עבור</h3>')),forList=html.slice(html.indexOf('<h3>עבור</h3>'));
   assert(paid.includes('ארוחת ערב')&&paid.includes('יחד עם דנה')&&paid.includes('מתוך ₪300')&&paid.includes('<bdi dir="ltr">₪150</bdi>')&&!paid.includes('משותף ל־'),'a paid row: the share, the full amount, who else paid');
   assert(forList.includes('משותף ל־4')&&forList.includes('מתוך ₪300')&&forList.includes('מחיר הפריט')&&forList.includes('≈ ₪52')&&forList.includes('מתוך THB 1,400'),'a for-row: the share of the item price, "מחיר הפריט", the shared count');
@@ -190,7 +191,7 @@ test('C5, wiring: the person page is a view under the Trip Center tab; back keep
   assert(app.includes("if(view==='expenses'&&state.view!=='expenses'&&state.view!=='expense-person'){expenseGroupMode='domain';expenseOpenKey=''}"),'coming back from a person keeps the mode');
   assert(app.includes("else if(action==='expense-person'){expensePersonId=button.dataset.id;route('expense-person')}"));
   assert.deepEqual(groupEntries(costEntries(STATE),'participant',{trip:TRIP,participants:PEOPLE}).map(group=>group.key),['לינה','תחבורה','אוכל','קניות'].filter(key=>key!=='לינה'),'groupEntries no longer has a participant mode (it falls back to תחום)');
-  assert(!rules.includes('expense-person')&&/^0.9.5.[23]/.test(pkg.version)&&pkg.scripts.test.includes('node tests/beta-0-9-5-2.mjs')&&pkg.scripts.check.includes('src/timeline-view.js'));
+  assert(!rules.includes('expense-person')&&/^0.9.5.[234]/.test(pkg.version)&&pkg.scripts.test.includes('node tests/beta-0-9-5-2.mjs')&&pkg.scripts.check.includes('src/timeline-view.js'));
 });
 
 let failed=0;
