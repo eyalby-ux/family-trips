@@ -220,6 +220,10 @@ test('render, the expense form\'s receipt row: after "עבור מי", before "ש
   assert(personPage.includes('<span class="exp-receipt" role="img" aria-label="יש קבלה">')&&(personPage.match(/exp-receipt/g)||[]).length>=1,'a small receipt icon on the expense that has one');
   assert(dash.includes('exp-group'),'(the dashboard renders)');
 });
+test('the linked-item chip of the expense form stays inside the screen: a long title wraps instead of widening the grid field',()=>{
+  assert(css.includes('.expense-linked{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;max-width:100%;'),'the chip may shrink below its content and never exceeds its field');
+  assert(css.includes('.expense-linked-text{min-width:0;overflow-wrap:anywhere}')&&!css.includes('.expense-linked-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'),'the title wraps (it was a single no-wrap line that overflowed)');
+});
 test('wiring: the sheet and receipts actions, the listeners, the hydrate and sync hooks, the version and the suite',()=>{
   for(const action of ['transfer-mark','transfer-edit','transfer-delete','receipt-camera','receipt-pick','receipt-remove','receipt-open','receipt-view-close'])assert(app.includes(`else if(action==='${action}')`),action);
   assert(app.includes("else if(form.id==='transfer-form'){")&&app.includes("state.transfers.push({id:uid('tr'),createdAt:new Date().toISOString(),...built.transfer})"),'the sheet saves a new transfer or edits one');

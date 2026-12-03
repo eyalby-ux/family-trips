@@ -1041,8 +1041,9 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 
 /* Beta 0.9.5: Expense Tracking -- the form, the currency settings and the "עלות הטיול" dashboard (tokens only: ink, border, accent-soft for the fill, teal-soft for the open row) */
 .participant-picker[hidden]{display:none}
-.expense-linked{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:var(--teal-soft)}
-.expense-linked-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expense-linked{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;max-width:100%;padding:8px 12px;border-radius:12px;background:var(--teal-soft)}
+/* 0.9.5.4: the field is a grid, so a long linked-item title (an unbroken English title, say) made the chip wider than the screen; it wraps now and stays inside the field */
+.expense-linked-text{min-width:0;overflow-wrap:anywhere}
 .expense-pick{width:100%;justify-content:center}
 .cur-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
 .cur-row:last-of-type{border-bottom:0}
