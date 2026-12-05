@@ -30,6 +30,15 @@ export function scopeNoteLines(lines,limit=NOTES_ITEM_LIMIT){
 }
 export const MERGE_CONFLICT_WARNING_PREFIX='ערך חדש התגלה עבור ';
 
+// 0.9.5.5 follow-up (QA, a real Chatrium voucher): the model read a child fee "payable directly at the hotel" as the booking price. Even with the prompt tightened, an amount
+// whose own label, value or evidence says it is paid at the property, a child / extra-bed / meal supplement, a tax or fee, or a per-night rate is NOT the price of the booking
+// and goes to the notes like any other unmapped field. A deposit counts only when the text does not also call the figure a total.
+const ON_SITE_AMOUNT=/(payable|payment|pay|paid|billed|charged)\s+(directly\s+)?(at|to|by)\s+(the\s+)?(hotel|property)|directly\s+at\s+(the\s+)?(hotel|property)|at\s+(the\s+)?(hotel|property)\s+directly|on\s+(arrival|check-?in|site)|upon\s+(arrival|check-?in)|(3rd|third|extra|additional)\s+(child|bed|guest|person)|child\s+(fee|supplement|payment|charge)|extra\s+bed|supplement|city\s+tax|tourism\s+tax|tourist\s+tax|resort\s+fee|mini\s*bar|per\s+night|nightly|\/\s*night|ישירות\s+במלון|תשלום\s+במלון|בעת\s+ההגעה|מס\s+עירוני|לכל\s+לילה|ללילה/i;
+const DEPOSIT_ONLY=/deposit|advance\s+payment|balance\s+due|pending\s+balance|מקדמה/i;
+export function isOnSiteOrPartialAmount(field){
+  const text=[field?.label,field?.rawValue,field?.normalizedValue,field?.evidence].map(part=>String(part||'')).join(' ');
+  return ON_SITE_AMOUNT.test(text)||(DEPOSIT_ONLY.test(text)&&!/\btotal\b|סה"כ|סך הכל/i.test(text));
+}
 export function smartImportResultToSuggestion(result,source,now=new Date()){
   const draft=result?.draft||{};
   const fieldConfidence={};
@@ -50,7 +59,7 @@ export function smartImportResultToSuggestion(result,source,now=new Date()){
     if(field.certainty==='needs_review'&&value)needsReviewFields.push({key:target||canonical,label:field.label||canonical,value,evidence:field.evidence||''});
     if(!value)continue;
     // 0.9.5.5 (decision 20): the booking total and its currency go to details.amount / details.currency (where Activity's and Transport's price has always gone), not to the notes
-    if(['amount','price','total_price','total_amount','booking_total'].includes(canonical))amount=amount||value;
+    if(['amount','price','total_price','total_amount','booking_total'].includes(canonical)){if(isOnSiteOrPartialAmount(field))otherFields.push(field);else amount=amount||value}
     else if(canonical==='currency')currency=currency||value;
     else if(target&&['title','provider','confirmationNumber','website','phone'].includes(target)&&!proposed[target])proposed[target]=value;
     else if(target==='startDate'||canonical==='arrival_date'||canonical==='check_in_date')startDate=startDate||value;
@@ -106,7 +115,7 @@ export function smartImportResultToSuggestion(result,source,now=new Date()){
   // then the remaining fields); everything else stays in details.smartImportFields / importantNotes, i.e. in
   // the review screen's "כל המידע והראיות" panel and the attached source document.
   proposed.notes=scopeNoteLines(noteLines).join('\n');
-  proposed.details.amount=amount;proposed.details.currency=currency;
+  proposed.details.amount=amount;proposed.details.currency=amount?currency:'';
   proposed.details.smartImportFields=[...(draft.fields||[]),...fallbackEvidenceFields];
   if(needsReviewFields.length)proposed.details.needsReviewFields=needsReviewFields;
   const needsReviewWarnings=needsReviewFields.map(field=>({message:`דורש בדיקה — ${field.label}: ${field.value} (${field.evidence||'ללא הפניה למקור'})`,needsReviewRef:{key:field.key,value:field.value}}));

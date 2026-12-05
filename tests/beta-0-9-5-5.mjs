@@ -10,7 +10,7 @@ import {daysBetween,dayOf} from '../src/timeline-view.js';
 import {additionalDetails} from '../src/ticket-card.js';
 import {ITEM_TYPES,TRANSPORT_MODES,TYPE_FIELDS} from '../src/ingestion.js';
 import {participantAssignments,pickerParticipants,sortItemsByStartAt} from '../src/operational-data.js';
-import {smartImportResultToSuggestion} from '../src/smart-import-adapter.js';
+import {isOnSiteOrPartialAmount,smartImportResultToSuggestion} from '../src/smart-import-adapter.js';
 import {smartImportFlightResultToSuggestions} from '../src/flight-import-adapter.js';
 import {smartImportInsuranceResultToSuggestion} from '../src/insurance-import-adapter.js';
 import {smartImportTransportResultToSuggestion} from '../src/transport-import-adapter.js';
@@ -167,6 +167,25 @@ test('the quick-access tiles of Today are separated from their heading by the sa
   const css=read('../src/styles.css'),v4=read('../src/v4.css');
   assert(v4.includes('.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}'),'the tiles are .65rem apart, in both directions');
   assert(css.includes('.quick-head+.quick-grid{margin-top:.65rem}'),'and .65rem below the heading row');
+});
+test('QA finding (a real Chatrium voucher): an amount payable directly at the hotel is never the booking price; real totals and the prompt rule are kept',()=>{
+  // what the voucher shows: "Booked and Payable by Island Haven Co., Ltd." (an agency voucher, no total) and one amount: "3rd child payment directly at the hotel 1,000 THB for Bed and breakfast"
+  const voucher=[field('check_in_date','2027-01-23'),field('check_out_date','2027-01-26'),field('confirmation_number','559506702'),
+    {...field('amount','1,000'),label:'3rd child payment',evidence:'3rd child payment directly at the hotel 1,000 THB for Bed and breakfast'},field('currency','THB')];
+  const read=smartImportResultToSuggestion(hotelResult(voucher),source).proposed;
+  assert.equal(read.details.amount,'','the child fee is not the price');assert.equal(read.details.currency,'','and the currency goes with it');
+  assert(/3rd child payment/.test(read.notes)&&/1,000/.test(read.notes),'it is kept as a note, as any other unmapped field');
+  assert(smartImportResultToSuggestion(hotelResult(voucher.map(entry=>entry.key==='amount'?{...entry,label:'Payable at hotel',evidence:'1,000 THB'}:entry)),source).proposed.details.amount==='','a label alone is enough');
+  assert.equal(smartImportResultToSuggestion(hotelResult([...base,{...field('amount','4,906'),evidence:'Rate per night 4,906 THB'},field('currency','THB')]),source).proposed.details.amount,'','a per-night rate is not the total');
+  assert.equal(smartImportResultToSuggestion(hotelResult([...base,{...field('amount','City tax 150'),evidence:'City tax payable on arrival'},field('currency','THB')]),source).proposed.details.amount,'');
+  assert.equal(smartImportResultToSuggestion(hotelResult([...base,{...field('amount','3,000'),evidence:'Deposit 3,000 THB'},field('currency','THB')]),source).proposed.details.amount,'','a deposit is not the total');
+  // a real total still reads, including one that mentions a deposit or taxes
+  for(const evidence of ['Total price: 14,720.00 THB (taxes included)','Grand total 14,720 THB, including deposit paid','סה"כ לתשלום 14,720 THB']){
+    const priced=smartImportResultToSuggestion(hotelResult([...base,{...field('amount','14720'),evidence},field('currency','THB')]),source).proposed;
+    assert.equal(priced.details.amount,'14720',evidence);assert.equal(priced.details.currency,'THB');
+  }
+  assert(!isOnSiteOrPartialAmount({label:'Total amount',evidence:'Total price for 3 nights incl. taxes'})&&isOnSiteOrPartialAmount({label:'Extra bed',rawValue:'500'})&&isOnSiteOrPartialAmount({evidence:'ישירות במלון 1,000'}),'the classifier');
+  for(const phrase of ['directly at the hotel','3rd child payment','city or tourism tax','"booked and payable by"','usually shows NO price at all','payable_at_hotel'])assert(systemPrompt.includes(phrase),'the hotel prompt says: '+phrase);
 });
 test('the version is 0.9.5.5 and the suite is registered; no rules change',()=>{
   assert.equal(pkg.version,'0.9.5.5');assert(pkg.scripts.test.includes('node tests/beta-0-9-5-5.mjs'));
