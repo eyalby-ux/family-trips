@@ -1,0 +1,30 @@
+# Beta 0.9.5.5 — QA brief (Expense Tracking Phase 2: a price on every item type)
+
+**Build to test:** **`0.9.5.5-a5b002a9`** on https://qa--familytripz.netlify.app (Settings → אודות shows `0.9.5.5`; if the title still says an older version, unregister the service worker, clear the cache and reload). `qa` only. **Production runs `0.9.5.4-ab73044d`** and must not be touched. **Do not run git in the checkout.** Read first: `IMPLEMENTATION_REPORT_0_9_5_5.md` (what was built, how the Smart Import function was deployed, the Hebrew). This build **changes the Smart Import server function** (it is on the `qa` deploy only): the Smart Import checks (items 7–9) need **real documents** that show a price.
+
+## What the feature is
+Every item type can now carry a **price** (Flight, Hotel, Insurance, Restaurant and Activity join Transport): it counts in עלות הטיול. A price can optionally say **who paid**: then it counts like an expense in that person's "שולם" and in the balances; with nobody named it stays under "ללא משלם" and out of the balances. A hotel's price is the **total for the stay** and its page adds "≈ … ללילה". Smart Import now reads the price from hotel, flight and insurance bookings too.
+
+## Test data ("QA ציר זמן · 45 ימים", hero ₪9,045.1)
+A priced hotel paid by one person (**Bangkok Riverside**, THB 8,000, מיכל); a priced flight with no payer (**"טיסה פנימית: צ׳יאנג מאי → בנגקוק"**, ₪600); an insurance policy with a price (**"ביטוח נסיעות משפחתי"**, ₪420, דני); a restaurant with a price (**"ארוחת ערב בצ׳יאנג מאי"**, $60, נועה and איתי). The first flight ("טיסה לבנגקוק") keeps its linked ₪3,200 expense and has **no** price of its own.
+
+## To test (phone, 375 px if you can)
+1. **The price on every type.** Add a new item of each type from "+" → "ידני" (Flight, Hotel, Insurance, Restaurant, Attraction/Activity, Transport) and edit an existing one: a **"מחיר" group** (amount and currency, ₪ and the trip's currencies) with an optional **"מי שילם (לא חובה)"** (the active participants as checkboxes, none ticked by default). Save: the item page's "פרטים נוספים" (open it) shows a **"מחיר"** row and the "עלויות" card shows **"מחיר הפריט"**; עלות הטיול includes it in its domain (לינה, טיסות, ביטוח, אוכל, …). Try 0, text and a decimal comma (`79,90`): refused or read as 79.90. **Clear the amount**: the price, its payers and its cost go. A contact or a shopping place has no price group. Switch the type while the form is open: what you typed stays.
+2. **A hotel's price.** Open **Bangkok Riverside**: "מחיר 8000 THB", and under it **"≈ THB 800 ללילה"** (ten nights); "שולם ע״י מיכל". Give a hotel a one-night stay or no check-out date: **no** nightly line. Insurance: the price is what the policy cost; "סכום ביטוח" (coverage) stays untouched.
+3. **"מי שילם" counts like an expense.** עלות הטיול → משתתף: מיכל's "שולם" includes her ₪880 for the hotel; tap her: the hotel is listed under **"שולם"** tagged **"מחיר הפריט"** (opens the hotel); the balances (the bars) follow and add up to zero. **"ללא משלם · מחירי פריטים"** holds only the prices with nobody named (the train, the ₪600 flight): amount and "לא נכלל ביתרות"; those two are named under a person's balance card. Name a payer on the ₪600 flight: it moves out of "ללא משלם" into that person's "שולם" and the balances. Two payers split equally.
+4. **A participant named only as a payer of an item price cannot be deleted** (Settings → משתתפים: the bin is blocked; "השבתה" works).
+5. **No duplicate check.** Log a cost as an expense linked to a hotel **and** type the hotel's price: the "עלויות" card shows "מחיר הפריט" and "הוצאות מקושרות" and "סה״כ לפריט"; deleting the duplicate is the family's job.
+6. **Regression.** The expense form, the dashboard and its modes, the balance bars and transfers, receipts, Transport's price field and an Activity's other "פרטים נוספים" rows, the timeline, the currency settings.
+7. **Smart Import — hotel.** Import a **real hotel confirmation that shows a total price**: the review screen shows a **"מחיר"** group with the booking total and its currency (taxes and fees included only when the document gives such a total; **never a per-night rate**); edit it, add "מי שילם" if you like, approve: the item has the price, and the notes do **not** repeat it. A confirmation with **no price**: the group is empty.
+8. **Smart Import — flight.** Import a **real flight booking with a price**: the review of the **first** leg shows the booking total (all passengers together), the other legs show **none** (no double counting). A booking with no price: empty.
+9. **Smart Import — insurance.** Import a **real policy that shows a premium and a coverage amount**: the price is the **premium**, never the coverage amount ("סכום ביטוח" / sum insured stays where it was). A policy with no premium: empty. Also check that an **Activity** and a **Transport** import still fill their price, and that the review screen now shows it too.
+10. **The Editor** (familytriptzs@gmail.com): add, edit and clear a price with a payer on a hotel.
+
+## Please judge
+The look of the price group and the payer checkboxes on the forms (a long participant list), the hotel's nightly line and the "שולם ע״י" row, and **all the new Hebrew**: "מי שילם (לא חובה)", "שולם ע״י", "≈ … ללילה".
+
+## Known limits, do not report as new
+No price on a Contact or a Shopping place. Nothing changes for existing items: a hotel logged as an expense stays an expense. A multi-leg flight booking carries its total on the first leg only. Smart Import never fills "מי שילם". The "פרטים נוספים" section is collapsed until opened; the stored price text is shown as typed ("8000 THB"). A price shows in ₪ only after conversion at the trip's rates; a currency with no rate is named, not guessed.
+
+## Report back
+For each numbered item: pass or fail, the build string, the device and browser, the role (Owner or Editor) and, for a failure, the exact steps and a screenshot. For items 7–9 name the document (type, what price it shows, what the review screen read). List every Hebrew wording you would change. Number new change requests from **C21**.
