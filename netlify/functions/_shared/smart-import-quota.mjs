@@ -84,3 +84,22 @@ export async function writeAudit(record){
 }
 function hash(value){return crypto.createHash('sha256').update(String(value||'')).digest('hex')}
 
+
+// Beta 0.9.6: "21 שאלות" has its own allowance, counted per TRIP (not per account), so every device and Editor of the trip shares it and it never touches the
+// per-account Smart Import / Trivia / Pantomime pool above. Same optimistic-concurrency pattern as consumeDailyQuota; the UTC day is the window.
+// The store is a parameter so the suite can drive the exact compare-and-swap loop with an in-memory store.
+export const tripCounterKey=(prefix,tripId,now=new Date())=>`${prefix}/${now.toISOString().slice(0,10)}/${hash(tripId)}`;
+export async function readCounterIn(blobStore,key){return Number((await blobStore.get(key,{type:'json'}))?.count||0)}
+export async function consumeCounterIn(blobStore,key,limit,code,message){
+  for(let attempt=0;attempt<10;attempt+=1){
+    const existing=await blobStore.getWithMetadata(key,{type:'json'});
+    const current=Number(existing?.data?.count||0);
+    if(current>=limit)throw httpError(429,code,message);
+    const next={count:current+1,limit,updatedAt:new Date().toISOString()};
+    const result=existing?await blobStore.setJSON(key,next,{onlyIfMatch:existing.etag}):await blobStore.setJSON(key,next,{onlyIfNew:true});
+    if(result.modified)return next;
+  }
+  throw httpError(503,'quota_check_conflict','Could not confirm the game allowance due to concurrent requests. Please try again.');
+}
+export const readTripCounter=(prefix,tripId)=>readCounterIn(store(),tripCounterKey(prefix,tripId));
+export const consumeTripCounter=(prefix,tripId,limit,code,message)=>consumeCounterIn(store(),tripCounterKey(prefix,tripId),limit,code,message);

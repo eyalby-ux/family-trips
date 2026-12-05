@@ -243,8 +243,8 @@ test('P91-F1 (PO-approved design): "מועדפים" a star, "10 דקות" a cloc
 test('P91-P2 (PO decision): "20 שאלות" and "מי אני?" are ONE game -- the catalog has one row; a saved "מי אני?" is removed and its favourite star carries over',()=>{
   assert(!BUILTIN_GAMES.some(game=>game.id==='game-who-am-i'),'no separate "מי אני?" any more');
   const merged=BUILTIN_GAMES.find(game=>game.id==='game-20-questions');
-  assert.equal(merged.title,'20 שאלות');
-  assert(merged.instructions.includes('אדם, דמות, מקום או חפץ')&&merged.instructions.includes('עד 20 שאלות, או עד שמישהו מנחש'),'one rule text covering a person, a character, a place or a thing');
+  assert.equal(merged.title,'21 שאלות');
+  assert(merged.instructions.includes('21 שאלות של כן ולא'),'0.9.6: the card text describes the game the app now runs');
   assert.equal(merged.onTheGo,true);
   const before={games:[{id:'game-20-questions',title:'20 שאלות',instructions:'בוחרים אדם, מקום או חפץ. האחרים שואלים עד 20 שאלות כן/לא.',favorite:false},{id:'game-who-am-i',title:'מי אני?',favorite:true},{id:'game-road-story',title:'סיפור בהמשכים',favorite:false}],trip:{id:'t1'},items:[]};
   normalizeOperationalState(before);

@@ -5,7 +5,9 @@ import {syncBaseline,availableTimelineModes,backfillTripDates,currentOperational
 import {COUNTER_ABOVE,arrowKeyTarget,carouselSlots,participantLayout,positionIndicator} from './participant-carousel.js';
 import {normalizeProposalLifecycle,rejectProposal} from './proposal-lifecycle.js';
 import {GAME_FILTERS,PANTOMIME_ID,REMIND_ME_ID,REMIND_ME_MODES,TRIVIA_ID,applyRemindMeResult,chooseRemindMeMode,remindMeHistory,remindMeSuggestion,PANTOMIME_MAX_ROUNDS,TRIVIA_QUESTION_COUNTS,capHistory,clampQuestionCount,clampRounds,gamePlayers,songSearchLinks,triviaSummaryLine,pantomimeActor,pantomimePlayers,pantomimeSummaryLine,pantomimeBuildCount,pantomimeTurns,gameBuildGate,newPantomimeDeck,newPantomimeState,pantomimeFinished,pantomimeNext,pantomimePhrase,pantomimePlayable,filterGames,gamePrimaryAction,newTriviaDeck,newTriviaState,readMoreUrl,toggleCorrect,triviaBuildGate,triviaFinished,triviaNext,triviaQuestion,triviaTally,triviaWinners} from './games.js';
-import {generatePantomime,generateRemindMeStart,generateTrivia} from './game-content-client.js';
+import {answerQuestion,checkGuess,generatePantomime,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
+import {CUSTOM_KEY,SPEECH_LANG,TWENTY_ONE_ID,addAnswer,addGuess,addMark,giveUp,inProgress,isOver,newSession as newTwentyOneSession,normalizeTwentyOne,recentSecrets,recordLine,recordOutcome,rememberSecret,resolveCategory,setSecret,speechSupported,startPlaying,undoLastMark} from './twenty-one.js';
+import {effectiveMode,twentyOneScreen} from './twenty-one-view.js';
 import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,foundCount,freshCompletions,pendingPhotos,pruneCelebrated,syncPendingPhotos} from './bingo.js';
@@ -469,6 +471,14 @@ Object.assign(TABLER,{
   camera:'<path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"/><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>',
   beach:'<path d="M4 12a8 8 0 0 1 16 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>',
   coin:'<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M14.8 9a2 3 0 0 0 -2.8 -1h-.1a2.81 2.81 0 0 0 0 5.6h.2a2.81 2.81 0 0 1 0 5.6h-.1a2 3 0 0 1 -2.8 -1"/><path d="M12 7v1m0 8v1"/>',
+  wand:'<path d="M4 20L15 9"/><path d="M17 3v4M15 5h4"/><path d="M20 10v2M19 11h2"/><path d="M8 4v2M7 5h2"/>',
+  bolt:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+  book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/>',
+  fish:'<path d="M3 12c3-4 7-5 11-3l4-3v12l-4-3c-4 2-8 1-11-3z"/><circle cx="8" cy="11" r="0.8"/>',
+  apple:'<path d="M12 7c-4-2-8 1-7 6 1 5 4 8 7 7 3 1 6-2 7-7 1-5-3-8-7-6z"/><path d="M12 7c0-2 1-3 3-4"/>',
+  rainbow:'<path d="M3 18a9 9 0 0118 0"/><path d="M6.5 18a5.5 5.5 0 0111 0"/><path d="M10 18a2 2 0 014 0"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   city:'<path d="M3 21h18"/><path d="M5 21v-14l8 -4v18"/><path d="M19 21v-10l-6 -4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/>',
 });
 const tabler=name=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${TABLER[name]}</svg>`;
@@ -901,6 +911,7 @@ function gameView(){
   if(game.id===PANTOMIME_ID)return pantomimeView(game);
   if(game.id===REMIND_ME_ID)return remindMeView(game);
   if(game.id===BINGO_ID)return bingoView(game);
+  if(game.id===TWENTY_ONE_ID)return twentyOneView(game);
   const fact=(label,value)=>value?`<div class="fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
   return `<section class="card">${backRow('games','','',`${tabler('dice')} ${esc(game.title)}`)}<p class="game-description">${esc(game.instructions)}</p><dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl><button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button></section>`;
 }
@@ -958,6 +969,155 @@ async function buildTrivia(gameId){
     notify(result.shortBy>0?`נבנו ${deck.length} שאלות חדשות — חומר חדש ליעד הזה מתחיל להיגמר`:'הטריוויה מוכנה',result.shortBy>0?5000:2600);
   }catch(error){triviaBuilding=null;render();notify(error.message||'בניית הטריוויה נכשלה.',6000)}
 }
+// ---- Beta 0.9.6: 21 שאלות. The pure rules are in twenty-one.js, the screens in twenty-one-view.js; this is the glue -- the screen-only state, the server calls and the clicks.
+// One game is ONE `session` saved on the built-in game's record (game.twentyOne.session), so it resumes after closing the app, on any device. Not saved: the screen state below.
+const tqUi={draft:{mode:'app',choice:'',custom:'',hostId:''},input:'',guessing:false,busy:'',pendingText:'',listening:false,secretShown:false,showHistory:false,ownSecret:'',endSecret:''};
+let tqRecognition=null;
+const tqGame=()=>state.games.find(candidate=>candidate.id===TWENTY_ONE_ID);
+const tqData=game=>normalizeTwentyOne(game?.twentyOne);
+const tqActive=()=>state.participants.filter(person=>person.active!==false);
+const tqSpeech=()=>speechSupported(window);
+function twentyOneView(game){
+  const data=tqData(game);
+  return twentyOneScreen({esc,tabler,top:(title,action)=>backRow('games','','',title,action),game,data,session:data.session,playing:gamePlaying===game.id,participants:tqActive(),online:navigator.onLine,speech:tqSpeech(),ui:tqUi});
+}
+function tqStopMic(){if(tqRecognition){try{tqRecognition.abort()}catch{}tqRecognition=null}tqUi.listening=false}
+function tqResetScreen(){tqStopMic();Object.assign(tqUi,{input:'',guessing:false,busy:'',pendingText:'',secretShown:false,showHistory:false,ownSecret:'',endSecret:''})}
+// after a render of a playing screen: newest question in view, and the keyboard field ready for the next one
+function tqAfterRender(focusId){
+  requestAnimationFrame(()=>{
+    const list=document.querySelector('#tq-list');if(list)list.scrollTop=list.scrollHeight;
+    const field=focusId&&document.getElementById(focusId);if(field&&!field.disabled){field.focus();const end=field.value.length;try{field.setSelectionRange(end,end)}catch{}}
+  });
+}
+// Saves a changed session. When it has just ended, the family record is settled once (and stays on the session so a reload shows the same screen) and a win celebrates.
+function tqApply(session,focusId){
+  const game=tqGame();if(!game)return;
+  let data=tqData(game);const wasOver=isOver(data.session);
+  if(isOver(session)&&!session.recordText){const result=recordOutcome(data,session);data=result.data;session={...session,recordOutcome:result.outcome,recordText:recordLine(result.outcome,result.best)}}
+  game.twentyOne={...data,session};save();render();tqAfterRender(focusId);
+  if(!wasOver&&session.status==='won')fireWinner({name:session.secret||'ניצחתם!',caption:'ניצחתם!',big:true,times:WINNER_REPEATS});
+}
+const tqHistory=session=>(session.entries||[]).filter(entry=>entry.counted&&entry.type!=='mark').map(entry=>entry.type==='guess'?{q:`ניחוש: ${entry.text}`,a:'wrong'}:{q:entry.text,a:entry.answer});
+// A new game (the game page's start, or "משחק נוסף"). The app's AI picks the secret when "האפליקציה עונה" (it needs the connection) and, for "משתתף עונה", whenever there is one;
+// offline the participant chooses alone and nothing is asked of the AI.
+async function tqBegin({mode,category,hostId}){
+  const game=tqGame();if(!game||tqUi.busy)return;
+  let secret='',line='',source='own';
+  if(mode==='app'||navigator.onLine){
+    tqUi.busy=mode==='app'?'האפליקציה בוחרת סוד…':'בוחרים סוד…';render();
+    try{const pick=await pickSecret({trip:state.trip,category:category.label,recent:recentSecrets(tqData(tqGame()),category.key)});secret=pick.secret;line=pick.line||'';source='ai'}
+    catch(error){
+      tqUi.busy='';
+      if(mode==='app'||['unsuitable_category','game_allowance_exceeded'].includes(error.code)){render();notify(error.message,5000);return}
+      notify('לא הצלחנו לבחור סוד — אפשר לחשוב על משהו לבד.',4500);
+    }
+    tqUi.busy='';
+  }
+  const live=tqGame();let data=tqData(live);
+  if(source==='ai')data=rememberSecret(data,category.key,secret);
+  tqResetScreen();
+  live.twentyOne={...data,session:newTwentyOneSession({mode,category,hostId,secret,line,source})};
+  gamePlaying=live.id;save();render();tqAfterRender(mode==='app'?'tq-ask':'');
+}
+function tqStart(){
+  const game=tqGame();if(!game||tqUi.busy)return;
+  const draft=tqUi.draft,mode=effectiveMode(draft,navigator.onLine),category=resolveCategory(draft.choice,draft.custom);
+  if(!category){notify(draft.choice===CUSTOM_KEY?'כתבו איזו קטגוריה תרצו.':'בחרו קטגוריה.');return}
+  const host=mode==='person'?tqActive().find(person=>person.id===draft.hostId):null;
+  if(mode==='person'&&!host){notify('בחרו מי עונה.');return}
+  if(inProgress(tqData(game).session)&&!confirm('יש משחק 21 שאלות באמצע. לוותר עליו ולהתחיל משחק חדש?'))return;
+  tqBegin({mode,category,hostId:host?.id||''});
+}
+async function tqOtherSecret(){
+  const game=tqGame(),session=tqData(game).session;
+  if(!session||session.status!=='private'||session.source!=='ai'||tqUi.busy)return;
+  if(!navigator.onLine){notify('סוד אחר דורש חיבור לאינטרנט.');return}
+  tqUi.busy='בוחרים סוד אחר…';render();
+  try{
+    const pick=await pickSecret({trip:state.trip,category:session.category.label,recent:recentSecrets(tqData(game),session.category.key)});
+    tqUi.busy='';const live=tqGame(),data=rememberSecret(tqData(live),session.category.key,pick.secret);
+    live.twentyOne={...data,session:setSecret(data.session,pick.secret,pick.line||'')};save();render();
+  }catch(error){tqUi.busy='';render();notify(error.message,5000)}
+}
+async function tqSend(){
+  const text=tqUi.input.trim(),session=tqData(tqGame()).session;
+  if(!text||tqUi.busy||session?.status!=='playing'||session.mode!=='app')return;
+  tqUi.busy='…';tqUi.pendingText=text;render();tqAfterRender();
+  try{
+    const result=await answerQuestion({trip:state.trip,category:session.category.label,secret:session.secret,question:text,history:tqHistory(session)});
+    tqUi.busy='';tqUi.pendingText='';tqUi.input='';
+    tqApply(addAnswer(tqData(tqGame()).session,text,result.verdict),'tq-ask');
+  }catch(error){tqUi.busy='';tqUi.pendingText='';render();notify(error.message,5000);tqAfterRender('tq-ask')}
+}
+async function tqGuessSend(){
+  const text=tqUi.input.trim(),session=tqData(tqGame()).session;
+  if(!text||tqUi.busy||session?.status!=='playing'||session.mode!=='app')return;
+  tqUi.busy='…';render();
+  try{
+    const result=await checkGuess({trip:state.trip,category:session.category.label,secret:session.secret,guess:text});
+    tqUi.busy='';tqUi.input='';tqUi.guessing=false;
+    tqApply(addGuess(tqData(tqGame()).session,text,result.correct===true),'tq-ask');
+  }catch(error){tqUi.busy='';render();notify(error.message,5000);tqAfterRender('tq-guess')}
+}
+// The microphone: the phone's own speech-to-text (Hebrew) fills the box; the family reads it and presses שליחה. Where there is no recognition the button is not drawn.
+function tqToggleMic(){
+  if(tqRecognition){tqRecognition.stop();return}
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition||tqUi.busy)return;
+  const recognition=new Recognition();recognition.lang=SPEECH_LANG;recognition.interimResults=false;recognition.maxAlternatives=1;
+  recognition.onresult=event=>{const said=Array.from(event.results).map(result=>result[0]?.transcript||'').join(' ').trim();if(said)tqUi.input=said};
+  recognition.onerror=event=>{
+    tqRecognition=null;tqUi.listening=false;
+    if(event.error==='not-allowed'||event.error==='service-not-allowed')notify('אין הרשאה למיקרופון. אפשר להקליד את השאלה.',4500);
+    else if(event.error!=='no-speech'&&event.error!=='aborted')notify('לא הצלחנו לשמוע. נסו שוב או הקלידו.',3500);
+    render();
+  };
+  recognition.onend=()=>{tqRecognition=null;tqUi.listening=false;render();tqAfterRender('tq-ask')};
+  tqRecognition=recognition;tqUi.listening=true;
+  try{recognition.start()}catch{tqRecognition=null;tqUi.listening=false;notify('לא ניתן להפעיל את המיקרופון. אפשר להקליד.',3500)}
+  render();
+}
+function tqSaveOwnSecret(session){return tqUi.ownSecret.trim()?setSecret(session,tqUi.ownSecret,''):session}
+function tqAction(action,button){
+  const game=tqGame();if(!game)return;
+  const data=tqData(game),session=data.session,draft=tqUi.draft;
+  if(action==='tq-mode'){if(button.dataset.mode==='app'&&!navigator.onLine){notify('האפליקציה עונה רק כשיש חיבור — אפשר לשחק עם משתתף שעונה.',4000);return}draft.mode=button.dataset.mode;render()}
+  else if(action==='tq-cat'){draft.choice=button.dataset.cat;render();if(draft.choice===CUSTOM_KEY)tqAfterRender('tq-custom');else if(effectiveMode(draft,navigator.onLine)==='app')tqStart()}
+  else if(action==='tq-cat-clear'){draft.choice='';render()}
+  else if(action==='tq-host'){draft.hostId=button.dataset.id;render()}
+  else if(action==='tq-start')tqStart();
+  else if(action==='tq-resume'){if(inProgress(session)){tqResetScreen();gamePlaying=game.id;render();tqAfterRender(session.mode==='app'?'tq-ask':'')}}
+  else if(action==='tq-exit'){tqResetScreen();gamePlaying=null;render()}
+  else if(action==='tq-begin'){if(session?.status==='private')tqApply(startPlaying(tqSaveOwnSecret(session)))}
+  else if(action==='tq-other-secret')tqOtherSecret();
+  else if(action==='tq-show-secret'){tqUi.secretShown=true;render()}
+  else if(action==='tq-hide'){if(session?.status==='playing'&&session.source==='own'&&tqUi.ownSecret.trim())game.twentyOne={...data,session:tqSaveOwnSecret(session)};tqUi.secretShown=false;save();render()}
+  else if(action==='tq-send')tqSend();
+  else if(action==='tq-mic')tqToggleMic();
+  else if(action==='tq-guess-open'){tqUi.guessing=true;tqUi.input='';tqStopMic();render();tqAfterRender('tq-guess')}
+  else if(action==='tq-guess-cancel'){tqUi.guessing=false;tqUi.input='';render();tqAfterRender('tq-ask')}
+  else if(action==='tq-guess-send')tqGuessSend();
+  else if(action==='tq-mark')tqApply(addMark(session,button.dataset.answer));
+  else if(action==='tq-undo')tqApply(undoLastMark(session));
+  else if(action==='tq-right')tqApply(addGuess(session,'',true));
+  else if(action==='tq-wrong')tqApply(addGuess(session,'',false));
+  else if(action==='tq-giveup'){if(session?.status==='playing'&&confirm('לוותר ולחשוף את הסוד?'))tqApply(giveUp(session))}
+  else if(action==='tq-history'){tqUi.showHistory=!tqUi.showHistory;render()}
+  else if(action==='tq-save-secret'){if(session&&tqUi.endSecret.trim()){game.twentyOne={...data,session:setSecret(session,tqUi.endSecret,'')};save();render()}}
+  else if(action==='tq-again'){if(session)tqBegin({mode:session.mode,category:session.category,hostId:session.hostId})}
+  else if(action==='tq-other-cat'){tqResetScreen();game.twentyOne={...data,session:null};draft.choice='';gamePlaying=null;save();render()}
+}
+addEventListener('input',event=>{
+  const field=event.target.closest?.('[data-tq-input]');if(!field)return;
+  const kind=field.dataset.tqInput;
+  if(kind==='custom')tqUi.draft.custom=field.value;else if(kind==='own')tqUi.ownSecret=field.value;else if(kind==='end')tqUi.endSecret=field.value;else tqUi.input=field.value;
+});
+addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.isComposing)return;
+  const field=event.target.closest?.('[data-tq-input]');if(!field)return;
+  const kind=field.dataset.tqInput;
+  if(kind==='ask'){event.preventDefault();tqSend()}else if(kind==='guess'){event.preventDefault();tqGuessSend()}else if(kind==='custom'){event.preventDefault();tqStart()}
+});
 // Beta 0.9.2: Bingo ("בינגו לפי מקום"). Six location themes; every participant has their own shuffled 4x4 board per theme and finds a spot by photographing it.
 // OFFLINE: a photo is saved on the device first (local-photos.js) and the cell is found at once; it is uploaded to Storage when there is a connection
 // (`pending` marks one that is not up yet). Photos are shown from the device copy, else downloaded with downloadAttachment() (getBytes), never getDownloadURL() --
@@ -3267,6 +3427,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='pantomime-exit'){gamePlaying=null;render()}
   else if(action==='game-start'&&button.dataset.id===PANTOMIME_ID){const game=state.games.find(x=>x.id===PANTOMIME_ID);if(game?.deck?.length&&pantomimePlayable(pantomimePlayerList(game))){game.started=true;gamePlaying=PANTOMIME_ID;pantomimeOpenRound();save();render()}}
   else if(action==='game-start'&&button.dataset.id===TRIVIA_ID){const game=state.games.find(x=>x.id===TRIVIA_ID);if(game?.deck?.length){game.started=true;gamePlaying=TRIVIA_ID;triviaRevealed=false;triviaMarked=[];save();render()}}
+  else if(action.startsWith('tq-'))tqAction(action,button);
   else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){game.activeTheme=button.dataset.theme;save();render()}}
   else if(action==='bingo-exit'){gamePlaying=null;closeBingoViewer();render()}
   else if(action==='bingo-participant')selectParticipant(button.closest('[data-carousel]'),button.dataset.participant);

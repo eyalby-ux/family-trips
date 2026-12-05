@@ -5,7 +5,8 @@
 import crypto from 'node:crypto';
 import OpenAI from 'openai';
 import {authorize,httpError} from './_shared/smart-import-auth.mjs';
-import {consumeDailyQuota,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
+import {consumeDailyQuota,consumeTripCounter,readTripCounter,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
+import {ANSWER_CALLS_PER_DAY,TWENTY_ONE_OPERATIONS,gameDailyLimit,runTwentyOne} from './_shared/twenty-one.mjs';
 import {REMIND_ME_MODES,cleanStartHistory,extractRemindMe,remindMeInstruction,remindMeSchema,remindMeSystemPrompt,PANTOMIME_COUNT,PANTOMIME_FIELDS,TRIVIA_COUNT,TRIVIA_FIELDS,buildPantomimeContext,buildTripContext,clampCount,cleanHistory,generateWithRepeatGuard,pantomimeAccept,pantomimeInstruction,pantomimeSchema,pantomimeSystemPrompt,triviaInstruction,triviaSchema,triviaSystemPrompt} from './_shared/game-content.mjs';
 
 const MODEL='gpt-5.6-luna';
@@ -20,6 +21,8 @@ export default async function handler(request){
   try{
     const user=await authorize(request);const body=await request.json();const tripId=String(body.tripId||'').trim();if(!tripId)throw httpError(400,'invalid_trip','tripId is required.');
     audit={...audit,userEmailHash:user.emailHash,tripId,sourceKind:body.operation};
+    // 0.9.6: 21 שאלות -- its own per-trip allowance (a game = one secret picked), NOT the per-account pool below
+    if(TWENTY_ONE_OPERATIONS.includes(body.operation))return await twentyOne(body,user,tripId,audit,started);
     // 0.9.3: מזכיר לי's smart start is one suggestion for ONE mode (word or song) -- a single call, no deck, no dedup guard
     const remindMe=body.operation==='generate_remind_me_start';
     if(remindMe&&!REMIND_ME_MODES.includes(body.mode))throw httpError(400,'invalid_mode','mode must be word or song.');
@@ -43,6 +46,23 @@ export default async function handler(request){
     const latencyMs=Date.now()-started;audit={...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))};await writeAudit(audit);
     return json({[kind.listKey]:result.items,shortBy:result.shortBy,calls:result.calls,latencyMs,quota:{remaining:Math.max(0,quota.limit-quota.count),limit:quota.limit}},200);
   }catch(error){audit={...audit,status:error.code||'failed',latencyMs:Date.now()-started};if(audit.userEmailHash)await writeAudit(audit).catch(()=>{});console.error('FamilyTrips game content failed',{code:error?.code||'',message:String(error?.message||error)});return json({error:error?.code||'game_content_failed',message:Number(error?.status)>=500||!error?.status?'Game content could not be generated.':String(error.message)},Number(error?.status)||500)}
+}
+// ---- Beta 0.9.6: 21 שאלות. A small, fast model call per step (the model is the same small one as above, reasoning kept low and the answers capped at 200 tokens). The rules live in
+// _shared/twenty-one.mjs (runTwentyOne); this only wires the real model, the per-TRIP counters and the audit log around them. ----
+async function twentyOne(body,user,tripId,audit,started){
+  await registerOrVerifyTrip(tripId,user);
+  const limit=gameDailyLimit(Netlify.env.get('FAMILYTRIPS_GAME_DAILY_LIMIT'));
+  let usage={inputTokens:0,outputTokens:0};
+  const callModel=async(step,text)=>{
+    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:step.maxTokens,input:[{role:'system',content:step.systemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:step.name,strict:true,schema:step.schema}}});
+    usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
+    return JSON.parse(response.output_text);
+  };
+  const allowance={limit,used:()=>readTripCounter('gamequota',tripId),consumeGame:()=>consumeTripCounter('gamequota',tripId,limit,'game_allowance_exceeded','The trip has used its games for today.'),consumeCall:()=>consumeTripCounter('gamecalls',tripId,ANSWER_CALLS_PER_DAY,'game_calls_exceeded','Too many game calls today.')};
+  const payload=await runTwentyOne({body,callModel,allowance});
+  const latencyMs=Date.now()-started;
+  await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
+  return json({...payload,latencyMs},200);
 }
 export const config={path:'/api/familytrips-game-content',method:'POST'};
 function json(value,status){return Response.json(value,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}})}

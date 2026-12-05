@@ -6,15 +6,18 @@ const OLD_GUESS_MOMENTS_INSTRUCTIONS='כל משתתף כותב משפטים קצ
 const GUESS_MOMENTS_INSTRUCTIONS='כל משתתף כותב משפטים קצרים על רגעים מהטיול — דברים שקרו, מקומות יפים, רגעים מצחיקים. מתחלקים לשתי קבוצות.\nסיבוב אחד - לתאר את המשפט ללא שימוש במילים הספציפיות\nסיבוב שני - תיאור המשפט במילה אחת בלבד';
 const PANTOMIME_INSTRUCTIONS='ביטויים על מקומות, תרבות וחיי היומיום ביעד, לחיקוי בלי מילים ובלי קול — נבנים במיוחד בשביל הטיול. מתאים לכל המשפחה כשכולם נמצאים יחד.';
 const TRIVIA_INSTRUCTIONS='שאלות על מקומות, תרבות וחיי היומיום ביעד, שנבנות במיוחד בשביל הטיול — כולל המלונות והפעילויות שכבר הוספתם. מתאים לכל המשפחה, כולל הקטנים.';
-const TWENTY_QUESTIONS_INSTRUCTIONS='אדם אחד בוחר אדם, דמות, מקום או חפץ. האחרים שואלים שאלות כן/לא — עד 20 שאלות, או עד שמישהו מנחש.';
+const OLD_TWENTY_QUESTIONS_INSTRUCTIONS='אדם אחד בוחר אדם, דמות, מקום או חפץ. האחרים שואלים שאלות כן/לא — עד 20 שאלות, או עד שמישהו מנחש.';
+// 0.9.6: the built-in game is now "21 שאלות" and the app runs it -- the card text describes the game, not a free-form rule sheet.
+const TWENTY_ONE_INSTRUCTIONS='האפליקציה בוחרת משהו בסוד. יש לכם 21 שאלות של כן ולא כדי לגלות מה זה.';
 const OLD_20Q_INSTRUCTIONS='בוחרים אדם, מקום או חפץ. האחרים שואלים עד 20 שאלות כן/לא.';
 const OLD_TRIVIA_TITLE='טריוויה תאילנד',OLD_TRIVIA_INSTRUCTIONS='כל משתתף שואל שאלה על תאילנד. נקודה על תשובה ונקודה נוספת על עובדה מעניינת.';
 import {BINGO_THEMES,BINGO_THEME_KEYS} from './bingo.js';
+import {emptyTwentyOne,normalizeTwentyOne} from './twenty-one.js';
 // onTheGo: playable in the car / on the move with no setup (the "בנסיעה" filter, design spec S6).
 export const BUILTIN_GAMES=[
   {id:'game-road-story',onTheGo:true,title:'סיפור בהמשכים',instructions:'כל אחד מוסיף משפט אחד. אסור לבטל פרט שכבר נאמר.',items:'ללא ציוד',participants:'כל המשפחה',duration:'15–30 דקות'},
   // 0.9.1 (P91-P2, PO decision): "20 שאלות" and "מי אני?" were the same game -- one person chooses, the others ask yes/no questions. One game now: this one.
-  {id:'game-20-questions',onTheGo:true,title:'20 שאלות',instructions:TWENTY_QUESTIONS_INSTRUCTIONS,items:'ללא ציוד',participants:'3 ומעלה',duration:'10–20 דקות'},
+  {id:'game-20-questions',onTheGo:true,interactive:true,title:'21 שאלות',instructions:TWENTY_ONE_INSTRUCTIONS,twentyOne:emptyTwentyOne(),items:'ללא ציוד',participants:'3 ומעלה',duration:'10–20 דקות'},
   // 0.9.2: Bingo -- six location themes, a 4x4 photo board per participant per theme. The id stays (saved state is keyed by it); the title is place-neutral.
   {id:'game-airport-bingo',interactive:true,title:'בינגו לפי מקום',instructions:BINGO_INSTRUCTIONS,items:'טלפון עם מצלמה',participants:'2 ומעלה',duration:'15 דקות',playerIds:[],themes:BINGO_THEMES,activeTheme:'',boards:{},celebratedLines:{}},
   // 0.9.1: an AI-built deck per trip. The id stays (saved state is keyed by it); the title is destination-neutral.
@@ -128,7 +131,13 @@ export function backfillBuiltinGames(games){
     // 0.9.4 (P94-P7): the PO's two round lines replace the first draft on a trip that already holds the game
     if(game.id==='game-guess-moments'&&game.instructions===OLD_GUESS_MOMENTS_INSTRUCTIONS)game.instructions=GUESS_MOMENTS_INSTRUCTIONS;
     if(game.id==='game-remind-me'&&game.instructions===OLD_REMIND_ME_INSTRUCTIONS)game.instructions=REMIND_ME_INSTRUCTIONS;
-    if(game.id==='game-20-questions'&&(!game.instructions||game.instructions===OLD_20Q_INSTRUCTIONS))game.instructions=TWENTY_QUESTIONS_INSTRUCTIONS;
+    // 0.9.6: renamed "21 שאלות" and made interactive; a family's own rule text is kept, the two earlier defaults are replaced, the saved game / records are completed
+    if(game.id==='game-20-questions'){
+      game.interactive=true;
+      if(!game.title||game.title==='20 שאלות')game.title='21 שאלות';
+      if(!game.instructions||game.instructions===OLD_20Q_INSTRUCTIONS||game.instructions===OLD_TWENTY_QUESTIONS_INSTRUCTIONS)game.instructions=TWENTY_ONE_INSTRUCTIONS;
+      game.twentyOne=normalizeTwentyOne(game.twentyOne);
+    }
     if(game.id!=='game-thailand-trivia')continue;
     game.interactive=true;
     if(!game.title||game.title===OLD_TRIVIA_TITLE)game.title='טריוויה על היעד';

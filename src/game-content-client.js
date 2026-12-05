@@ -23,3 +23,23 @@ async function generateContent(operation,{trip,items,history,mode,count}){
   if(!response.ok)throw new Error(payload.error==='no_destination'?'הוסיפו יעד לטיול כדי לבנות את המשחק.':resolveSmartImportErrorMessage(payload.error,response.status,'הבנייה נכשלה. נסו שוב בעוד רגע.'));
   return payload;
 }
+
+// ---- Beta 0.9.6: 21 שאלות. Three small calls, all through the same endpoint: pick the secret (one of the trip's 5 games a day), answer one question, check one guess. ----
+// Unlike the builders above, these carry no trip context at all -- only the category, and for an answer the secret and the questions so far.
+export class GameError extends Error{constructor(message,code){super(message);this.code=code||''}}
+const GAME_ERRORS={game_allowance_exceeded:'נגמרו המשחקים להיום — נסו מחר',unsuitable_category:'בחרו קטגוריה אחרת',game_calls_exceeded:'נגמרו השאלות שה-AI יכול לענות היום — נסו מחר'};
+async function twentyOneCall(operation,body){
+  const user=auth.currentUser;
+  if(!user)throw new GameError('נדרשת התחברות פעילה כדי לשחק עם האפליקציה.','auth');
+  if(!navigator.onLine)throw new GameError('צריך חיבור לאינטרנט כדי שהאפליקציה תענה.','offline');
+  const tripId=String(body.trip?.id||'').trim();if(!tripId)throw new GameError('לא נמצא טיול פעיל.','trip');
+  const {trip,...rest}=body;
+  const token=await user.getIdToken();
+  const response=await fetch(ENDPOINT,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({operation,tripId,...rest})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new GameError(GAME_ERRORS[payload.error]||resolveSmartImportErrorMessage(payload.error,response.status,'משהו השתבש. נסו שוב בעוד רגע.'),payload.error||'failed');
+  return payload;
+}
+export const pickSecret=({trip,category,recent})=>twentyOneCall('twentyone_pick_secret',{trip,category,recent});
+export const answerQuestion=({trip,category,secret,question,history})=>twentyOneCall('twentyone_answer',{trip,category,secret,question,history});
+export const checkGuess=({trip,category,secret,guess})=>twentyOneCall('twentyone_check_guess',{trip,category,secret,guess});

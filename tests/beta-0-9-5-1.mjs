@@ -76,7 +76,7 @@ test('C11: Today\'s quick-access row has "אריזה" beside "משימות" and 
 });
 
 test('the version is 0.9.5.1 and the suite is registered',()=>{
-  assert.match(pkg.version,/^0.9.5.[12345]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-1.mjs'));
+  assert.match(pkg.version,/^(0.9.5.[12345]|0.9.6)/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-1.mjs'));
 });
 
 let failed=0;
