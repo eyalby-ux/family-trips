@@ -203,6 +203,14 @@ export function balances(entries,transfers,participants,trip){
     const exact=row.paid-row.share+row.sent-row.received,settled=Math.abs(exact)<SETTLE_EPSILON;
     return {...row,exact,balance:settled?0:exact,settled};
   });
+  // The few cents that belong to people who count as settled (each under ₪0.05) are not suggested to anyone, so the open balances would not quite cancel: a debtor of −561.17 against a
+  // creditor of +561.13 (and a settled +0.04) showed −₪561.2 against a suggestion of ₪561.1. Move that dust onto the person with the largest balance, so the open balances cancel exactly, the
+  // suggestion equals the balance it settles, and both read the same at one decimal. Skipped when the open balances are off by more than dust (nothing to explain it).
+  const open=people.filter(row=>!row.settled),imbalance=open.reduce((total,row)=>total+row.exact,0);
+  if(open.length>1&&Math.abs(imbalance)>1e-9&&Math.abs(imbalance)<SETTLE_EPSILON*people.length){
+    const target=open.reduce((best,row)=>Math.abs(row.exact)>Math.abs(best.exact)?row:best);
+    target.exact-=imbalance;target.settled=Math.abs(target.exact)<SETTLE_EPSILON;target.balance=target.settled?0:target.exact;
+  }
   const debtors=people.filter(row=>row.exact<=-SETTLE_EPSILON).map(row=>({id:row.id,amount:-row.exact})),creditors=people.filter(row=>row.exact>=SETTLE_EPSILON).map(row=>({id:row.id,amount:row.exact}));
   const suggestions=[];
   for(let guard=0;guard<500&&debtors.length&&creditors.length;guard+=1){

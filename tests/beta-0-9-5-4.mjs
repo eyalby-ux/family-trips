@@ -51,6 +51,20 @@ test('balances: amounts with no rate (entries or transfers) are left out and cou
   const settled=byId(bal({...tiny,expenses:[{...dinner,amount:0.08,paidBy:['a'],covers:['a','b']}]}));assert(settled.a.settled&&settled.a.balance===0&&settled.b.settled,'0.04 each: settled');
   assert.deepEqual(bal({...tiny,expenses:[{...dinner,amount:0.08,paidBy:['a'],covers:['a','b']}]}).suggestions,[],'nothing is suggested for a settled trip');
 });
+test('QA round 1 finding: the dust of a settled person never makes the balance and the suggestion disagree (−₪561.2 against ₪561.1)',()=>{
+  const people=[{id:'d',name:'איתי',active:true},{id:'c',name:'מיכל',active:true},{id:'z',name:'מאור',active:true}];
+  const costs=[{id:'e1',amount:561.13,currency:'ILS',domain:'אוכל',date:'',label:'א',paidBy:['c'],covers:['d']},{id:'e2',amount:0.04,currency:'ILS',domain:'אוכל',date:'',label:'ב',paidBy:['z'],covers:['d']}];
+  const state={trip:TRIP,items:[],participants:people,expenses:costs,transfers:[]},result=bal(state),rows=byId(result);
+  near(rows.d.exact,-561.17+0.04,'the cents of the settled third person are moved onto the largest balance');near(rows.c.exact,561.13);assert(rows.z.settled&&rows.z.balance===0,'the settled person still reads ₪0');
+  near(result.people.reduce((total,row)=>total+row.balance,0),0,'the balances shown add up to zero');
+  assert.deepEqual(result.suggestions.map(item=>[item.fromId,item.toId,Math.round(item.amount*100)/100]),[['d','c',561.13]],'one suggestion that settles the debtor exactly');
+  const shown=value=>model.formatAmount(value,'ILS');
+  assert.equal(shown(-rows.d.balance),shown(rows.c.balance),'the balance of the debtor and of the creditor read the same');assert.equal(shown(result.suggestions[0].amount),shown(-rows.d.balance),'the suggestion reads like the balance (₪561.1 both)');
+  // recording exactly the suggested (pre-filled) amount settles both people
+  const settled=bal({...state,transfers:[tr('t1','d','c',Math.round(result.suggestions[0].amount*100)/100)]});assert(byId(settled).d.settled&&byId(settled).c.settled&&settled.suggestions.length===0,'the pre-filled amount closes the balance');
+  // the earlier cases are untouched: a clean trip has no dust to move
+  near(byId(bal()).a.exact,75);near(byId(bal()).c.exact,-75);
+});
 test('suggested transfers: the fewest that settle everyone (three creditors, one debtor); none when everyone is settled',()=>{
   const people=[{id:'a',name:'א',active:true},{id:'b',name:'ב',active:true},{id:'c',name:'ג',active:true},{id:'d',name:'ד',active:true}];
   const costs=[{id:'x1',amount:100,currency:'ILS',domain:'אוכל',date:'',label:'א',paidBy:['a'],covers:['d']},{id:'x2',amount:30,currency:'ILS',domain:'אוכל',date:'',label:'ב',paidBy:['b'],covers:['d']},{id:'x3',amount:20,currency:'ILS',domain:'אוכל',date:'',label:'ג',paidBy:['c'],covers:['d']}];
