@@ -163,6 +163,11 @@ test('Smart Import: Activity and Transport keep mapping their price; the functio
   assert(insuranceSystemPrompt.includes('amount (the premium')&&insuranceSystemPrompt.includes('never sum_insured')&&insuranceSystemPrompt.includes('Price (0.9.5.5)')&&insuranceSystemPrompt.includes('must never be reported as the price'),'the insurance prompt: the premium, never the coverage amount');
   const function_=read('../netlify/functions/smart-import.mjs');assert(function_.includes('flightImportSchema')&&function_.includes('hotelImportSchema')&&function_.includes('insuranceImportSchema'),'the function serves these schemas, so the same deploy carries the change');
 });
+test('the quick-access tiles of Today are separated from their heading by the same gap as from each other',()=>{
+  const css=read('../src/styles.css'),v4=read('../src/v4.css');
+  assert(v4.includes('.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}'),'the tiles are .65rem apart, in both directions');
+  assert(css.includes('.quick-head+.quick-grid{margin-top:.65rem}'),'and .65rem below the heading row');
+});
 test('the version is 0.9.5.5 and the suite is registered; no rules change',()=>{
   assert.equal(pkg.version,'0.9.5.5');assert(pkg.scripts.test.includes('node tests/beta-0-9-5-5.mjs'));
   assert(!read('../firestore.rules').includes('paidBy')&&!read('../storage.rules').includes('price'));
