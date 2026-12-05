@@ -117,7 +117,7 @@ test('C18: "סה״כ לפריט" shows with at least one linked expense, with or
 });
 
 test('the version is 0.9.5.3 and the suite is registered',()=>{
-  assert.match(pkg.version,/^0.9.5.[34]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-3.mjs'));
+  assert.match(pkg.version,/^0.9.5.[345]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-3.mjs'));
 });
 
 let failed=0;

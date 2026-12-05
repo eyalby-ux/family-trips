@@ -108,6 +108,9 @@ export function smartImportFlightResultToSuggestions(result,source,now=new Date(
       notes:'',
       schedule:'single',
       details:{
+        // 0.9.5.5 (decision 20): the booking total for all passengers, on the FIRST segment only -- a multi-leg booking becomes one item per leg, and a total on every leg would be counted once per leg
+        amount:index===0?String(draft.amount||'').trim():'',
+        currency:index===0?String(draft.currency||'').trim():'',
         flightNumber,
         operatingCarrier:String(segment.operatingCarrier||'').trim(),
         marketingCarrier:String(segment.marketingCarrier||'').trim(),

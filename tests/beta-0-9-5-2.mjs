@@ -191,7 +191,7 @@ test('C5, wiring: the person page is a view under the Trip Center tab; back keep
   assert(app.includes("if(view==='expenses'&&state.view!=='expenses'&&state.view!=='expense-person'){expenseGroupMode='domain';expenseOpenKey=''}"),'coming back from a person keeps the mode');
   assert(app.includes("else if(action==='expense-person'){expensePersonId=button.dataset.id;route('expense-person')}"));
   assert.deepEqual(groupEntries(costEntries(STATE),'participant',{trip:TRIP,participants:PEOPLE}).map(group=>group.key),['לינה','תחבורה','אוכל','קניות'].filter(key=>key!=='לינה'),'groupEntries no longer has a participant mode (it falls back to תחום)');
-  assert(!rules.includes('expense-person')&&/^0.9.5.[234]/.test(pkg.version)&&pkg.scripts.test.includes('node tests/beta-0-9-5-2.mjs')&&pkg.scripts.check.includes('src/timeline-view.js'));
+  assert(!rules.includes('expense-person')&&/^0.9.5.[2345]/.test(pkg.version)&&pkg.scripts.test.includes('node tests/beta-0-9-5-2.mjs')&&pkg.scripts.check.includes('src/timeline-view.js'));
 });
 
 let failed=0;

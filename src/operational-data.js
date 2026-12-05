@@ -671,7 +671,8 @@ export function participantAssignments(state,participantId){
   const packing=(state?.packing||[]).reduce((sum,list)=>sum+(list.items||[]).filter(has).length,0);
   const shopping=participant?(state?.shopping||[]).filter(item=>item.owner&&item.owner===participant.name).length:0;
   // 0.9.5: an expense that names the participant as payer or as covered counts too (deactivate, not delete)
-  const expenses=(state?.expenses||[]).filter(expense=>(expense.paidBy||[]).includes(participantId)||(expense.covers||[]).includes(participantId)).length;
+  // 0.9.5.5: an item whose price names the participant under "מי שילם" counts like an expense that does
+  const expenses=(state?.expenses||[]).filter(expense=>(expense.paidBy||[]).includes(participantId)||(expense.covers||[]).includes(participantId)).length+(state?.items||[]).filter(item=>Array.isArray(item.details?.paidBy)&&item.details.paidBy.includes(participantId)).length;
   // 0.9.5.4: so does a recorded transfer that names them
   const transfers=(state?.transfers||[]).filter(transfer=>transfer.fromId===participantId||transfer.toId===participantId).length;
   return {documents,items,tasks,packing,shopping,expenses,transfers,total:documents+items+tasks+packing+shopping+expenses+transfers};

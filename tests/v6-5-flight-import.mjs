@@ -971,7 +971,7 @@ function test_V6_F35_reopened_manual_edit_clears_stale_needs_review(){
   // 0.7.8 added email/transportMode to this Set (needed to review a Transport suggestion) --
   // narrowed to a substring check so a further addition doesn't break this again.
   assert(app.includes("const changedFields=new Set(['title','provider','confirmationNumber','location','website','phone','email','startAt','endAt','notes','transportMode'].filter(key=>String(before[key]||'')!==String(next[key]||'')))"),'updateSuggestion (the manual-edit submit handler) must compute which fields actually changed');
-  assert.match(app,/suggestion\.proposed=reconcileStaleNeedsReview\(\{\.\.\.before,\.\.\.next\},changedFields\)/,'updateSuggestion must route the edit through the general reconciliation, not just overwrite the fields');
+  assert.match(app,/suggestion\.proposed=reconcileStaleNeedsReview\(\{\.\.\.before,\.\.\.next,.*\},changedFields\)/,'updateSuggestion must route the edit through the general reconciliation, not just overwrite the fields');
   assert.match(app,/const reconciled=reconcileStaleNeedsReview\(updated,new Set\(\['location','startAt','endAt'\]\)\)/,'pickFlightDirection must use the SAME general mechanism as a manual edit, not a separate direction-only path');
 
   console.log('PASS: V6-F35 (reopened) a manual field edit clears the needs-review flag/warning tied to that specific field, general to any flagged field -- not scoped to direction, and shared with the picker path');

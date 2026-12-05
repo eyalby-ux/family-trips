@@ -38,7 +38,7 @@ test('domains, the item-type mapping and the currency presets',()=>{
   assert.deepEqual(EXPENSE_DOMAINS,['לינה','טיסות','תחבורה','פעילויות','ביטוח','אוכל','קניות','אחר']);
   assert.deepEqual(['hotel','flight','car','activity','insurance','restaurant'].map(type=>domainForItem({type})),['לינה','טיסות','תחבורה','פעילויות','ביטוח','אוכל']);
   assert.equal(domainForItem({type:'contact'}),'','קניות and אחר have no item type');
-  assert.deepEqual(PRICED_ITEM_TYPES,['activity','car']);
+  assert.deepEqual(PRICED_ITEM_TYPES,['flight','hotel','car','activity','insurance','restaurant']); // 0.9.5.5: every type
   assert(CURRENCY_PRESETS.some(preset=>preset.code==='THB')&&!CURRENCY_PRESETS.some(preset=>preset.code==='ILS'),'the home currency is not an addable preset');
 });
 
@@ -269,7 +269,7 @@ test('wiring: the "+" tile, the form submit, edit and delete, the settings row o
 
 test('Transport\'s price: the same "פרטים נוספים" row as an Activity\'s "מחיר", and nothing else of an Activity\'s rows',()=>{
   const block=fn('additionalDetailsBlock');
-  assert(block.includes("if(item.type!=='activity'&&item.type!=='car')return '';")&&block.includes("additionalDetails(item.details).filter(row=>item.type==='activity'||row.key==='price')"));
+  assert(block.includes("additionalDetails(item.details).filter(row=>item.type==='activity'||row.key==='price')"));
   const context=vm.createContext({});
   const rows=vm.runInContext(`${read('../src/ticket-card.js').replace(/export /g,'')};additionalDetails({amount:'350',currency:'THB',duration:'1h',meetingPoint:'Pier 4'})`,context);
   assert.deepEqual(JSON.parse(JSON.stringify(rows.filter(row=>row.key==='price').map(row=>[row.label,row.value]))),[['מחיר','350 THB']]);

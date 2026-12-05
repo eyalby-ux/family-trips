@@ -10,17 +10,18 @@ const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/v5-app.js'),css=read('../src/styles.css'),pkg=JSON.parse(read('../package.json'));
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
 const fn=name=>{const start=app.indexOf(`function ${name}(`);assert(start>-1,name);const end=app.indexOf('\n}\n',start);return app.slice(start,end>start?end+2:start+4000)};
-const form=entries=>({get:key=>entries[key]??null,has:key=>key in entries});
+const plain=value=>JSON.parse(JSON.stringify(value));
+const form=entries=>({get:key=>entries[key]??null,has:key=>key in entries,getAll:key=>Array.isArray(entries[key])?entries[key]:entries[key]!=null?[entries[key]]:[]});
 
-const sandbox=(extra={})=>{const context=vm.createContext({HOME_CURRENCY,currencyCodes,currencySymbol,TYPE_FIELDS,ITEM_TYPES,TRANSPORT_MODES,state:{trip:{currencies:[{code:'THB',rate:0.1}]}},esc:value=>String(value??''),requiredLabel:label=>label,participantAssignmentField:()=>'',...extra});
+const sandbox=(extra={})=>{const context=vm.createContext({HOME_CURRENCY,currencyCodes,currencySymbol,TYPE_FIELDS,ITEM_TYPES,TRANSPORT_MODES,state:{trip:{currencies:[{code:'THB',rate:0.1}]},participants:[]},esc:value=>String(value??''),requiredLabel:label=>label,participantAssignmentField:()=>'',...extra});
   vm.runInContext([fn('priceFromForm'),fn('withPrice'),fn('proposalFields')].join('\n')+';globalThis.out={priceFromForm,withPrice,proposalFields}',context);return context.out};
 
 test('C8: the typed price is read as a decimal, never as a thousands separator, and must be positive',()=>{
   const {priceFromForm}=sandbox();
-  assert.deepEqual({...priceFromForm(form({priceAmount:'79,90',priceCurrency:'EUR'}))},{amount:'79.9',currency:'EUR'},'a decimal comma is a decimal');
-  assert.deepEqual({...priceFromForm(form({priceAmount:'1,250',priceCurrency:'THB'}))},{amount:'1250',currency:'THB'},'a thousands comma is dropped');
-  assert.deepEqual({...priceFromForm(form({priceAmount:' 350 ',priceCurrency:'THB'}))},{amount:'350',currency:'THB'});
-  assert.deepEqual({...priceFromForm(form({priceAmount:''}))},{amount:'',currency:''},'empty clears the price');
+  assert.deepEqual(plain(priceFromForm(form({priceAmount:'79,90',priceCurrency:'EUR'}))),{amount:'79.9',currency:'EUR',paidBy:[]},'a decimal comma is a decimal');
+  assert.deepEqual(plain(priceFromForm(form({priceAmount:'1,250',priceCurrency:'THB'}))),{amount:'1250',currency:'THB',paidBy:[]},'a thousands comma is dropped');
+  assert.deepEqual(plain(priceFromForm(form({priceAmount:' 350 ',priceCurrency:'THB'}))),{amount:'350',currency:'THB',paidBy:[]});
+  assert.deepEqual(plain(priceFromForm(form({priceAmount:''}))),{amount:'',currency:'',paidBy:[]},'empty clears the price');
   for(const bad of ['0','-5','abc','12abc'])assert(priceFromForm(form({priceAmount:bad})).error,`"${bad}" is refused`);
   assert.equal(priceFromForm(form({priceAmount:'5'})).currency,'ILS','no currency chosen: the home currency');
 });
@@ -33,7 +34,7 @@ test('C8: withPrice writes and clears details.amount / details.currency and keep
 });
 
 test('C8: the price field is on the Transport add and edit forms only, keeps an imported value and an unknown currency',()=>{
-  assert(TYPE_FIELDS.car.includes('price'),'Transport offers it');for(const type of ['flight','hotel','activity','restaurant','insurance'])assert(!TYPE_FIELDS[type].includes('price'),`${type} does not`);
+  for(const type of ['car','flight','hotel','activity','restaurant','insurance'])assert(TYPE_FIELDS[type].includes('price'),`${type} offers it (0.9.5.5: every type)`);for(const type of ['contact','shoppingPlace','link'])assert(!TYPE_FIELDS[type].includes('price'),`${type} does not`);
   const {proposalFields}=sandbox();
   const car={type:'car',title:'מעבורת',details:{amount:'162.50',currency:'EUR'}};
   const edit=proposalFields(car,{alwaysWebsite:true,price:true});
@@ -42,15 +43,15 @@ test('C8: the price field is on the Transport add and edit forms only, keeps an 
   assert(edit.includes('<option value="THB" >')||edit.includes('<option value="THB"'),'the trip\'s configured currencies are offered');
   assert(edit.includes('<legend>מחיר</legend>'));
   assert(!proposalFields(car,{alwaysWebsite:true}).includes('priceAmount'),'the Smart Import review form (no price option) shows none');
-  assert(!proposalFields({type:'activity',title:'x'},{price:true}).includes('priceAmount'),'an activity form shows none');
+  assert(proposalFields({type:'activity',title:'x'},{price:true}).includes('priceAmount')&&!proposalFields({type:'contact',title:'x'},{price:true}).includes('priceAmount'),'an activity form shows the price (0.9.5.5); a contact has none');
   assert(proposalFields({type:'car',title:''},{price:true}).includes('<option value="ILS" selected>₪</option>'),'a new price defaults to the home currency');
 });
 
 test('C8: the three form paths carry the price (add, edit, type switch) and the review form does not',()=>{
   assert(app.includes("priceInForm=data.has('priceAmount'),price=priceInForm?priceFromForm(data):null;if(price&&price.error){notify(price.error);return}"),'validated before anything is saved');
-  assert(app.includes("...(price?.amount?{details:{amount:price.amount,currency:price.currency}}:{})"),'add');
+  assert(app.includes('...(price?.amount?{details:withPrice({},price)}:{})'),'add');
   assert(app.includes('details:priceInForm?withPrice(reconciled.details,price):reconciled.details'),'edit');
-  assert(app.includes("details:{amount:current.get('priceAmount')||'',currency:current.get('priceCurrency')||''}"),'a type switch keeps what was typed');
+  assert(app.includes("details:{amount:current.get('priceAmount')||'',currency:current.get('priceCurrency')||'',paidBy:current.getAll('priceBy').map(String)}"),'a type switch keeps what was typed');
   assert(app.includes("price:form.id==='edit-item-form'||form.id==='manual-form'"));
   assert(app.includes("proposalFields(item,{alwaysWebsite:true,price:true})")&&app.includes("notes:''},{price:true})"));
 });
@@ -75,7 +76,7 @@ test('C11: Today\'s quick-access row has "אריזה" beside "משימות" and 
 });
 
 test('the version is 0.9.5.1 and the suite is registered',()=>{
-  assert.match(pkg.version,/^0.9.5.[1234]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-1.mjs'));
+  assert.match(pkg.version,/^0.9.5.[12345]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-1.mjs'));
 });
 
 let failed=0;

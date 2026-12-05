@@ -288,7 +288,7 @@ function test_INS008_rentalcover_no_phone_only_claims_url(){
 function test_data_model_startAt_endAt_added_schedule_unchanged(){
   // V6-F76/V6-F77 (0.6.7.1): 'website' added alongside startAt/endAt -- see the dedicated tests
   // below for why this single addition fixes both findings at once.
-  assert.deepEqual(TYPE_FIELDS.insurance,['provider','confirmationNumber','website','phone','startAt','endAt','participants','notes'],'startAt/endAt (0.6.7) and website (0.6.7.1, V6-F76/V6-F77) must be in TYPE_FIELDS.insurance');
+  assert.deepEqual(TYPE_FIELDS.insurance,['provider','confirmationNumber','price','website','phone','startAt','endAt','participants','notes'],'startAt/endAt (0.6.7) and website (0.6.7.1, V6-F76/V6-F77) must be in TYPE_FIELDS.insurance');
   assert.equal(ITEM_TYPES.insurance.schedule,'entire','schedule must stay fixed at \'entire\' -- an explicit, deliberate Product Owner decision (Section 3a) -- never made computed/per-instance based on coverage dates');
   console.log('PASS: data model -- startAt/endAt/website added to TYPE_FIELDS.insurance, ITEM_TYPES.insurance.schedule unchanged at \'entire\'');
 }

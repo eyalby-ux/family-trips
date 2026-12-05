@@ -7,7 +7,7 @@ export const EXPENSE_DOMAINS=['לינה','טיסות','תחבורה','פעילו
 // The domain an item type implies (a linked expense takes it and locks it; an item's own price uses it). קניות and אחר have no item type.
 export const ITEM_DOMAIN={hotel:'לינה',flight:'טיסות',car:'תחבורה',activity:'פעילויות',insurance:'ביטוח',restaurant:'אוכל'};
 // Item types that carry their own price today (Activity since 0.6.6, Transport -- captured by Smart Import, shown since 0.9.5).
-export const PRICED_ITEM_TYPES=['activity','car'];
+export const PRICED_ITEM_TYPES=['flight','hotel','car','activity','insurance','restaurant']; // 0.9.5.5 (Phase 2): every item type can carry a price
 export const CURRENCY_PRESETS=[
   {code:'THB',name:'באט תאילנדי'},{code:'USD',name:'דולר'},{code:'EUR',name:'יורו'},{code:'GBP',name:'לירה שטרלינג'},{code:'CHF',name:'פרנק שווייצרי'},
   {code:'AED',name:'דירהם'},{code:'JPY',name:'ין יפני'},{code:'VND',name:'דונג וייטנאמי'},{code:'IDR',name:'רופיה אינדונזית'},{code:'MYR',name:'רינגיט מלזי'},
@@ -96,7 +96,9 @@ export function costEntries(state){
     const amount=parseAmount(item.details?.amount);
     if(!(amount>0))continue;
     const ids=item.participantScope==='specific'?(item.participantIds||[]):[];
-    entries.push({key:`item:${item.id}`,source:'item',itemId:item.id,expenseId:'',linked:true,label:item.title||'',domain:ITEM_DOMAIN[item.type],amount,currency:normalizeCurrency(item.details?.currency),date:dayOf(item.startAt),forIds:ids.length?ids:null,payerIds:[]});
+    // 0.9.5.5 (decision 22): an optional "מי שילם" on the price (details.paidBy). With a payer the price behaves like an expense (their "שולם", the balances); without one it has no payer, as before.
+    const payers=Array.isArray(item.details?.paidBy)?[...new Set(item.details.paidBy.map(String).filter(Boolean))]:[];
+    entries.push({key:`item:${item.id}`,source:'item',itemId:item.id,expenseId:'',linked:true,label:item.title||'',domain:ITEM_DOMAIN[item.type],amount,currency:normalizeCurrency(item.details?.currency),date:dayOf(item.startAt),forIds:ids.length?ids:null,payerIds:payers});
   }
   for(const expense of state.expenses||[]){
     const item=items.find(candidate=>candidate.id===expense.linkedItemId),covers=Array.isArray(expense.covers)?expense.covers:[];

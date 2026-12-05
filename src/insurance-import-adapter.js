@@ -25,6 +25,9 @@ const FIELD_TARGETS={
   // alwaysWebsite:true special case (which is why the field previously appeared only after
   // save+reopen, never on initial review).
   website:'website',
+  // 0.9.5.5 (decision 20): the PREMIUM (what the policy cost) goes to details.amount / details.currency; sum_insured is still not mapped
+  amount:'amount',premium:'amount',price:'amount',
+  currency:'currency',
 };
 // sum_insured and broker (and any other free-form key the model chooses, e.g. "claims_phone" for a
 // secondary non-emergency number) are deliberately NOT mapped to a target above -- per Decision 4,
@@ -46,7 +49,7 @@ export function smartImportInsuranceResultToSuggestion(result,source,now=new Dat
   const otherFields=[];
   const needsReviewFields=[];
   let startDate='',endDate='';
-  const values={provider:'',confirmationNumber:'',phone:'',website:''};
+  const values={provider:'',confirmationNumber:'',phone:'',website:'',amount:'',currency:''};
   for(const field of draft.fields||[]){
     const value=String(field.normalizedValue||field.rawValue||'').trim();
     const canonical=canonicalFieldKey(field.key);
@@ -102,6 +105,8 @@ export function smartImportInsuranceResultToSuggestion(result,source,now=new Dat
     notes:noteLines.join('\n'),
     schedule:'entire',
     details:{
+      amount:values.amount,
+      currency:values.currency,
       insuredPersons,
       smartImportFields,
       importantNotes:draft.importantNotes||[],

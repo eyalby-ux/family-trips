@@ -36,7 +36,7 @@ export function smartImportResultToSuggestion(result,source,now=new Date()){
   const otherFields=[];
   const needsReviewFields=[];
   const proposed={type:'hotel',title:String(draft.propertyName||draft.meaningfulTitle||'').trim(),provider:'',confirmationNumber:'',location:'',website:'',phone:'',startAt:'',endAt:'',participants:[],notes:'',schedule:'range',details:{smartImportFields:[],importantNotes:draft.importantNotes||[],placeValidation:result.placeValidation||null},dateMeta:{startPrecision:'unknown',endPrecision:'unknown',startTimeZone:'',endTimeZone:''},fieldConfidence:{},warnings:[]};
-  let startDate='',endDate='',startTime='',endTime='';
+  let startDate='',endDate='',startTime='',endTime='',amount='',currency='';
   for(const field of draft.fields||[]){
     const value=String(field.normalizedValue||field.rawValue||'').trim();
     const canonical=canonicalFieldKey(field.key);
@@ -49,7 +49,10 @@ export function smartImportResultToSuggestion(result,source,now=new Date()){
     const target=FIELD_MAP[canonical]||classifyFieldKey(canonical);
     if(field.certainty==='needs_review'&&value)needsReviewFields.push({key:target||canonical,label:field.label||canonical,value,evidence:field.evidence||''});
     if(!value)continue;
-    if(target&&['title','provider','confirmationNumber','website','phone'].includes(target)&&!proposed[target])proposed[target]=value;
+    // 0.9.5.5 (decision 20): the booking total and its currency go to details.amount / details.currency (where Activity's and Transport's price has always gone), not to the notes
+    if(['amount','price','total_price','total_amount','booking_total'].includes(canonical))amount=amount||value;
+    else if(canonical==='currency')currency=currency||value;
+    else if(target&&['title','provider','confirmationNumber','website','phone'].includes(target)&&!proposed[target])proposed[target]=value;
     else if(target==='startDate'||canonical==='arrival_date'||canonical==='check_in_date')startDate=startDate||value;
     else if(target==='endDate'||canonical==='departure_date'||canonical==='check_out_date')endDate=endDate||value;
     else if(target==='startTime')startTime=startTime||value;
@@ -103,6 +106,7 @@ export function smartImportResultToSuggestion(result,source,now=new Date()){
   // then the remaining fields); everything else stays in details.smartImportFields / importantNotes, i.e. in
   // the review screen's "כל המידע והראיות" panel and the attached source document.
   proposed.notes=scopeNoteLines(noteLines).join('\n');
+  proposed.details.amount=amount;proposed.details.currency=currency;
   proposed.details.smartImportFields=[...(draft.fields||[]),...fallbackEvidenceFields];
   if(needsReviewFields.length)proposed.details.needsReviewFields=needsReviewFields;
   const needsReviewWarnings=needsReviewFields.map(field=>({message:`דורש בדיקה — ${field.label}: ${field.value} (${field.evidence||'ללא הפניה למקור'})`,needsReviewRef:{key:field.key,value:field.value}}));

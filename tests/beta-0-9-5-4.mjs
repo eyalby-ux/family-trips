@@ -250,7 +250,7 @@ test('wiring: the sheet and receipts actions, the listeners, the hydrate and syn
   assert(app.includes("const blob=file.type.startsWith('image/')?await shrinkImage(file):file"),'photos are shrunk as Bingo\'s are; a PDF goes up as it is');
   assert(app.includes("balances(entries,state.transfers,state.participants,state.trip)")&&app.includes("expenses:[],transfers:[],view:'today'"));
   assert(css.includes('.bal-card.debt{background:#FBEDE8')&&css.includes('.bal-card.credit{background:#E6F2EB')&&css.includes('.bal-card.settled{background:#EEF3F2'));
-  assert.equal(pkg.version,'0.9.5.4');assert(pkg.scripts.test.includes('node tests/beta-0-9-5-4.mjs')&&pkg.scripts.check.includes('src/receipts.js'));
+  assert.match(pkg.version,/^0.9.5.[45]/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-4.mjs')&&pkg.scripts.check.includes('src/receipts.js'));
 });
 
 let failed=0;
