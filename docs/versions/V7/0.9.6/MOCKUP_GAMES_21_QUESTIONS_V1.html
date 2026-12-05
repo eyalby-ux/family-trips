@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup 0.9.6 — smart 21 שאלות</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EDE8E2;font-family:'Heebo',Arial,sans-serif;color:#123F42}
+header{direction:ltr;max-width:1400px;margin:0 auto;padding:24px 20px 8px}
+header h1{margin:0 0 6px;font-size:22px} header p{margin:0;font-size:14px;line-height:1.5;max-width:900px}
+.grid{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:20px}
+.frame{margin:0;display:flex;flex-direction:column;gap:10px;width:390px}
+figcaption{direction:ltr;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.45;min-height:96px}
+figcaption b{font-size:15px;direction:rtl;text-align:left}
+.phone{width:390px;height:844px;border-radius:28px;overflow:hidden;box-shadow:0 2px 14px rgba(18,63,66,.18)}
+</style></head><body>
+<header><h1>0.9.6 — smart 21 שאלות (the built-in 20 שאלות game, renamed)</h1>
+<p>Static mockup for the Development Agent, exported from the Product Owner's design canvas "21 שאלות חכם · דפי המשחק" (2026-12-03). Row 1: the app answers. Row 2: a participant answers. Decisions: FAMILY_TRIPS_SMART_20_QUESTIONS_SCOPE_V1.md, 1–12.</p></header>
+<div class="grid">
+<figure class="frame"><figcaption><b>1 · דף המשחק: מי עונה + קטגוריה</b><span>The game page: &quot;מי עונה?&quot; (האפליקציה עונה / משתתף עונה), then the category picker like Bingo&#x27;s: 8 tiles plus &quot;קטגוריה משלכם&quot; in a 3×3 grid, with the chosen icons; a family record under a tile when there is one. &quot;האפליקציה עונה&quot; is greyed with &quot;צריך חיבור&quot; when offline.</span></figcaption><style> #f0 a{color:#123F42} #f0 a:hover{color:#A4502F} #f0 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:104px;padding:10px 8px;border:1px solid #E7E1DA;border-radius:16px;background:#FFFFFF;color:#123F42;text-decoration:none;font-size:14px;font-weight:600;text-align:center;line-height:1.25} #f0 .ico{width:40px;height:40px;border-radius:50%;background:#E8F3F1;display:flex;align-items:center;justify-content:center} #f0 .rec{font-size:11.5px;font-weight:400;color:#5F5853}
+</style><div class="phone" id="f0"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 6px">
+    <a href="#" aria-label="חזרה למשחקים" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:22px;font-weight:700">21 שאלות</h1>
+  </div>
+  <p style="margin:0 18px 12px;font-size:14px;line-height:1.5;color:#3D4F49">האפליקציה בוחרת משהו בסוד. יש לכם 21 שאלות של כן ולא כדי לגלות מה זה.</p>
+
+  <div style="flex:1;overflow:auto;padding:0 18px 18px;display:flex;flex-direction:column;gap:14px">
+    <section aria-labelledby="who" style="display:flex;flex-direction:column;gap:8px">
+      <h2 id="who" style="margin:0;font-size:15px;font-weight:700">מי עונה?</h2>
+      <div role="group" aria-label="מי עונה" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#F1ECE6;border-radius:14px;padding:4px">
+        <button type="button" aria-pressed="true" style="min-height:52px;border:0;border-radius:11px;background:#FFFFFF;font:inherit;color:#123F42;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><b style="font-size:14.5px">האפליקציה עונה</b><small style="font-size:12px;color:#5F5853">צריך חיבור</small></button>
+        <a href="#" aria-pressed="false" style="min-height:52px;border-radius:11px;color:#123F42;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><b style="font-size:14.5px">משתתף עונה</b><small style="font-size:12px;color:#5F5853">רק הוא רואה את הסוד</small></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="cat" style="display:flex;flex-direction:column;gap:8px">
+      <h2 id="cat" style="margin:0;font-size:15px;font-weight:700">בחרו קטגוריה</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L15 9"/><path d="M17 3v4M15 5h4"/><path d="M20 10v2M19 11h2"/><path d="M8 4v2M7 5h2"/></svg></span>דמויות דיסני ופיקסאר<span class="rec">שיא: 9</span></a>
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></span>גיבורי על</a>
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg></span>דמויות מסדרות וספרי ילדים</a>
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 3s-4-1-4-3z"/></svg></span>חיות<span class="rec">שיא: 6</span></a>
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c3-4 7-5 11-3l4-3v12l-4-3c-4 2-8 1-11-3z"/><circle cx="8" cy="11" r="0.8"/></svg></span>חיות ים</a>
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-4-2-8 1-7 6 1 5 4 8 7 7 3 1 6-2 7-7 1-5-3-8-7-6z"/><path d="M12 7c0-2 1-3 3-4"/></svg></span>פירות וירקות</a>
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18a9 9 0 0118 0"/><path d="M6.5 18a5.5 5.5 0 0111 0"/><path d="M10 18a2 2 0 014 0"/></svg></span>תופעות טבע</a>
+      <a class="tile" href="#"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>אתרים מפורסמים בעולם</a>
+      <a class="tile" href="#" style="border-style:dashed;background:#FCFAF7"><span class="ico" style="background:#F9ECE7"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>קטגוריה משלכם</a>
+    </div>
+    <p style="margin:2px 2px 0;font-size:12.5px;color:#5F5853;line-height:1.5">רוצים מפורסמים? כתבו ב"קטגוריה משלכם", למשל "זמרים ישראלים" או "כדורגלנים".</p>
+    </section>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>2 · האפליקציה עונה</b><span>The app answers: &quot;נשארו N מתוך 21&quot;, the questions so far with coloured answers (כן / לא / לפעמים; לא ידוע also exists), a non-yes/no question that didn&#x27;t count (&quot;נסחו מחדש&quot;), a wrong guess that cost a question; the input with a microphone and שליחה; &quot;אני רוצה לנחש&quot; and &quot;אנחנו מוותרים&quot;.</span></figcaption><style> #f1 a{color:#123F42} #f1 a:hover{color:#A4502F} #f1 .row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #EFEAE4;font-size:14.5px} #f1 .n{width:22px;font-size:12px;color:#5F5853;text-align:center;flex:none} #f1 .q{flex:1} #f1 .yes{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#E3F1EA;color:#1F5C3B} #f1 .no{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#FBEDE8;color:#8A3F22} #f1 .some{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#FBF1DC;color:#6E4A00}
+</style><div class="phone" id="f1"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 6px">
+    <a href="#" aria-label="חזרה לדף המשחק" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <div style="display:flex;flex-direction:column">
+      <h1 style="margin:0;font-size:20px;font-weight:700">21 שאלות</h1>
+      <span style="font-size:13px;color:#5F5853">דמויות דיסני ופיקסאר · האפליקציה עונה</span>
+    </div>
+  </div>
+
+  <div style="margin:6px 18px 10px;padding:12px 14px;border-radius:16px;background:#E8F3F1;display:flex;align-items:center;justify-content:space-between">
+    <span style="font-size:14px">נשארו</span>
+    <b style="font-size:26px">13</b>
+    <span style="font-size:13px;color:#3D4F49">מתוך 21 שאלות</span>
+  </div>
+
+  <div style="flex:1;overflow:auto;margin:0 18px;border:1px solid #E7E1DA;border-radius:14px;background:#FFFFFF">
+    <div class="row"><span class="n">1</span><span class="q">זו דמות אנושית?</span><span class="no">לא</span></div>
+    <div class="row"><span class="n">2</span><span class="q">זו חיה?</span><span class="yes">כן</span></div>
+    <div class="row"><span class="n">3</span><span class="q">היא חיה בים?</span><span class="no">לא</span></div>
+    <div class="row"><span class="n">4</span><span class="q">יש לה פרווה?</span><span class="yes">כן</span></div>
+    <div class="row"><span class="n">5</span><span class="q">היא חיה באפריקה?</span><span class="yes">כן</span></div>
+    <div class="row" style="background:#F7F4F0"><span class="n" aria-label="לא נספרה">–</span><span class="q" style="display:flex;flex-direction:column;gap:2px"><span>מה הצבע שלה?</span><small style="font-size:12px;color:#5F5853">זו לא שאלת כן/לא — נסחו מחדש. לא נספרה.</small></span></div>
+    <div class="row"><span class="n">6</span><span class="q">היא צהובה או כתומה?</span><span class="yes">כן</span></div>
+    <div class="row"><span class="n">7</span><span class="q">היא מלך?</span><span class="some">לפעמים</span></div>
+    <div class="row" style="background:#FBEDE8"><span class="n">8</span><span class="q" style="display:flex;flex-direction:column;gap:2px"><span>ניחוש: מופאסה</span><small style="font-size:12px;color:#8A3F22">לא, זה לא מופאסה. הניחוש עלה שאלה.</small></span></div>
+  </div>
+
+  <div style="padding:12px 18px 18px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <label for="ask" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">שאלה</label>
+      <input id="ask" type="text" placeholder="שאלו שאלה של כן או לא" style="flex:1;min-width:0;min-height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #C9C0B6;border-radius:14px;background:#FFFFFF;font:inherit;font-size:15px;color:#123F42">
+      <button type="button" aria-label="הקלטת שאלה" style="width:48px;height:48px;flex:none;border:1px solid #C9C0B6;border-radius:14px;background:#FFFFFF;color:#123F42;display:flex;align-items:center;justify-content:center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+      </button>
+      <button type="button" style="min-height:48px;flex:none;padding:0 16px;border:0;border-radius:14px;background:#123F42;color:#FFFFFF;font:inherit;font-size:15px;font-weight:600">שליחה</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="#" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #123F42;border-radius:14px;color:#123F42;text-decoration:none;font-size:15px;font-weight:600">אני רוצה לנחש</a>
+      <a href="#" style="min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid #E7E1DA;border-radius:14px;color:#5F5853;text-decoration:none;font-size:14px">אנחנו מוותרים</a>
+    </div>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>3 · ניצחתם</b><span>A right guess: the shared winner animation, the secret with one line about it, the question number, and the family record for the category. &quot;משחק נוסף באותה קטגוריה&quot; / &quot;קטגוריה אחרת&quot;.</span></figcaption><style> #f2 a{color:#123F42} #f2 a:hover{color:#A4502F}
+</style><div class="phone" id="f2"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden;position:relative">
+  <svg aria-hidden="true" width="390" height="300" viewBox="0 0 390 300" style="position:absolute;top:0;left:0">
+    <circle cx="40" cy="60" r="6" fill="#C86442"/><circle cx="330" cy="40" r="5" fill="#2F6B8F"/><circle cx="300" cy="120" r="7" fill="#E0A82E"/>
+    <rect x="80" y="130" width="10" height="10" rx="2" fill="#2E7D52" transform="rotate(20 85 135)"/><rect x="250" y="70" width="9" height="9" rx="2" fill="#9C4F6E" transform="rotate(-15 254 74)"/>
+    <circle cx="190" cy="30" r="4" fill="#2E7D52"/><rect x="140" y="80" width="8" height="8" rx="2" fill="#C86442" transform="rotate(35 144 84)"/><circle cx="360" cy="200" r="5" fill="#C86442"/><circle cx="25" cy="190" r="5" fill="#E0A82E"/>
+  </svg>
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 6px;position:relative">
+    <a href="#" aria-label="חזרה לדף המשחק" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <span style="font-size:14px;color:#5F5853">דמויות דיסני ופיקסאר</span>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 28px;text-align:center;position:relative">
+    <span style="font-size:15px;font-weight:600;color:#2E7D52">נכון!</span>
+    <h1 style="margin:0;font-size:44px;font-weight:800">ניצחתם!</h1>
+    <div style="width:100%;box-sizing:border-box;padding:18px;border:1px solid #CFDCDA;border-radius:20px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;color:#5F5853">הסוד היה</span>
+      <b style="font-size:30px">סימבה</b>
+      <span style="font-size:14px;color:#3D4F49">הגור שגדל להיות מלך האריות.</span>
+    </div>
+    <p style="margin:0;font-size:17px">ניחשתם בשאלה <b>9</b> מתוך 21</p>
+    <p style="margin:0;font-size:14px;color:#3D4F49">השוויתם את השיא שלכם בקטגוריה: 9 שאלות</p>
+  </div>
+
+  <div style="padding:16px 18px 24px;display:flex;flex-direction:column;gap:10px;position:relative">
+    <a href="#" style="min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#123F42;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600">משחק נוסף באותה קטגוריה</a>
+    <a href="#" style="min-height:52px;display:flex;align-items:center;justify-content:center;border:1px solid #123F42;border-radius:14px;color:#123F42;text-decoration:none;font-size:16px">קטגוריה אחרת</a>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>4 · נגמרו השאלות</b><span>All 21 used (or &quot;אנחנו מוותרים&quot;): the secret revealed, a link back to the questions asked, the same two buttons.</span></figcaption><style> #f3 a{color:#123F42} #f3 a:hover{color:#A4502F}
+</style><div class="phone" id="f3"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 6px">
+    <a href="#" aria-label="חזרה לדף המשחק" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <span style="font-size:14px;color:#5F5853">חיות ים</span>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 28px;text-align:center">
+    <span style="width:64px;height:64px;border-radius:50%;background:#F9ECE7;display:flex;align-items:center;justify-content:center">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8A3F22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </span>
+    <h1 style="margin:0;font-size:32px;font-weight:800">נגמרו השאלות</h1>
+    <p style="margin:0;font-size:15px;color:#3D4F49">השתמשתם בכל 21 השאלות. הנה התשובה:</p>
+    <div style="width:100%;box-sizing:border-box;padding:18px;border:1px solid #E9C9BD;border-radius:20px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;color:#5F5853">הסוד היה</span>
+      <b style="font-size:30px">סוסון ים</b>
+      <span style="font-size:14px;color:#3D4F49">דג קטן שבו האב הוא שנושא את הביצים.</span>
+    </div>
+    <a href="#" style="font-size:14px;color:#123F42">לראות את כל השאלות והתשובות</a>
+  </div>
+
+  <div style="padding:16px 18px 24px;display:flex;flex-direction:column;gap:10px">
+    <a href="#" style="min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#123F42;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600">משחק נוסף באותה קטגוריה</a>
+    <a href="#" style="min-height:52px;display:flex;align-items:center;justify-content:center;border:1px solid #123F42;border-radius:14px;color:#123F42;text-decoration:none;font-size:16px">קטגוריה אחרת</a>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>5 · משתתף עונה: מי רואה את הסוד</b><span>משתתף עונה: pick the participant who keeps the secret (any active participant), the category, &quot;תנו את הטלפון ל…&quot;.</span></figcaption><style> #f4 a{color:#123F42} #f4 a:hover{color:#A4502F} #f4 .p{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px;border-bottom:1px solid #EFEAE4;font-size:15px;cursor:pointer} #f4 .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#FFFFFF;flex:none} #f4 .p input{width:20px;height:20px;margin:0;accent-color:#123F42}
+</style><div class="phone" id="f4"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 6px">
+    <a href="#" aria-label="חזרה למשחקים" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:22px;font-weight:700">21 שאלות</h1>
+  </div>
+
+  <div style="flex:1;overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:16px">
+    <section aria-labelledby="who" style="display:flex;flex-direction:column;gap:8px">
+      <h2 id="who" style="margin:0;font-size:15px;font-weight:700">מי עונה?</h2>
+      <div role="group" aria-label="מי עונה" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#F1ECE6;border-radius:14px;padding:4px">
+        <a href="#" aria-pressed="false" style="min-height:52px;border-radius:11px;color:#123F42;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><b style="font-size:14.5px">האפליקציה עונה</b><small style="font-size:12px;color:#5F5853">צריך חיבור</small></a>
+        <button type="button" aria-pressed="true" style="min-height:52px;border:0;border-radius:11px;background:#FFFFFF;font:inherit;color:#123F42;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><b style="font-size:14.5px">משתתף עונה</b><small style="font-size:12px;color:#5F5853">רק הוא רואה את הסוד</small></button>
+      </div>
+    </section>
+
+    <fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+      <legend style="padding:0;margin-bottom:8px;font-size:15px;font-weight:700">מי שומר את הסוד ועונה?</legend>
+      <div style="border:1px solid #E7E1DA;border-radius:14px;overflow:hidden;background:#FFFFFF">
+        <label class="p"><input type="radio" name="host"><span class="av" style="background:#2F6B8F">א</span><span style="flex:1">אייל</span></label>
+        <label class="p"><input type="radio" name="host"><span class="av" style="background:#9C4F6E">ד</span><span style="flex:1">דנה</span></label>
+        <label class="p" style="background:#E8F3F1"><input type="radio" name="host" checked><span class="av" style="background:#1F5C3B">נ</span><span style="flex:1;font-weight:600">נועה</span></label>
+        <label class="p" style="border-bottom:0"><input type="radio" name="host"><span class="av" style="background:#8A5A12">י</span><span style="flex:1">יוסי</span></label>
+      </div>
+      <p style="margin:0 2px;font-size:12.5px;color:#5F5853;line-height:1.5">כל השאר שואלים בקול. נועה עונה ומסמנת בטלפון.</p>
+    </fieldset>
+
+    <section aria-labelledby="cat" style="display:flex;flex-direction:column;gap:8px">
+      <h2 id="cat" style="margin:0;font-size:15px;font-weight:700">קטגוריה</h2>
+      <a href="#" style="display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;border:1px solid #E7E1DA;border-radius:14px;background:#FFFFFF;color:#123F42;text-decoration:none">
+        <span style="width:36px;height:36px;border-radius:50%;background:#E8F3F1;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123F42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V10l3-2v-3l2 1 3-3 3 3 2-1v3l3 2v11z"/><path d="M10 21v-4a2 2 0 014 0v4"/></svg></span>
+        <span style="flex:1;font-size:15px;font-weight:600">דמויות דיסני ופיקסאר</span>
+        <span style="font-size:13.5px">שינוי</span>
+      </a>
+    </section>
+  </div>
+
+  <div style="padding:12px 18px 24px">
+    <a href="#" style="min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;background:#123F42;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      תנו את הטלפון לנועה
+    </a>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>6 · רק לנועה</b><span>The secret shown only to that participant (online: picked by the AI). Offline (not drawn): the same screen asks her to think of something in the category and, optionally, type it.</span></figcaption><style> #f5 a{color:#FFFFFF} #f5 a:hover{color:#F9ECE7}
+</style><div class="phone" id="f5"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#123F42;font-family:'Heebo',Arial,sans-serif;color:#FFFFFF;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:28px 24px 0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+    <span style="display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.12);font-size:14px;font-weight:600">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      רק לנועה
+    </span>
+    <p style="margin:0;font-size:14px;color:#D5E4E2">ודאו שאף אחד אחר לא מסתכל.</p>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 24px;text-align:center">
+    <span style="font-size:14px;color:#D5E4E2">דמויות דיסני ופיקסאר</span>
+    <div style="width:100%;box-sizing:border-box;padding:24px 18px;border-radius:22px;background:#FCFAF7;color:#123F42;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:13px;color:#5F5853">הסוד הוא</span>
+      <b style="font-size:40px;font-weight:800">סימבה</b>
+      <span style="font-size:14.5px;color:#3D4F49;line-height:1.5">גור אריות מהסרט "מלך האריות", שגדל להיות מלך.</span>
+    </div>
+    <p style="margin:0;font-size:13.5px;color:#D5E4E2;line-height:1.5">אפשר לראות שוב את הסוד בכל רגע, מתוך המשחק.</p>
+  </div>
+
+  <div style="padding:16px 18px 24px;display:flex;flex-direction:column;gap:10px">
+    <a href="#" style="min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#FCFAF7;color:#123F42;text-decoration:none;font-size:16px;font-weight:700">זכרתי, הסתירו ונתחיל</a>
+    <a href="#" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.4);border-radius:14px;text-decoration:none;font-size:15px">סוד אחר</a>
+  </div>
+</div></div></figure>
+<figure class="frame"><figcaption><b>7 · נועה עונה</b><span>The participant answers: a big question counter, four large answer buttons, a running tally, &quot;ביטול הסימון האחרון&quot;, &quot;ניחוש נכון!&quot; / &quot;ניחוש שגוי&quot; (costs a question), &quot;הסוד (לנועה)&quot; to look again, and &quot;אנחנו מוותרים&quot;.</span></figcaption><style> #f6 a{color:#123F42} #f6 a:hover{color:#A4502F} #f6 .ans{min-height:76px;border-radius:18px;border:0;font-family:inherit;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
+</style><div class="phone" id="f6"><div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:16px 18px 6px">
+    <a href="#" aria-label="חזרה לדף המשחק" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#123F42">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <div style="flex:1;display:flex;flex-direction:column">
+      <h1 style="margin:0;font-size:20px;font-weight:700">21 שאלות</h1>
+      <span style="font-size:13px;color:#5F5853">דמויות דיסני ופיקסאר · נועה עונה</span>
+    </div>
+    <a href="#" style="min-height:44px;display:flex;align-items:center;gap:5px;padding:0 10px;border:1px solid #E7E1DA;border-radius:12px;text-decoration:none;font-size:13px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      הסוד (לנועה)
+    </a>
+  </div>
+
+  <div style="margin:8px 18px 4px;padding:16px;border-radius:18px;background:#E8F3F1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center">
+    <span style="font-size:14px">שאלה</span>
+    <b style="font-size:48px;line-height:1">10</b>
+    <span style="font-size:13px;color:#3D4F49">מתוך 21 · נשארו 12 אחרי זו</span>
+  </div>
+  <p style="margin:6px 18px 10px;font-size:14px;text-align:center;color:#3D4F49">שאלו בקול. נועה מקישה את התשובה:</p>
+
+  <div style="padding:0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <button type="button" class="ans" style="background:#2E7D52;color:#FFFFFF">כן</button>
+    <button type="button" class="ans" style="background:#B5562F;color:#FFFFFF">לא</button>
+    <button type="button" class="ans" style="background:#FBF1DC;color:#6E4A00;font-size:19px">לפעמים</button>
+    <button type="button" class="ans" style="background:#F1ECE6;color:#3D4F49;font-size:19px">לא ידוע</button>
+  </div>
+
+  <div style="margin:12px 18px 0;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#5F5853">
+    <span>עד עכשיו: כן 5 · לא 3 · לפעמים 1</span>
+    <button type="button" style="min-height:44px;padding:0 6px;border:0;background:transparent;font:inherit;font-size:13px;color:#123F42;text-decoration:underline">ביטול הסימון האחרון</button>
+  </div>
+
+  <div style="flex:1"></div>
+
+  <section aria-labelledby="g" style="margin:0 18px;padding:14px;border:1px solid #E7E1DA;border-radius:16px;background:#FFFFFF;display:flex;flex-direction:column;gap:10px">
+    <h2 id="g" style="margin:0;font-size:15px;font-weight:700">מישהו ניחש?</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <a href="#" style="min-height:50px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#123F42;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:600">ניחוש נכון!</a>
+      <button type="button" style="min-height:50px;border:1px solid #123F42;border-radius:14px;background:#FFFFFF;font:inherit;font-size:15px;color:#123F42">ניחוש שגוי</button>
+    </div>
+    <small style="font-size:12px;color:#5F5853">ניחוש שגוי עולה שאלה.</small>
+  </section>
+
+  <div style="padding:12px 18px 22px;display:flex;justify-content:center">
+    <a href="#" style="min-height:44px;display:flex;align-items:center;font-size:14px;color:#5F5853">אנחנו מוותרים — חשפו את הסוד</a>
+  </div>
+</div></div></figure>
+</div></body></html>
