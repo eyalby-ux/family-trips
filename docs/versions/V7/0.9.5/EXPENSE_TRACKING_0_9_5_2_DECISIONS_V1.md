@@ -115,10 +115,23 @@ Planning defaults, not asked:
     defaults: bar length relative to the largest balance; the amount and "יש לקבל" / "יש להעביר" / "מסודר" written
     under the bar; the row's big figure stays "שולם"; the "ללא משלם" row has no bar.
 
+## Phase 2 — price fields on every item type (`0.9.5.5`)
+Decided by the Product Owner on 2026-12-05, one question at a time, when he made Phase 2 the next build (`0.9.5.5`,
+before the games). Every answer is the recommended option.
+20. **Smart Import reads the price** from flight, hotel and insurance bookings too (as it does for Activity and,
+    since C19, Transport): the total price and currency as the document shows them, checked on the review screen.
+    Insurance: what the policy cost, never the coverage amount. Restaurant has no Smart Import (shelved): typed only.
+21. **A hotel's price is the total for the stay**, as confirmations show it; the item page adds "≈ … ללילה" from the
+    nights.
+22. **"מי שילם" on an item's price** (optional, one or more participants), on every priced type. With a payer, the
+    item price counts in "שולם" and in balances like an expense (equal shares, decision 4); without one it stays under
+    "ללא משלם" and out of balances, as decision 11 says today. Smart Import leaves it empty.
+
 ## What this means for the next builds
 - **0.9.5.2:** C13, C14, C5 (with its dedicated person page) and C7. The developer asked for mockups of C5's
   main row and person page and of C14's half-tinted cell; C13 and C7 can be specified in words.
 - **0.9.5.4** (renumbered from `0.9.5.3` by the Product Owner on 2026-12-02): C6 receipts, the participant balance
   (decision 11), marking transfers as done (decisions 12–17), C19 (decision 18) and C20 (decision 19). Wherever decisions 10–12 above
   say `0.9.5.3`, read `0.9.5.4`. `0.9.5.3` became a small build of QA round 3's change requests C15–C18.
-- **Phase 2 afterwards:** price fields for Flight, Hotel, Insurance, Restaurant and Attraction.
+- **0.9.5.5 (Phase 2):** price fields for Flight, Hotel, Insurance, Restaurant and Activity (attractions and events), Smart
+  Import reading them, and "מי שילם" on an item's price (decisions 20–22).
