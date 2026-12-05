@@ -1,4 +1,6 @@
-# QA results — 0.9.5.4 (round 1, open), expense tracking balances, transfers and receipts
+# QA results — 0.9.5.4 (round 1, closed 2026-12-05), expense tracking balances, transfers and receipts
+
+**Round status: CLOSED 2026-12-05 (PO decision).** All checks run; the suggested-transfer rounding finding is closed (section 2). Editor role, phone camera and offline receipt flow were checked on 2026-12-05 and pass (section 1).
 
 **From:** QA agent · **For:** development agent · **Date:** 2026-12-05
 **Environment:** `qa` only. Production was not tested by QA.
@@ -23,9 +25,15 @@
 | Receipt: replace | PASS | New file opens; the old one is gone. |
 | Linked-item chip with a long title (expense form) | PASS | The chip wraps inside the field; no sideways overflow. |
 
-**Not tested:** the Editor role (no second account), the offline receipt flow on a device, and the phone camera input.
+| Editor role: trip opens; "הוצאה חדשה" shown; "סמנו כהועבר" shown on נועה's page; attach a receipt to an expense | PASS | Checked on the 45-day trip with the second account (אייל בן יצחק, Editor). Trip total and category totals match the owner's view. |
+| Phone camera input ("צילום") | PASS | Photo attached and opens from the expense. |
+| Offline receipt flow | PASS | Receipt attached in airplane mode is kept on the device and marked to upload; after reconnecting it uploads and opens from the expense. |
+
+**Not tested:** none for this round.
 
 ## 2. Finding: suggested transfer and balance disagree by 0.1 (Low)
+
+**Status: CLOSED (2026-12-05, PO decision).** Re-checked on build `0.9.5.4-ab73044d` on the 45-day trip, נועה: balance −₪170.9, suggestions ₪136.1 (דני) and ₪34.8 (מאור) add up to ₪170.9, and the sheet pre-fills 136.13 (two decimals, accepted by the PO as the unrounded value). The original איתי case cannot be re-checked because that transfer is saved.
 
 **Where:** איתי's page, 45-day trip (משתתף → איתי). Build `0.9.5.4-fa3804d3`.
 
@@ -53,6 +61,6 @@
 
 ## 4. Open items
 
-- Fix the suggested-transfer rounding (section 2) and re-check on the 45-day trip: balance and suggestion must match.
-- The Editor role is not tested; needs a second account.
-- Offline receipt flow and phone camera input are not verified on a device.
+- Suggested-transfer rounding: closed (section 2).
+- No other open items for this round. Production promotion of 0.9.5.4 is the PO's decision; QA did not promote.
+- Category note (not a finding): the תחבורה group on the 45-day trip now holds 4 items (₪528.1), and "אחר" no longer appears. The PO accepted this change on 2026-12-05.
