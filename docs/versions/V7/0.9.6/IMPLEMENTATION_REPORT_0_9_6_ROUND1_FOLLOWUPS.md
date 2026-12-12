@@ -13,9 +13,13 @@ Source: `QA_SUMMARY_FOR_DEV_0_9_6_ROUND1_V1.md` (round 1 closed by the PO). Vers
 
 ## Verification
 - Full gate (`npm run check`): green; `tests/beta-0-9-6.mjs` now 34 tests (3 new).
-- Item 4 reproduced on the previous qa build before the fix (list `scrollTop` stayed 0 from the 8th question), then re-checked after the deploy (see the result below).
+- Item 4 reproduced on the previous qa build before the fix (list `scrollTop` stayed 0 from the 8th question), then re-checked on qa build `0.9.6-61a6d04b` (375 px, same stub): from the 8th question the list sits at its bottom after every answer (`scrollTop` 16/16, 61/61 … 194/194).
 
 ## For QA's next round
 - Retest the limit at **10** (item 9): ten AI games, the eleventh refuses with "נגמרו המשחקים להיום — נסו מחר". The UTC-day counter is per trip; the developer's earlier verification games count for today.
 - Re-ask the Dory case in "חיות ים" (legs, walking) and the Noa Kirel marriage question.
 - A small risk to watch: the extra `fact` sentence adds a little latency to each answer.
+
+## Deploy
+- qa: `0.9.6-61a6d04b` (commit `61a6d04`), 11/11 files identical; game-content / smart-import / admin-delete-account answer 401 unsigned. Not promoted, not pushed. No `FAMILY TRIPS GAME LIMIT` env override is set on the site (checked), so the default 10 applies.
+- QA data left by this check: the 45-day trip has an in-progress "חיות" game with a stubbed secret (no server allowance used, no record written); abandon it from the 21 שאלות page.
