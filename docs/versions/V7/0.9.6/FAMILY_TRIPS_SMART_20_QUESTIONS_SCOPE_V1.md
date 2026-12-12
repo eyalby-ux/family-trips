@@ -30,7 +30,7 @@ app answers, then guesses. סיפור בהמשכים follows later, in its own s
    **"מפורסמים" was dropped later the same day (decision 11).** Not chosen: trip-destination tiles (places, food), countries, and the everyday group (objects, vehicles,
    professions, sports). The secret is always family-friendly; a free-text category that isn't gets "בחרו קטגוריה
    אחרת".
-3. **Its own AI allowance: 5 games a day per trip**, separate from the shared 10 daily calls (Smart Import,
+3. **Its own AI allowance: 10 games a day per trip (changed from 5 by the PO on 2026-12-12)**, separate from the shared 10 daily calls (Smart Import,
    Trivia, Pantomime and the rest), so playing never blocks them. A game = one secret picked; the answers and guesses
    inside a started game don't count again. At the limit: "נגמרו המשחקים להיום — נסו מחר". A small, fast model.
 4. **A wrong guess costs a question.** Anyone can guess at any time ("אני רוצה לנחש"). Right: win at once and
@@ -51,7 +51,7 @@ app answers, then guesses. סיפור בהמשכים follows later, in its own s
    "ביטול הסימון האחרון" undoes a mis-tap; the secret can be shown again to that participant at any time. Same
    categories, win and reveal screens. Planning assumption: any active participant can be chosen.
 9. **Where the secret comes from in "משתתף עונה"** (Product Owner, 2026-12-03): **the AI when there is a
-   connection** (it counts as one of the 5 daily games), and **the answering participant chooses it alone when
+   connection** (it counts as one of the 10 daily games), and **the answering participant chooses it alone when
    offline**. Planning defaults: offline, the "רק לנועה" screen asks her to think of something in the category and,
    optionally, type it, so the reveal can show it ("הסוד היה: …"); if she skips, the reveal says "נועה, מה זה היה?"
    and the win/loss works the same. An offline game uses no AI and doesn't count toward the 5. This makes "משתתף
