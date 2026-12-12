@@ -172,7 +172,8 @@ test('migration: a pre-0.9.1 trip that already holds game-thailand-trivia BY ID 
   assert.deepEqual(after.deck,[]);assert.deepEqual(after.askedQuestions,[]);assert.deepEqual(after.triviaState,{order:[],position:0,scores:{}});
   assert.equal(after.favorite,true,'the family\'s own favourite flag survives');assert.equal(after.started,true);assert.equal(after.id,TRIVIA_ID,'the id is unchanged');
   assert.equal(state.games.length,BUILTIN_GAMES.length,'no duplicate was pushed');
-  assert.deepEqual(state.games.find(game=>game.id==='game-road-story'),{id:'game-road-story',title:'סיפור בהמשכים',favorite:false},'other games are untouched');
+  // 0.9.7: סיפור בהמשכים became interactive, so its record is completed; the family's own flag and title are untouched
+  const story=state.games.find(game=>game.id==='game-road-story');assert.equal(story.favorite,false);assert.equal(story.title,'סיפור בהמשכים');assert.equal(story.interactive,true,'other games are untouched, except the one 0.9.7 made interactive');
   // idempotent, and it never overwrites a deck that already exists
   const withDeck={games:[{...after,deck:[{id:'q1',question:'א',answer:'ב'}],askedQuestions:[q('א','ב')],triviaState:{order:[0],position:1,scores:{p1:1}}}],trip:{id:'t1'},items:[]};
   normalizeOperationalState(withDeck);

@@ -295,10 +295,10 @@ test('(A) a brand-new id: pushed into every saved trip by the existing push-if-m
   const odSource=read('../src/operational-data.js');assert(!/game-pantomime/.test(odSource.slice(odSource.indexOf('export function backfillBuiltinGames'),odSource.indexOf('const freshBuiltin='))),'no backfill for it');
   // a pre-0.9.3 trip: Bingo, Trivia etc. exist, Pantomime does not -> it appears, the rest is untouched
   const before={games:[{id:'game-road-story',title:'סיפור בהמשכים',favorite:true},{id:'game-airport-bingo',favorite:false}],trip:{id:'t1'},items:[]};
-  const snapshot=JSON.stringify(before.games.find(game=>game.id==='game-road-story'));
+  const snapshot=JSON.stringify(before.games.find(game=>game.id==='game-road-story').favorite);
   normalizeOperationalState(before);
   assert(before.games.some(game=>game.id===PANTOMIME_ID)&&before.games.find(game=>game.id===PANTOMIME_ID).favorite===false,'pushed, not starred');
-  assert.equal(JSON.stringify(before.games.find(game=>game.id==='game-road-story')),snapshot,'other games untouched');
+  assert.equal(JSON.stringify(before.games.find(game=>game.id==='game-road-story').favorite),snapshot,'other games untouched (0.9.7 completes סיפור בהמשכים, the family flag stays)');
   // a trip that already has a built Pantomime keeps its deck
   const withDeck={games:[{...structuredClone(entry),favorite:true,deck:[{id:'p1',text:'א'}],askedPhrases:[{text:'א'}],pantomimeState:{order:[0],position:1,scores:{a:2},lastActorId:'a',currentActorId:'b',actorPosition:0}}],trip:{id:'t'},items:[]};
   normalizeOperationalState(withDeck);const kept=withDeck.games.find(game=>game.id===PANTOMIME_ID);

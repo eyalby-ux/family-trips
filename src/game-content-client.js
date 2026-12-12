@@ -12,13 +12,15 @@ export const generateTrivia=({trip,items,history,count})=>generateContent('gener
 export const generatePantomime=({trip,history,count})=>generateContent('generate_pantomime',{trip,items:[],history,count});
 // 0.9.3: one suggestion for one mode (word | song); `history` is that mode's recent suggestions
 export const generateRemindMeStart=({trip,mode,history})=>generateContent('generate_remind_me_start',{trip,items:[],history,mode});
-async function generateContent(operation,{trip,items,history,mode,count}){
+// 0.9.7: סיפור בהמשכים -- the trip's word pool and a few opening lines in ONE call (one of the shared 10 a day); `recent` = the words used lately, so a new pool differs
+export const generateStoryWords=({trip,items,recent})=>generateContent('generate_story_words',{trip,items,history:[],recent});
+async function generateContent(operation,{trip,items,history,mode,count,recent}){
   const user=auth.currentUser;
   if(!user)throw new Error('נדרשת התחברות פעילה כדי לבנות תוכן למשחק.');
   if(!navigator.onLine)throw new Error('בניית תוכן למשחק דורשת חיבור לאינטרנט. אפשר לשחק במשחק שכבר נבנה גם בלי חיבור.');
   const tripId=String(trip?.id||'').trim();if(!tripId)throw new Error('לא נמצא טיול פעיל.');
   const token=await user.getIdToken();
-  const response=await fetch(ENDPOINT,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({operation,tripId,...tripContextForGames(trip,items),history:history||[],...(mode?{mode}:{}),...(count?{count}:{})})});
+  const response=await fetch(ENDPOINT,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({operation,tripId,...tripContextForGames(trip,items),history:history||[],...(mode?{mode}:{}),...(recent?{recent}:{}),...(count?{count}:{})})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error==='no_destination'?'הוסיפו יעד לטיול כדי לבנות את המשחק.':resolveSmartImportErrorMessage(payload.error,response.status,'הבנייה נכשלה. נסו שוב בעוד רגע.'));
   return payload;

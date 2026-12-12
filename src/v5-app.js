@@ -5,9 +5,11 @@ import {syncBaseline,availableTimelineModes,backfillTripDates,currentOperational
 import {COUNTER_ABOVE,arrowKeyTarget,carouselSlots,participantLayout,positionIndicator} from './participant-carousel.js';
 import {normalizeProposalLifecycle,rejectProposal} from './proposal-lifecycle.js';
 import {GAME_FILTERS,PANTOMIME_ID,REMIND_ME_ID,REMIND_ME_MODES,TRIVIA_ID,applyRemindMeResult,chooseRemindMeMode,remindMeHistory,remindMeSuggestion,PANTOMIME_MAX_ROUNDS,TRIVIA_QUESTION_COUNTS,capHistory,clampQuestionCount,clampRounds,gamePlayers,songSearchLinks,triviaSummaryLine,pantomimeActor,pantomimePlayers,pantomimeSummaryLine,pantomimeBuildCount,pantomimeTurns,gameBuildGate,newPantomimeDeck,newPantomimeState,pantomimeFinished,pantomimeNext,pantomimePhrase,pantomimePlayable,filterGames,gamePrimaryAction,newTriviaDeck,newTriviaState,readMoreUrl,toggleCorrect,triviaBuildGate,triviaFinished,triviaNext,triviaQuestion,triviaTally,triviaWinners} from './games.js';
-import {answerQuestion,checkGuess,generatePantomime,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
+import {answerQuestion,checkGuess,generatePantomime,generateStoryWords,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
 import {CUSTOM_KEY,SPEECH_LANG,TWENTY_ONE_ID,addAnswer,addGuess,addMark,giveUp,inProgress,isOver,newSession as newTwentyOneSession,normalizeTwentyOne,recentSecrets,recordLine,recordOutcome,rememberSecret,resolveCategory,setSecret,speechSupported,startPlaying,undoLastMark} from './twenty-one.js';
 import {effectiveMode,twentyOneScreen} from './twenty-one-view.js';
+import {STORY_ID,abandonSession,addWordsToPool,clampWordsPerTurn,confirmTicks,dealAgain,deleteStory,finishTurn,finishedStory,newSession as newStorySession,normalizeStoryData,rememberWords,renameStory,restartPool,saveStory,setPool,setTurnText,shareText as storyShareText,storyTitle,swapWord,toggleTick} from './story.js';
+import {storyScreen} from './story-view.js';
 import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {savedBoardHtml,savedListHtml,shortDate} from './bingo-view.js';
@@ -913,6 +915,7 @@ function gameView(){
   if(game.id===REMIND_ME_ID)return remindMeView(game);
   if(game.id===BINGO_ID)return bingoView(game);
   if(game.id===TWENTY_ONE_ID)return twentyOneView(game);
+  if(game.id===STORY_ID)return storyView(game);
   const fact=(label,value)=>value?`<div class="fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
   return `<section class="card">${backRow('games','','',`${tabler('dice')} ${esc(game.title)}`)}<p class="game-description">${esc(game.instructions)}</p><dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl><button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button></section>`;
 }
@@ -1119,6 +1122,135 @@ addEventListener('keydown',event=>{
   const kind=field.dataset.tqInput;
   if(kind==='ask'){event.preventDefault();tqSend()}else if(kind==='guess'){event.preventDefault();tqGuessSend()}else if(kind==='custom'){event.preventDefault();tqStart()}
 });
+// ---- Beta 0.9.7: סיפור בהמשכים. The rules are in story.js, the screens in story-view.js; this is the glue: the saved game (game.story on the built-in game's record, so it resumes on any device),
+// the one AI call that builds the trip's word pool, the microphone and the sharing. Not saved: the screen state below. ----
+const stUi={building:false,swapping:false,listening:false,view:'',savedId:''};
+let stRecognition=null;
+const stGame=()=>state.games.find(candidate=>candidate.id===STORY_ID);
+const stData=game=>normalizeStoryData(game?.story);
+const stActiveIds=()=>state.participants.filter(person=>person.active!==false).map(person=>person.id);
+function storyView(game){
+  return storyScreen({esc,tabler,top:(title,action)=>backRow('games','','',title,action),game,story:stData(game),participants:state.participants,activeIds:stActiveIds(),online:navigator.onLine,speech:speechSupported(window),ui:stUi,playing:gamePlaying===game.id});
+}
+function stStopMic(){if(stRecognition){try{stRecognition.abort()}catch{}stRecognition=null}stUi.listening=false}
+function stResetScreen(){stStopMic();Object.assign(stUi,{swapping:false,view:'',savedId:''})}
+// Everything goes through here: the changed story is saved on the game record, then the screen is drawn again.
+function stCommit(story,{top=false}={}){
+  const game=stGame();if(!game)return;
+  game.story=story;save();render();if(top)scrollTo(0,0);
+}
+const stBuildError=error=>notify(String(error?.message||'').includes('חיבור')?'צריך חיבור כדי לבנות מילים':(error?.message||'בניית המילים נכשלה. נסו שוב בעוד רגע.'),4500);
+// The one AI call (one of the day's 10). Returns the words and opening lines, or null when it failed (the message is already shown).
+async function stBuildWords(recent){
+  if(!navigator.onLine){notify('צריך חיבור כדי לבנות מילים',3500);return null}
+  stUi.building=true;render();
+  try{return await generateStoryWords({trip:state.trip,items:state.items,recent})}
+  catch(error){stBuildError(error);return null}
+  finally{stUi.building=false}
+}
+async function stStart(){
+  const game=stGame();if(!game||stUi.building)return;
+  let story=stData(game);
+  if(!stActiveIds().length){notify('הוסיפו משתתפים כדי לספר סיפור.',3500);return}
+  if(story.session){
+    if(!confirm('יש סיפור באמצע. להתחיל סיפור חדש? הסיפור שבאמצע לא יישמר.'))return;
+    story=rememberWords(abandonSession(story),story.session.used);
+  }
+  if(story.pool.words.length<story.wordsPerTurn){
+    const built=await stBuildWords(story.recentWords);
+    if(!built){render();return}
+    story=setPool(stData(stGame()),built);
+  }
+  const session=newStorySession({story,participants:state.participants});
+  if(!session){notify('לא ניתן להתחיל סיפור. בדקו שיש משתתפים פעילים ומאגר מילים.',3500);render();return}
+  stResetScreen();gamePlaying=game.id;game.started=true;
+  stCommit({...story,session},{top:true});
+}
+async function stMoreWords(){
+  const game=stGame(),story=stData(game),session=story.session;if(!session||stUi.building)return;
+  const remembered=rememberWords(story,session.used);
+  const built=await stBuildWords(remembered.recentWords);
+  if(!built){render();return}
+  const live=stData(stGame()),current=live.session;if(!current)return;
+  const grown=addWordsToPool(rememberWords(live,current.used),built);
+  stCommit({...grown,session:dealAgain(current,grown,stActiveIds())});
+}
+function stToggleMic(){
+  if(stRecognition){stRecognition.stop();return}
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition)return;
+  const recognition=new Recognition();recognition.lang=SPEECH_LANG;recognition.interimResults=false;recognition.maxAlternatives=1;
+  recognition.onresult=event=>{
+    const said=Array.from(event.results).map(result=>result[0]?.transcript||'').join(' ').trim();if(!said)return;
+    const story=stData(stGame());if(!story.session)return;
+    const before=story.session.current.text;
+    stStore({...story,session:setTurnText(story.session,before?`${before} ${said}`:said)});
+  };
+  recognition.onerror=event=>{
+    stRecognition=null;stUi.listening=false;
+    if(event.error==='not-allowed'||event.error==='service-not-allowed')notify('אין הרשאה למיקרופון. אפשר להקליד.',4500);
+    else if(event.error!=='no-speech'&&event.error!=='aborted')notify('לא הצלחנו לשמוע. נסו שוב או הקלידו.',3500);
+    render();
+  };
+  recognition.onend=()=>{stRecognition=null;stUi.listening=false;render()};
+  stRecognition=recognition;stUi.listening=true;
+  try{recognition.start()}catch{stRecognition=null;stUi.listening=false;notify('לא ניתן להפעיל את המיקרופון. אפשר להקליד.',3500)}
+  render();
+}
+// The text of the turn is kept on the record as it is typed (saved when the field loses focus), so closing the app never loses it.
+function stStore(story){const game=stGame();if(game){game.story=story;save()}}
+addEventListener('input',event=>{
+  const field=event.target.closest?.('[data-st-input]');if(!field)return;
+  const game=stGame(),story=stData(game);
+  if(field.dataset.stInput==='text'&&story.session)game.story=({...story,session:setTurnText(story.session,field.value)});
+  else if(field.dataset.stInput==='title'&&stUi.savedId)game.story=renameStory(story,stUi.savedId,field.value);
+});
+addEventListener('change',event=>{if(event.target.closest?.('[data-st-input]'))save()});
+function stEnd(){
+  const game=stGame(),story=stData(game),session=story.session;if(!session)return;
+  stStopMic();
+  if(!session.turnsDone&&!String(session.current.text||'').trim()){
+    if(!confirm('עוד לא נכתב כלום ולא נסגרה אף מילה. לסגור את הסיפור בלי לשמור?'))return;
+    stResetScreen();gamePlaying=null;stCommit(rememberWords(abandonSession(story),session.used),{top:true});return;
+  }
+  if(!confirm('לסיים את הסיפור?'))return;
+  const saved=finishedStory(session),next=saveStory(rememberWords(story,session.used),saved);
+  Object.assign(stUi,{swapping:false,view:'end',savedId:saved.id});gamePlaying=null;
+  stCommit(next,{top:true});
+  if(saved.total>0)fireWinner({name:`${saved.total} מילים`,caption:'כל הכבוד, כולם!',big:true,times:WINNER_REPEATS});
+}
+async function stCopy(share){
+  const saved=stData(stGame()).stories.find(entry=>entry.id===stUi.savedId);if(!saved)return;
+  const text=storyShareText(saved);
+  if(share&&navigator.share){try{await navigator.share({title:storyTitle(saved),text});return}catch(error){if(error?.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);notify(share?'השיתוף לא זמין במכשיר הזה. הסיפור הועתק.':'הסיפור הועתק.',3000)}
+  catch{notify('לא הצלחנו להעתיק. אפשר לסמן את הטקסט ולהעתיק ידנית.',4000)}
+}
+async function stAction(action,button){
+  const game=stGame();if(!game)return;
+  const story=stData(game),session=story.session;
+  if(action==='st-exit'){stResetScreen();gamePlaying=null;render()}
+  else if(action==='st-leave'){stStopMic();stUi.swapping=false;gamePlaying=null;save();render()}
+  else if(action==='st-resume'){if(session){stResetScreen();gamePlaying=game.id;render();scrollTo(0,0)}}
+  else if(action==='st-words'){stCommit({...story,wordsPerTurn:clampWordsPerTurn(button.dataset.n)})}
+  else if(action==='st-start'||action==='st-new')await stStart();
+  else if(action==='st-swap-toggle'){stUi.swapping=!stUi.swapping;render()}
+  else if(action==='st-swap'){if(session){stUi.swapping=false;stCommit({...story,session:swapWord(session,story,Number(button.dataset.i))})}}
+  else if(action==='st-mic')stToggleMic();
+  else if(action==='st-done'){if(session){stStopMic();stUi.swapping=false;stCommit({...story,session:finishTurn(session)},{top:true})}}
+  else if(action==='st-tick'){if(session)stCommit({...story,session:toggleTick(session,Number(button.dataset.i))})}
+  else if(action==='st-confirm'){if(session){stCommit({...story,session:confirmTicks(session,story,stActiveIds())},{top:true})}}
+  else if(action==='st-more-words')await stMoreWords();
+  else if(action==='st-restart-pool'){if(session)stCommit({...story,session:dealAgain(restartPool(session),story,stActiveIds())})}
+  else if(action==='st-end')stEnd();
+  else if(action==='st-open'){Object.assign(stUi,{view:'saved',savedId:button.dataset.id||''});render();scrollTo(0,0)}
+  else if(action==='st-back'){stResetScreen();render();scrollTo(0,0)}
+  else if(action==='st-share')await stCopy(true);
+  else if(action==='st-copy')await stCopy(false);
+  else if(action==='st-delete'){
+    const saved=story.stories.find(entry=>entry.id===stUi.savedId);
+    if(saved&&confirm('למחוק את הסיפור? אי אפשר לשחזר אותו.')){stResetScreen();stCommit(deleteStory(story,saved.id),{top:true})}
+  }
+}
 // Beta 0.9.2: Bingo ("בינגו לפי מקום"). Six location themes; every participant has their own shuffled 4x4 board per theme and finds a spot by photographing it.
 // OFFLINE: a photo is saved on the device first (local-photos.js) and the cell is found at once; it is uploaded to Storage when there is a connection
 // (`pending` marks one that is not up yet). Photos are shown from the device copy, else downloaded with downloadAttachment() (getBytes), never getDownloadURL() --
@@ -3470,6 +3602,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='game-start'&&button.dataset.id===PANTOMIME_ID){const game=state.games.find(x=>x.id===PANTOMIME_ID);if(game?.deck?.length&&pantomimePlayable(pantomimePlayerList(game))){game.started=true;gamePlaying=PANTOMIME_ID;pantomimeOpenRound();save();render()}}
   else if(action==='game-start'&&button.dataset.id===TRIVIA_ID){const game=state.games.find(x=>x.id===TRIVIA_ID);if(game?.deck?.length){game.started=true;gamePlaying=TRIVIA_ID;triviaRevealed=false;triviaMarked=[];save();render()}}
   else if(action.startsWith('tq-'))tqAction(action,button);
+  else if(action.startsWith('st-'))await stAction(action,button);
   else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){bingoSavedViewing='';game.activeTheme=button.dataset.theme;save();render()}}
   else if(action==='bingo-exit'){bingoSavedViewing='';gamePlaying=null;closeBingoViewer();render()}
   else if(action==='bingo-new')bingoNewBoard();

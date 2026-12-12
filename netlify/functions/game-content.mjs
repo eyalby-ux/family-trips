@@ -7,6 +7,7 @@ import OpenAI from 'openai';
 import {authorize,httpError} from './_shared/smart-import-auth.mjs';
 import {consumeDailyQuota,consumeTripCounter,readTripCounter,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
 import {ANSWER_CALLS_PER_DAY,TWENTY_ONE_OPERATIONS,gameDailyLimit,runTwentyOne} from './_shared/twenty-one.mjs';
+import {STORY_WORDS_OPERATION,runStoryWords,storyWordsSchema,storyWordsSystemPrompt} from './_shared/story-words.mjs';
 import {REMIND_ME_MODES,cleanStartHistory,extractRemindMe,remindMeInstruction,remindMeSchema,remindMeSystemPrompt,PANTOMIME_COUNT,PANTOMIME_FIELDS,TRIVIA_COUNT,TRIVIA_FIELDS,buildPantomimeContext,buildTripContext,clampCount,cleanHistory,generateWithRepeatGuard,pantomimeAccept,pantomimeInstruction,pantomimeSchema,pantomimeSystemPrompt,triviaInstruction,triviaSchema,triviaSystemPrompt} from './_shared/game-content.mjs';
 
 const MODEL='gpt-5.6-luna';
@@ -23,6 +24,8 @@ export default async function handler(request){
     audit={...audit,userEmailHash:user.emailHash,tripId,sourceKind:body.operation};
     // 0.9.6: 21 שאלות -- its own per-trip allowance (a game = one secret picked), NOT the per-account pool below
     if(TWENTY_ONE_OPERATIONS.includes(body.operation))return await twentyOne(body,user,tripId,audit,started);
+    // 0.9.7: סיפור בהמשכים -- one call builds the trip's word pool; it spends one of the shared 10 daily calls (consumeDailyQuota), like Trivia, and never touches the 21 שאלות games allowance
+    if(body.operation===STORY_WORDS_OPERATION)return await storyWords(body,user,tripId,audit,started,consumeDailyQuota);
     // 0.9.3: מזכיר לי's smart start is one suggestion for ONE mode (word or song) -- a single call, no deck, no dedup guard
     const remindMe=body.operation==='generate_remind_me_start';
     if(remindMe&&!REMIND_ME_MODES.includes(body.mode))throw httpError(400,'invalid_mode','mode must be word or song.');
@@ -60,6 +63,20 @@ async function twentyOne(body,user,tripId,audit,started){
   };
   const allowance={limit,used:()=>readTripCounter('gamequota',tripId),consumeGame:()=>consumeTripCounter('gamequota',tripId,limit,'game_allowance_exceeded','The trip has used its games for today.'),consumeCall:()=>consumeTripCounter('gamecalls',tripId,ANSWER_CALLS_PER_DAY,'game_calls_exceeded','Too many game calls today.')};
   const payload=await runTwentyOne({body,callModel,allowance});
+  const latencyMs=Date.now()-started;
+  await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
+  return json({...payload,latencyMs},200);
+}
+// ---- Beta 0.9.7: סיפור בהמשכים. The pure rules are in _shared/story-words.mjs (runStoryWords); this wires the trip check, the SHARED daily quota (one call of the 10), the model and the audit log. ----
+async function storyWords(body,user,tripId,audit,started,consume){
+  await registerOrVerifyTrip(tripId,user);
+  let usage={inputTokens:0,outputTokens:0};
+  const callModel=async text=>{
+    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:4000,input:[{role:'system',content:storyWordsSystemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:'familytrips_story_words',strict:true,schema:storyWordsSchema}}});
+    usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
+    return JSON.parse(response.output_text);
+  };
+  const payload=await runStoryWords({body,callModel,consumeQuota:()=>consume(user)});
   const latencyMs=Date.now()-started;
   await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
   return json({...payload,latencyMs},200);
