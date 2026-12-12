@@ -28,7 +28,7 @@ export function gamePage(c){
   const cannotStart=!active.length||(!hasPool(story)&&!online);
   const busy=ui.building?`<p class="st-busy" role="status"><span class="tq-spin"></span>בונים מילים לטיול…</p>`:'';
   const start=`<button class="btn game-primary st-go" type="button" data-action="st-start"${cannotStart||ui.building?' disabled':''}>${tabler('book')} מתחילים סיפור</button>${!hasPool(story)&&!online?'<p class="st-hint">צריך חיבור כדי לבנות מילים</p>':''}`;
-  return `<section class="card st-page">${top(`${tabler('book')} ${GAME_TITLE}`,'st-exit')}<p class="game-description">${esc(c.game.instructions||DESCRIPTION)}</p>${resume}<div class="st-section"><h3>כמה מילים בכל תור?</h3>${nums}</div><div class="st-section"><h3>מאגר המילים של הטיול</h3>${pool}</div><div class="st-section"><h3>משתתפים</h3>${names}</div>${previous}${busy}${start}</section>`;
+  return `<section class="card st-page">${top(`${tabler('book')} ${GAME_TITLE}`,'')}<p class="game-description">${esc(c.game.instructions||DESCRIPTION)}</p>${resume}<div class="st-section"><h3>כמה מילים בכל תור?</h3>${nums}</div><div class="st-section"><h3>מאגר המילים של הטיול</h3>${pool}</div><div class="st-section"><h3>משתתפים</h3>${names}</div>${previous}${busy}${start}</section>`;
 }
 
 const chips=(esc,session,{swapping})=>`<div class="st-chips" role="group" aria-label="המילים שלך לתור הזה">${session.current.words.map((word,index)=>swapping

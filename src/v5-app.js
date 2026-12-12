@@ -1228,8 +1228,7 @@ async function stCopy(share){
 async function stAction(action,button){
   const game=stGame();if(!game)return;
   const story=stData(game),session=story.session;
-  if(action==='st-exit'){stResetScreen();gamePlaying=null;render()}
-  else if(action==='st-leave'){stStopMic();stUi.swapping=false;gamePlaying=null;save();render()}
+  if(action==='st-leave'){stStopMic();stUi.swapping=false;gamePlaying=null;save();render()}
   else if(action==='st-resume'){if(session){stResetScreen();gamePlaying=game.id;render();scrollTo(0,0)}}
   else if(action==='st-words'){stCommit({...story,wordsPerTurn:clampWordsPerTurn(button.dataset.n)})}
   else if(action==='st-start'||action==='st-new')await stStart();

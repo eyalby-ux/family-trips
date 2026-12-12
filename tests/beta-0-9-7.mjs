@@ -338,6 +338,7 @@ test('S5: the screens (frames 1-6) -- the strings, the states and the escaping',
   const page=storyScreen(ctx({...poolStory(),stories:[saved,silent]}));
   for(const text of ['סיפור בהמשכים','מספרים סיפור יחד, כל אחד בתורו. בכל תור האפליקציה נותנת מילים מהטיול שצריך להכניס לסיפור.','כמה מילים בכל תור?','מאגר המילים של הטיול','30 מילים','נבנה היום','מהיעד, מהמלונות ומהפעילויות.','עובד גם בלי חיבור.','משתתפים','כל המשתתפים הפעילים: נועה, יוסי, מיכל, איתי. הסדר נקבע בהגרלה.','סיפורים קודמים','הפיל שאיבד את הדרכון','4.12 · 4 משתתפים · 22 מילים נכנסו','סיפור בלי שם','2.12 · 3 משתתפים · בלי טקסט כתוב','מתחילים סיפור'])assert(page.includes(text),text);
   assert.equal((page.match(/data-action="st-words"/g)||[]).length,4);assert(page.includes('class="st-num on" type="button" data-action="st-words" data-n="3"'),'3 is the default');
+  assert(page.includes('<div class="top" data-action="">'),'frame 1: the back arrow is the route to the games list');
   assert(!page.includes('st-resume'),'no game in progress, no resume card');
   assert(storyScreen(ctx({...poolStory(),session:start()})).includes('יש סיפור באמצע')&&storyScreen(ctx({...poolStory(),session:start()})).includes('data-action="st-resume"'));
   const offline=storyScreen(ctx(emptyStory(),{},{online:false}));assert(offline.includes('צריך חיבור כדי לבנות מילים')&&/data-action="st-start" disabled/.test(offline),'no pool and no connection: it says why and cannot start');
@@ -393,8 +394,9 @@ test('S6: סיפור בהמשכים is a built-in interactive game; older record
 test('S7: the story is wired into the app -- the game page, every action, the pool call, the sharing and the microphone',()=>{
   assert(app.includes("if(game.id===STORY_ID)return storyView(game);"));
   assert(app.includes("else if(action.startsWith('st-'))await stAction(action,button);"));
-  for(const action of ['st-exit','st-leave','st-resume','st-words','st-start','st-new','st-swap-toggle','st-swap','st-mic','st-done','st-tick','st-confirm','st-more-words','st-restart-pool','st-end','st-open','st-back','st-share','st-copy','st-delete'])assert(app.includes(`action==='${action}'`),action);
-  for(const action of ['st-exit','st-leave','st-back'])assert(read('../src/story-view.js').includes(`'${action}'`));
+  for(const action of ['st-leave','st-resume','st-words','st-start','st-new','st-swap-toggle','st-swap','st-mic','st-done','st-tick','st-confirm','st-more-words','st-restart-pool','st-end','st-open','st-back','st-share','st-copy','st-delete'])assert(app.includes(`action==='${action}'`),action);
+  for(const action of ['st-leave','st-back'])assert(read('../src/story-view.js').includes(`'${action}'`));
+  assert(read('../src/story-view.js').includes("top(`${tabler('book')} ${GAME_TITLE}`,'')}<p class=\"game-description\">"),'the game page back arrow goes to the games list (a route), not to an action that only redraws the same page');
   const glue=app.slice(app.indexOf('// ---- Beta 0.9.7: סיפור בהמשכים.'),app.indexOf('// Beta 0.9.2: Bingo ('));
   assert(glue.includes("generateStoryWords({trip:state.trip,items:state.items,recent})"),'the pool is built from the trip and the recent words');
   assert(glue.includes("צריך חיבור כדי לבנות מילים")&&glue.includes('if(story.pool.words.length<story.wordsPerTurn){'),'a call only when the pool is missing or too small');
