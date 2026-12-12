@@ -24,7 +24,7 @@ async function generateContent(operation,{trip,items,history,mode,count}){
   return payload;
 }
 
-// ---- Beta 0.9.6: 21 שאלות. Three small calls, all through the same endpoint: pick the secret (one of the trip's 5 games a day), answer one question, check one guess. ----
+// ---- Beta 0.9.6: 21 שאלות. Three small calls, all through the same endpoint: pick the secret (one of the trip's 10 games a day), answer one question, check one guess. ----
 // Unlike the builders above, these carry no trip context at all -- only the category, and for an answer the secret and the questions so far.
 export class GameError extends Error{constructor(message,code){super(message);this.code=code||''}}
 const GAME_ERRORS={game_allowance_exceeded:'נגמרו המשחקים להיום — נסו מחר',unsuitable_category:'בחרו קטגוריה אחרת',game_calls_exceeded:'נגמרו השאלות שה-AI יכול לענות היום — נסו מחר'};

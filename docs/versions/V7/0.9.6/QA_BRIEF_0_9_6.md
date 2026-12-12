@@ -1,5 +1,8 @@
 # Beta 0.9.6 — QA brief (smart "21 שאלות")
 
+> **Updated 2026-12-12 (round 1 closed):** the limit is now **10 AI games per trip per UTC day** (was 5); wherever this brief says five / sixth, read ten / eleventh. See IMPLEMENTATION_REPORT_0_9_6_ROUND1_FOLLOWUPS.md.
+
+
 **Build to test:** **`0.9.6-551092e6`** on https://qa--familytripz.netlify.app (Settings → אודות shows `0.9.6`; if the title still says an older version, unregister the service worker, clear the site's caches and reload with `?fresh=1`). The Netlify function was deployed with this build to `qa` only.
 
 ## What the feature is

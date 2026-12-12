@@ -2835,8 +2835,12 @@ function render(){
   normalizeOperationalState(state);const views={today:todayView,timeline,center,detail:detailView,suggestion:suggestionView,games:gamesView,game:gameView,expenses:expensesView,'expense-person':expensePersonView,packing:packingView,tasks:tasksView,shopping:shoppingView,locations:locationsView,settings:settingsView,trips:tripsView,admin:adminView},body=(!bootResolved?loading:!state.trip&&!['trips','admin'].includes(state.view)?empty:(views[state.view]||todayView))();// P32-F2: the Documents filter-chip row is a horizontal scroller and render() rebuilds it, which resets it to the start (so the row "snapped back" to
 // "הכול" after every tap, even though the selection itself was kept) -- carry its scroll position across the rebuild.
 const keepChipScroll=document.querySelector('.doc-filters,.game-filters')?.scrollLeft;
+// 0.9.6 QA round 1: the 21 שאלות question list is rebuilt by every render (a sync echo after save() renders again, with no tqAfterRender), which reset it to the top. Keep the newest question in view
+// unless the reader had scrolled up on purpose.
+const tqListBefore=document.querySelector('#tq-list'),tqListKeep=tqListBefore?{top:tqListBefore.scrollTop,atEnd:tqListBefore.scrollHeight-tqListBefore.clientHeight-tqListBefore.scrollTop<40}:null;
 document.querySelector('#app').innerHTML=`<div class="shell">${syncBanner()}${header()}<main>${body}</main>${nav()}${modal()}${state.toast?`<div class="toast">${esc(state.toast)}</div>`:''}</div>`;
   const chipRow=document.querySelector('.doc-filters,.game-filters');if(chipRow&&keepChipScroll!==undefined)chipRow.scrollLeft=keepChipScroll;
+  const tqListNow=document.querySelector('#tq-list');if(tqListNow)tqListNow.scrollTop=tqListKeep&&!tqListKeep.atEnd?tqListKeep.top:tqListNow.scrollHeight;
   fitActionRows();hydrateBingoPhotos();hydrateReceipts();syncReceipts();
 }
 
