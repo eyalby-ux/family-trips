@@ -54,7 +54,7 @@ async function twentyOne(body,user,tripId,audit,started){
   const limit=gameDailyLimit(Netlify.env.get('FAMILYTRIPS_GAME_DAILY_LIMIT'));
   let usage={inputTokens:0,outputTokens:0};
   const callModel=async(step,text)=>{
-    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:step.maxTokens,input:[{role:'system',content:step.systemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:step.name,strict:true,schema:step.schema}}});
+    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:step.effort||'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:step.maxTokens,input:[{role:'system',content:step.systemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:step.name,strict:true,schema:step.schema}}});
     usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
     return JSON.parse(response.output_text);
   };
