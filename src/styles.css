@@ -1248,7 +1248,7 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .tq-solid{min-height:52px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.tq-solid:disabled{opacity:.5}
 
 /* Beta 0.9.7: Bingo "לוח חדש" and "לוחות קודמים" (frames 7-9) */
-.bingo-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.bingo-tools{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%}.bingo-tools [data-action="bingo-new"]{grid-column:2}.bingo-tools [data-action="bingo-reset"]{grid-column:3;justify-self:start}
 .bingo-saved{margin-top:14px;border-top:1px solid var(--border);padding-top:8px}
 .bingo-saved-head{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:6px 2px;border:0;background:none;color:var(--ink);font-size:15px;text-align:start}
 .bingo-saved-head .ti{width:18px;height:18px;transform:rotate(90deg);transition:transform .15s}
