@@ -1306,3 +1306,5 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .st-total{display:flex;align-items:baseline;gap:8px;justify-content:center}.st-total .n{font-size:52px;font-weight:800;line-height:1}.st-total.small{justify-content:flex-start}.st-total.small .n{font-size:32px}
 .st-text{padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--border)}.st-text p{margin:0 0 8px;font-size:15px;line-height:1.7}.st-text p:last-child{margin-bottom:0}
 .st-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+/* 0.9.7: the "+" of "לוח חדש" was drawn in the button's own colour (invisible), so the label looked off-centre */
+.bingo-tools .btn .ti{stroke:currentColor}
