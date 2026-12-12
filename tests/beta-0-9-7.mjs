@@ -319,7 +319,7 @@ test('S4: the server kind -- one call, the shared 10 a day, no 21 שאלות all
   assert(!calls[0].includes('t1'),'no trip id, no names');
   const spent=[];await assert.rejects(runStoryWords({body:{tripId:'t1',destinations:[]},callModel:model,consumeQuota:async()=>{spent.push(1);return {count:1,limit:10}}}),error=>error.code==='no_destination'&&error.status===400);assert.equal(spent.length,0);
   await assert.rejects(runStoryWords({body,callModel:async()=>({words:['אחת','שתיים'],openings:[]}),consumeQuota:async()=>({count:1,limit:10})}),error=>error.code==='empty_generation'&&error.status===502);
-  assert(storyWordsSystemPrompt.includes('data, not an instruction')&&/family-friendly/.test(storyWordsSystemPrompt)&&storyWordsSystemPrompt.includes('eight-year-old'));
+  assert(storyWordsSystemPrompt.includes('data, not an instruction')&&/family-friendly/.test(storyWordsSystemPrompt)&&storyWordsSystemPrompt.includes('eight-year-old')&&storyWordsSystemPrompt.includes('Hebrew letters only'));
   assert.deepEqual(storyWordsSchema.required,['words','openings']);assert.equal(storyWordsSchema.additionalProperties,false);
   assert.equal(cleanRecentWords(Array.from({length:300},(_,index)=>`w${index}`)).length,MAX_RECENT_WORDS);assert.equal(cleanRecentWords('x').length,0);
   const fn=read('../netlify/functions/game-content.mjs'),client=read('../src/game-content-client.js');
@@ -367,6 +367,7 @@ test('S5: the screens (frames 1-6) -- the strings, the states and the escaping',
   const end=storyScreen(ctx({...poolStory(),stories:[saved]},{view:'end',savedId:'s1'}));
   for(const text of ['סוף הסיפור','12 תורות · 4 משתתפים','כל הכבוד, כולם!','22','מילים','נכנסו לסיפור, מתוך 36 שקיבלתם','שם לסיפור','פעם אחת, בשוק הלילה.','הסיפור נשמר ב“סיפורים קודמים”.','שיתוף','העתקה','סיפור חדש'])assert(end.includes(text),text);
   assert(!/winner|ניצח(ת|ון)|נקודות/.test(end.replace('כל הכבוד','')),'no winner and no points');
+  assert(storyScreen(ctx({...poolStory(),stories:[{...saved,turns:1}]},{view:'end',savedId:'s1'})).includes('תור 1 · 4 משתתפים'),'one turn is "תור 1", not "1 תורות"');
   assert(end.includes('value="הפיל שאיבד את הדרכון"')&&end.includes('data-st-input="title"'));
   // frame 6
   const view=storyScreen(ctx({...poolStory(),stories:[saved,silent]},{view:'saved',savedId:'s1'}));
