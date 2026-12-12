@@ -9,6 +9,7 @@ import {auth,db,storage} from './firebase.js';
 import {collection,deleteDoc,deleteField,doc,getDoc,getDocs,onSnapshot,query,setDoc,where,writeBatch} from 'firebase/firestore';
 import {deleteObject,getBytes,ref,uploadBytes} from 'firebase/storage';
 import {SYNCED_COLLECTIONS,TRIP_NESTED_FIELDS,TRIP_TOP_LEVEL_FIELDS,diffById} from './operational-data.js';
+import {gamePhotoPaths} from './bingo.js';
 
 export {SYNCED_COLLECTIONS};
 
@@ -175,7 +176,8 @@ async function deleteAllAttachments(tripId){
   // 0.9.2: Bingo photos live in the same Storage layout but have no `sources` record -- their paths are on the game's own boards, so sweep those too.
   const games=await getDocs(subRef(tripId,'games'));
   for(const document of games.docs){
-    for(const byParticipant of Object.values(document.data()?.boards||{}))for(const board of Object.values(byParticipant||{}))for(const entry of Object.values(board?.found||{}))if(entry?.photoPath)await deleteAttachment(entry.photoPath);
+    // 0.9.7: the boards a participant saved ("לוחות קודמים") keep their photos too
+    for(const photoPath of gamePhotoPaths(document.data()))await deleteAttachment(photoPath);
   }
 }
 

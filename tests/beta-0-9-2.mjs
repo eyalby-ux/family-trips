@@ -81,23 +81,25 @@ test('P91-F3 patch to the live 0.9.1 Trivia (PO: only when the ROUND is won): th
 
 // ---------------------------------------------------------------- Bingo
 
-test('Bingo content: nine themes of 16 distinct spots each (the four reviewed pools, בדרכים / מסעדות from ציד תמונות, טבע / גן חיות, and במטוס from 0.9.3.3), every icon exists in the app\'s set',()=>{
+test('Bingo content: nine themes of 48 distinct spots each (0.9.7: the first 16 are the original ones, ids unchanged; the four reviewed pools, בדרכים / מסעדות from ציד תמונות, טבע / גן חיות, and במטוס from 0.9.3.3), every icon exists in the app\'s set',()=>{
   assert.deepEqual(BINGO_THEME_KEYS,['airport','plane','beach','city','hotel','onTheRoad','restaurant','nature','zoo']);
   const ids=new Set();
   for(const key of BINGO_THEME_KEYS){
     const theme=BINGO_THEMES[key];
-    assert.equal(theme.spots.length,16,key);assert.equal(new Set(theme.spots.map(spot=>spot.label)).size,16,`${key}: no duplicate label`);
+    assert.equal(theme.spots.length,48,key);assert.equal(new Set(theme.spots.map(spot=>spot.label)).size,48,`${key}: no duplicate label`);
     for(const spot of theme.spots){assert(spot.label.trim()&&!ids.has(spot.id),spot.id);ids.add(spot.id);assert(spot.id.startsWith(`${key}-`))}
     assert(theme.label&&theme.inLabel.startsWith('ב'),key);
     assert(new RegExp(`\\n  ${theme.icon}:'`).test(app.slice(app.indexOf('const TABLER={'),app.indexOf('const tabler=name=>'))),`${key}: icon "${theme.icon}" is in TABLER`);
   }
-  assert.equal(ids.size,144);
+  assert.equal(ids.size,432);
   assert.equal(BINGO_THEMES.nature.label,'טבע');assert.equal(BINGO_THEMES.zoo.label,'גן חיות');assert.equal(BINGO_THEMES.nature.inLabel,'בטבע');assert.equal(BINGO_THEMES.zoo.inLabel,'בגן החיות');
   // no pool asks for a person, and the two new ones repeat nothing from the others
   const peopleWords=/(ילד|תינוק|אדם|צוות|עובד|שומר|מדריך|אנשים|אישה|גבר)/;
   for(const key of ['nature','zoo'])assert(!BINGO_THEMES[key].spots.some(spot=>peopleWords.test(spot.label)),`${key}: nothing asks to photograph a person`);
-  const others=new Set(BINGO_THEME_KEYS.filter(key=>!['nature','zoo'].includes(key)).flatMap(key=>BINGO_THEMES[key].spots.map(spot=>spot.label)));
-  for(const key of ['nature','zoo'])assert(!BINGO_THEMES[key].spots.some(spot=>others.has(spot.label)),`${key}: no label shared with another place`);
+  // (0.9.7: this holds for the original 16 of each place; the 32 added ones repeat a few things across places on purpose, PO decision 2026-12-05)
+  const first16=key=>BINGO_THEMES[key].spots.slice(0,16).map(spot=>spot.label);
+  const others=new Set(BINGO_THEME_KEYS.filter(key=>!['nature','zoo'].includes(key)).flatMap(first16));
+  for(const key of ['nature','zoo'])assert(!first16(key).some(label=>others.has(label)),`${key}: no label shared with another place`);
   // the PO-reviewed replacements are in, the removed ones are not
   const labels=BINGO_THEME_KEYS.flatMap(key=>BINGO_THEMES[key].spots.map(spot=>spot.label));
   assert(labels.includes('טביעות רגליים בחול')&&labels.includes('שלט קבלה'));assert(!labels.includes('ילד בונה משהו בחול')&&!labels.includes('צוות קבלה'),'no photographing a non-consenting person');
@@ -106,7 +108,7 @@ test('Bingo content: nine themes of 16 distinct spots each (the four reviewed po
 
 test('Bingo boards: each participant gets their own shuffled 4x4 per theme, created lazily, found state strictly per participant',()=>{
   const random=seeded(5),a=newBoardLayout('beach',random),b=newBoardLayout('beach',random);
-  assert.equal(a.length,16);assert.deepEqual([...a].sort(),BINGO_THEMES.beach.spots.map(spot=>spot.id).sort(),'a permutation of the theme\'s 16');
+  assert.equal(a.length,16);assert.equal(new Set(a).size,16);assert(a.every(id=>BINGO_THEMES.beach.spots.some(spot=>spot.id===id)),'16 distinct things out of the theme\'s 48 (0.9.7)');
   assert.notDeepEqual(a,b,'two participants do not share an arrangement');
   const game={};
   assert.equal(game.boards,undefined);
@@ -196,16 +198,16 @@ test('reset: ONE (theme, participant) board -- Storage photos deleted first, the
   assert(reset.indexOf('await deleteAttachment(entry.photoPath)')>0&&reset.indexOf('await deleteAttachment(entry.photoPath)')<reset.indexOf('dropBoard(game,game.activeTheme,pid)'),'Storage first, then the board');
   assert(reset.includes('delete board.found[spotId]')&&reset.includes("catch(error){save();render();notify('מחיקת התמונות נכשלה"),'a failure part-way never orphans files: what is still stored stays on the board');
   assert(reset.includes('URL.revokeObjectURL(url)'));
-  assert(fn('bingoView').includes('data-action="bingo-reset">${tabler(\'refresh\')} איפוס הלוח</button>')&&!app.includes('bingo-reset-all'),'a control on the board itself; no reset-everything action');
-  assert(cloud.includes("const games=await getDocs(subRef(tripId,'games'));")&&cloud.includes('if(entry?.photoPath)await deleteAttachment(entry.photoPath)'),'"delete trip data" / "delete trip" also remove every Bingo photo (they have no sources record)');
+  assert(fn('bingoView').includes('data-action="bingo-reset">${tabler(\'refresh\')} איפוס</button>')&&!app.includes('bingo-reset-all'),'a control on the board itself; no reset-everything action');
+  assert(cloud.includes("const games=await getDocs(subRef(tripId,'games'));")&&cloud.includes('for(const photoPath of gamePhotoPaths(document.data()))await deleteAttachment(photoPath)'),'"delete trip data" / "delete trip" also remove every Bingo photo (they have no sources record)');
 });
 
 test('the picker (now on the intro page, 0.9.3.3) and the board screen: nine tiles, the last theme remembered, a visible switch, the participant carousel reused with its own selection',()=>{
   const view=fn('bingoView');
   assert(view.includes('BINGO_THEME_KEYS.map(key=>`<button class="bingo-tile${key===game.activeTheme?\' on\':\'\'}" type="button" data-action="bingo-theme" data-theme="${key}" aria-pressed="${key===game.activeTheme}">'),'one tile per theme');
   assert(view.includes('if(gamePlaying!==game.id||!theme){')&&!app.includes('bingoPicking'),'the picker is on the intro page: shown whenever the game is not being played, or no place is chosen yet');
-  assert(app.includes("else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){game.activeTheme=button.dataset.theme;save();render()}}"),'picking a theme is remembered (activeTheme) and saved');
-  assert(app.includes("else if(action==='game-start'&&button.dataset.id===BINGO_ID){const game=bingoGame();if(!BINGO_THEMES[game.activeTheme])return;game.started=true;gamePlaying=BINGO_ID;save();render()}"),'starting needs a chosen place and goes straight to its board');
+  assert(app.includes("else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){bingoSavedViewing='';game.activeTheme=button.dataset.theme;save();render()}}"),'picking a theme is remembered (activeTheme) and saved');
+  assert(app.includes("else if(action==='game-start'&&button.dataset.id===BINGO_ID){const game=bingoGame();if(!BINGO_THEMES[game.activeTheme])return;bingoSavedViewing='';game.started=true;gamePlaying=BINGO_ID;save();render()}"),'starting needs a chosen place and goes straight to its board');
   assert(!view.includes('bingo-switch')&&!view.includes('החלפת מקום'),'no switch on the game page any more: the place is changed on the intro page');
   assert(view.includes("participantCarousel(people.map(person=>[person.id,person.name]),selected,'bingo-participant','bingo')"),'the existing carousel, as is');
   assert(fn('participantCarousel').includes('data-carousel data-scope="${scope}"')&&fn('selectParticipant').includes("const scope=carousel?.dataset.scope||'packing';"));
@@ -229,7 +231,7 @@ test('migration (the big one): an existing-by-id trip\'s old Bingo is OVERWRITTE
   console.log('  game ids after:',JSON.stringify(state.games.map(game=>game.id)));
   assert(before.spots&&before.bingoState,'the old fields were there');
   assert.equal(after.spots,undefined);assert.equal(after.bingoState,undefined,'the old fields are gone, not merged');
-  assert.deepEqual(Object.keys(after.themes),BINGO_THEME_KEYS);for(const key of BINGO_THEME_KEYS)assert.equal(after.themes[key].spots.length,16);
+  assert.deepEqual(Object.keys(after.themes),BINGO_THEME_KEYS);for(const key of BINGO_THEME_KEYS)assert.equal(after.themes[key].spots.length,48);
   assert.equal(after.interactive,true);assert.equal(after.title,'בינגו לפי מקום');assert.equal(after.id,BINGO_ID);assert.equal(after.items,'טלפון עם מצלמה');assert(!/מזוודה אדומה/.test(after.instructions));
   assert.deepEqual(after.boards,{});assert.deepEqual(after.celebratedLines,{});assert.equal(after.activeTheme,'');
   assert.equal(after.favorite,true,'Bingo\'s own star is kept');assert.equal(after.started,true);
@@ -249,14 +251,14 @@ test('migration (the big one): an existing-by-id trip\'s old Bingo is OVERWRITTE
   // a brand-new trip and each trip\'s own copies
   const fresh=normalizeOperationalState({trip:{id:'t2'},items:[]}),game=fresh.games.find(candidate=>candidate.id===BINGO_ID);
   assert.equal(Object.keys(game.themes).length,9);game.boards.beach={p1:{}};game.themes.beach.spots.pop();
-  assert.deepEqual(BUILTIN_GAMES.find(candidate=>candidate.id===BINGO_ID).boards,{},'the built-in definition is never shared between trips');assert.equal(BINGO_THEMES.beach.spots.length,16);
+  assert.deepEqual(BUILTIN_GAMES.find(candidate=>candidate.id===BINGO_ID).boards,{},'the built-in definition is never shared between trips');assert.equal(BINGO_THEMES.beach.spots.length,48);
 });
 
 test('the shared winner animation fires on Bingo completions (and only the first time) and is the ONLY celebration: no bespoke highlight sweep any more',()=>{
   const choose=fn('bingoPhotoChosen');
   assert(choose.includes('if(fresh.keys.length)fireWinner('),'only when a line or the board is newly complete');
   assert(!/line-sweep|highlight-sweep|row-win|bingo-sweep/.test(css+app),'the superseded highlight-sweep design was not built');
-  assert(app.includes("import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,foundCount,freshCompletions,pendingPhotos,pruneCelebrated,syncPendingPhotos} from './bingo.js';"));
+  assert(app.includes("import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,BOARD_CELLS,SAVED_BOARDS_PER_PLACE,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,findSavedBoard,foundCount,freshCompletions,isBingoBoard,locationOfPath,pendingPhotos,pruneCelebrated,removeSavedBoard,saveAndDealNew,savedBoardsOf,syncPendingPhotos} from './bingo.js';"));
   assert(pkg.scripts.test.includes('tests/beta-0-9-2.mjs'));assert(pkg.version.startsWith('0.9.'));
   const fired=[];
   // the exact data the firing receives, from the pure layer: who + which caption + how big
@@ -364,7 +366,7 @@ test('the enlarged photo (approved design): tapping a found cell opens it full s
   assert.match(css,/\.bingo-viewer-btn::before\{content:"";position:absolute;inset:-8px 0\}/,'the touch area is still 44px');
   assert.match(css,/\.bingo-viewer \.bingo-photo\.large\{[^}]*background:#2A5558 center\/contain no-repeat/,'the whole photo is shown, not cropped');
   assert.match(css,/\.bingo-viewer-btn\.danger\{border-color:#E8A89A;color:#F2B8AA\}/);
-  assert(app.includes("else if(action==='bingo-exit'){gamePlaying=null;closeBingoViewer();render()}"),'leaving the board (the only way to another place) closes the viewer');
+  assert(app.includes("else if(action==='bingo-exit'){bingoSavedViewing='';gamePlaying=null;closeBingoViewer();render()}"),'leaving the board (the only way to another place) closes the viewer');
 });
 
 test('replace and erase a photo: replace opens the camera for the same cell and overwrites the same path (found and celebrations untouched); erase confirms, deletes the file, returns the cell to unfound and forgets the celebrations that no longer hold',()=>{

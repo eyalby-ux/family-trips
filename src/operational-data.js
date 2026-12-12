@@ -162,6 +162,9 @@ function backfillBingo(game){
   game.themes=structuredClone(BINGO_THEMES);
   game.boards=game.boards&&typeof game.boards==='object'&&!Array.isArray(game.boards)?game.boards:{};
   game.celebratedLines=game.celebratedLines&&typeof game.celebratedLines==='object'&&!Array.isArray(game.celebratedLines)?game.celebratedLines:{};
+  // 0.9.7: saved boards ("לוחות קודמים") and what each participant has been dealt per place
+  game.savedBoards=game.savedBoards&&typeof game.savedBoards==='object'&&!Array.isArray(game.savedBoards)?game.savedBoards:{};
+  game.dealtSpots=game.dealtSpots&&typeof game.dealtSpots==='object'&&!Array.isArray(game.dealtSpots)?game.dealtSpots:{};
   if(!BINGO_THEME_KEYS.includes(game.activeTheme))game.activeTheme='';
 }
 const freshBuiltin=game=>structuredClone({...game,favorite:false});

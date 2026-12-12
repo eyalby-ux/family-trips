@@ -10,7 +10,8 @@ import {CUSTOM_KEY,SPEECH_LANG,TWENTY_ONE_ID,addAnswer,addGuess,addMark,giveUp,i
 import {effectiveMode,twentyOneScreen} from './twenty-one-view.js';
 import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
-import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,foundCount,freshCompletions,pendingPhotos,pruneCelebrated,syncPendingPhotos} from './bingo.js';
+import {savedBoardHtml,savedListHtml,shortDate} from './bingo-view.js';
+import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,BOARD_CELLS,SAVED_BOARDS_PER_PLACE,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,findSavedBoard,foundCount,freshCompletions,locationOfPath,pendingPhotos,pruneCelebrated,removeSavedBoard,saveAndDealNew,savedBoardsOf,syncPendingPhotos} from './bingo.js';
 import {deleteLocalPhoto,getLocalPhoto,putLocalPhoto} from './local-photos.js';
 import {shrinkImage} from './image-utils.js';
 import {onboardingTripFrom,showsOnboarding} from './onboarding.js';
@@ -1124,6 +1125,9 @@ addEventListener('keydown',event=>{
 // the CORS bug the app already paid to fix once. Tapping a found cell opens it full size (replace / erase). UI-only state (not saved): the picker, the participant
 // on screen, the spot being photographed / opened.
 let bingoParticipant=null,bingoPending=null,bingoBusy=null,bingoViewing=null,bingoSyncing=false;
+// 0.9.7: the saved board being looked at ('' = the current board) and whether the "לוחות קודמים" list is folded
+let bingoSavedViewing='',bingoSavedFolded=false;
+const bingoShortDate=shortDate;
 const bingoPhotoUrls=new Map(),bingoLoading=new Set(),bingoFailed=new Set();
 const bingoGame=()=>state.games.find(candidate=>candidate.id===BINGO_ID);
 const bingoTop=game=>backRow('games','','',`${tabler('dice')} ${esc(game.title)}`,'bingo-exit');
@@ -1132,11 +1136,11 @@ function bingoCurrentParticipant(){
   const people=bingoPlayers();
   return people.some(person=>person.id===bingoParticipant)?bingoParticipant:people[0]?.id||null;
 }
-function bingoViewer(game,board,spots,selected){
+function bingoViewer(game,board,spots,selected,readOnly=false){
   const entry=bingoViewing&&board.found[bingoViewing];
   if(!entry)return '';
   const person=state.participants.find(candidate=>candidate.id===selected);
-  return `<div class="bingo-viewer" role="dialog" aria-modal="true" aria-label="${esc(spots[bingoViewing].label)}"><div class="bingo-viewer-top"><button class="bingo-viewer-close" data-action="bingo-view-close" aria-label="סגירה">${tabler('x')}<span>סגירה</span></button><b>${esc(spots[bingoViewing].label)}</b><span>${esc(String(person?.name||'').split(' ')[0])}</span></div><span class="bingo-photo large" data-action="bingo-view-close" data-photo-path="${esc(entry.photoPath)}" role="img" aria-label="${esc(spots[bingoViewing].label)}"></span>${entry.pending?'<p class="bingo-viewer-note">התמונה שמורה במכשיר ותעלה כשיהיה חיבור.</p>':''}<div class="bingo-viewer-actions"><button class="bingo-viewer-btn" data-action="bingo-replace">החלפת תמונה</button><button class="bingo-viewer-btn danger" data-action="bingo-erase">מחיקת תמונה</button></div></div>`;
+  return `<div class="bingo-viewer" role="dialog" aria-modal="true" aria-label="${esc(spots[bingoViewing].label)}"><div class="bingo-viewer-top"><button class="bingo-viewer-close" data-action="bingo-view-close" aria-label="סגירה">${tabler('x')}<span>סגירה</span></button><b>${esc(spots[bingoViewing].label)}</b><span>${esc(String(person?.name||'').split(' ')[0])}</span></div><span class="bingo-photo large" data-action="bingo-view-close" data-photo-path="${esc(entry.photoPath)}" role="img" aria-label="${esc(spots[bingoViewing].label)}"></span>${entry.pending?'<p class="bingo-viewer-note">התמונה שמורה במכשיר ותעלה כשיהיה חיבור.</p>':''}${readOnly?'':'<div class="bingo-viewer-actions"><button class="bingo-viewer-btn" data-action="bingo-replace">החלפת תמונה</button><button class="bingo-viewer-btn danger" data-action="bingo-erase">מחיקת תמונה</button></div>'}</div>`;
 }
 function bingoView(game){
   const fact=(label,value)=>value?`<div class="fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
@@ -1149,6 +1153,7 @@ function bingoView(game){
   const people=bingoPlayers(game);
   if(!people.length)return `<section class="card">${bingoTop(game)}${emptyState('users','אין עדיין משתתפים','הוסיפו משתתפים בהגדרות הטיול — לכל משתתף יש לוח משלו.')}</section>`;
   const selected=bingoCurrentParticipant(),board=ensureBoard(game,game.activeTheme,selected),spots=Object.fromEntries(theme.spots.map(spot=>[spot.id,spot]));
+  if(bingoSavedViewing){const savedBoard=findSavedBoard(game,game.activeTheme,selected,bingoSavedViewing);if(savedBoard)return bingoSavedView(game,theme,selected,savedBoard,spots);bingoSavedViewing=''}
   const cells=board.layout.map(id=>{
     const spot=spots[id],found=board.found[id];
     if(found)return `<button class="bingo-cell found" data-action="bingo-cell" data-spot="${id}" aria-label="${esc(spot.label)} — נמצא${found.pending?', ממתין להעלאה':''}. לחצו להגדלה"><span class="bingo-photo" data-photo-path="${esc(found.photoPath)}"></span><span class="bingo-check">${tabler('check')}</span>${found.pending?`<span class="bingo-pending" title="ממתין להעלאה">${tabler('clock')}</span>`:''}<span class="bingo-label over">${esc(spot.label)}</span></button>`;
@@ -1156,14 +1161,20 @@ function bingoView(game){
     return `<button class="bingo-cell" data-action="bingo-cell" data-spot="${id}" aria-label="${esc(spot.label)} — עדיין לא נמצא, לחצו לצילום">${tabler('camera')}<span class="bingo-label">${esc(spot.label)}</span></button>`;
   }).join('');
   const count=foundCount(board),total=board.layout.length;
-  return `<section class="card bingo-card">${bingoTop(game)}<div class="bingo-toolbar"><span class="bingo-place">${tabler(theme.icon)} ${esc(theme.label)}</span><button class="btn ghost small-btn" data-action="bingo-reset">${tabler('refresh')} איפוס הלוח</button></div>${participantCarousel(people.map(person=>[person.id,person.name]),selected,'bingo-participant','bingo')}<p class="bingo-progress"><bdi dir="ltr">${count}/${total}</bdi> נמצאו${count===total?' — הלוח הושלם!':''}</p><div class="bingo-board" role="group" aria-label="לוח בינגו">${cells}</div><input type="file" id="bingo-file" accept="image/*" capture="environment" hidden>${bingoViewer(game,board,spots,selected)}</section>`;
+  return `<section class="card bingo-card">${bingoTop(game)}<div class="bingo-toolbar"><span class="bingo-place">${tabler(theme.icon)} ${esc(theme.label)}</span><span class="bingo-tools"><button class="btn small-btn" data-action="bingo-new">${tabler('plus')} לוח חדש</button><button class="btn ghost small-btn" data-action="bingo-reset">${tabler('refresh')} איפוס</button></span></div>${participantCarousel(people.map(person=>[person.id,person.name]),selected,'bingo-participant','bingo')}<p class="bingo-progress"><bdi dir="ltr">${count}/${total}</bdi> נמצאו${count===total?' — הלוח הושלם!':''}</p><div class="bingo-board" role="group" aria-label="לוח בינגו">${cells}</div>${bingoSavedList(game,selected)}<input type="file" id="bingo-file" accept="image/*" capture="environment" hidden>${bingoViewer(game,board,spots,selected)}</section>`;
 }
-// The enlarged photo has four ways out: the big "סגירה" button, a tap on the photo, Escape, and the phone's Back gesture (the viewer is one history step).
+// 0.9.7 (frames 7-9): the markup is in bingo-view.js; this only feeds it the state.
+const bingoSavedList=(game,pid)=>savedListHtml({list:savedBoardsOf(game,game.activeTheme,pid),folded:bingoSavedFolded,esc,tabler});
+function bingoSavedView(game,theme,pid,saved,spots){
+  const person=state.participants.find(candidate=>candidate.id===pid);
+  return savedBoardHtml({saved,theme,personName:person?.name,spots,back:title=>backRow('games','','',title,'bingo-saved-close'),viewer:bingoViewer(game,saved,spots,pid,true),esc,tabler});
+}
 function openBingoViewer(spotId){bingoViewing=spotId;history.pushState({bingoViewer:true},'');render()}
 function closeBingoViewer(){const open=bingoViewing;bingoViewing=null;if(open&&history.state?.bingoViewer)history.back()}
 function bingoCellTap(spotId){
   const game=bingoGame(),pid=bingoCurrentParticipant();
   if(!game||!pid||bingoBusy||!BINGO_THEMES[game.activeTheme])return;
+  if(bingoSavedViewing){if(findSavedBoard(game,game.activeTheme,pid,bingoSavedViewing)?.found?.[spotId])openBingoViewer(spotId);return}
   // a found cell opens its photo full size; an unfound one goes straight to the camera (it works offline: the photo is kept on the device)
   if(ensureBoard(game,game.activeTheme,pid).found[spotId]){openBingoViewer(spotId);return}
   bingoPending={theme:game.activeTheme,pid,spotId};
@@ -1231,11 +1242,12 @@ async function bingoStorePhoto(file,ready){
   if(!file||!pending||bingoBusy)return;
   bingoBusy=pending.spotId;render();
   try{
-    const small=ready?file:await shrinkImage(file),path=bingoStoragePath(state.trip.id,pending.theme,pending.pid,pending.spotId);
+    // 0.9.7: a board made from now on has an id and its photos live under it; a board from before keeps its old path, and a retaken photo keeps the path it already had
+    const game=bingoGame(),board=ensureBoard(game,pending.theme,pending.pid),existing=board.found[pending.spotId];
+    const small=ready?file:await shrinkImage(file),path=existing?.photoPath||bingoStoragePath(state.trip.id,pending.theme,pending.pid,pending.spotId,board.id);
     await putLocalPhoto(path,small);
     const old=bingoPhotoUrls.get(path);if(old)URL.revokeObjectURL(old);
     bingoPhotoUrls.set(path,URL.createObjectURL(small));bingoFailed.delete(path);
-    const game=bingoGame(),board=ensureBoard(game,pending.theme,pending.pid),existing=board.found[pending.spotId];
     board.found[pending.spotId]={photoPath:path,foundAt:existing?.foundAt||new Date().toISOString(),pending:true,v:Date.now()};
     game.celebratedLines=game.celebratedLines||{};game.celebratedLines[pending.theme]=game.celebratedLines[pending.theme]||{};
     const celebrated=game.celebratedLines[pending.theme][pending.pid]=game.celebratedLines[pending.theme][pending.pid]||[];
@@ -1254,7 +1266,7 @@ async function syncBingoPhotos(){
   bingoSyncing=true;
   try{
     await ensureTripDocSynced(state.trip.id,state.trip);
-    const result=await syncPendingPhotos({getGame:bingoGame,getBlob:getLocalPhoto,online:()=>navigator.onLine,save:()=>save(),upload:({theme,participantId,spotId,blob})=>{const location=bingoPhotoLocation(theme,participantId,spotId);return uploadAttachment(state.trip.id,location.sourceId,new File([blob],location.filename,{type:blob.type||'image/jpeg'}))}});
+    const result=await syncPendingPhotos({getGame:bingoGame,getBlob:getLocalPhoto,online:()=>navigator.onLine,save:()=>save(),upload:({theme,participantId,spotId,photoPath,blob})=>{const location=locationOfPath(photoPath)||bingoPhotoLocation(theme,participantId,spotId);return uploadAttachment(state.trip.id,location.sourceId,new File([blob],location.filename,{type:blob.type||'image/jpeg'}))}});
     if(result.uploaded)render();
   }catch(error){console.warn('Bingo photo upload will retry',error)}
   finally{bingoSyncing=false}
@@ -1289,6 +1301,32 @@ async function resetBingoBoard(){
     }
   }catch(error){save();render();notify('מחיקת התמונות נכשלה. בדקו את החיבור ונסו שוב.',5000);return}
   closeBingoViewer();dropBoard(game,game.activeTheme,pid);save();render();
+}
+// 0.9.7 "לוח חדש": needs no confirmation because nothing is lost -- the current board (finished or not) is kept with its photos under "לוחות קודמים", and 16 things this participant has not had recently are dealt.
+function bingoNewBoard(){
+  const game=bingoGame(),theme=BINGO_THEMES[game?.activeTheme],pid=bingoCurrentParticipant();
+  if(!theme||!pid||bingoBusy)return;
+  const result=saveAndDealNew(game,game.activeTheme,pid);
+  if(!result.ok){notify(result.reason==='total'?'יש יותר מדי לוחות שמורים בטיול — מחקו לוח ישן ונסו שוב.':`יש כבר ${SAVED_BOARDS_PER_PLACE} לוחות שמורים ${theme.inLabel} — מחקו לוח ישן ונסו שוב.`,5000);return}
+  bingoSavedFolded=false;save();render();
+  notify(result.saved?`הלוח הקודם (${result.savedCount}/${BOARD_CELLS}) נשמר בלוחות קודמים. ${BOARD_CELLS} דברים חדשים למצוא!`:`${BOARD_CELLS} דברים חדשים למצוא!`,4500);
+  syncBingoPhotos();
+}
+async function deleteSavedBingoBoard(){
+  const game=bingoGame(),pid=bingoCurrentParticipant(),saved=game&&findSavedBoard(game,game.activeTheme,pid,bingoSavedViewing);
+  if(!saved)return;
+  if(Object.values(saved.found||{}).some(entry=>entry&&!entry.pending)&&!navigator.onLine){notify('מחיקת לוח דורשת חיבור לאינטרנט — התמונות נמחקות גם מהענן.',5000);return}
+  if(!confirm(`למחוק את הלוח השמור (${bingoShortDate(saved.savedAt)}) והתמונות שלו? אי אפשר לשחזר.`))return;
+  try{
+    // Storage first, entry by entry: a failure part-way leaves the photos that are still there on the board, never orphaned files
+    for(const [spotId,entry] of Object.entries(saved.found||{})){
+      if(entry?.photoPath&&!entry.pending)await deleteAttachment(entry.photoPath);
+      if(entry?.photoPath)await deleteLocalPhoto(entry.photoPath);
+      const url=bingoPhotoUrls.get(entry?.photoPath);if(url){URL.revokeObjectURL(url);bingoPhotoUrls.delete(entry.photoPath)}
+      delete saved.found[spotId];
+    }
+  }catch(error){save();render();notify('מחיקת התמונות נכשלה. בדקו את החיבור ונסו שוב.',5000);return}
+  closeBingoViewer();removeSavedBoard(game,game.activeTheme,pid,saved.id);bingoSavedViewing='';save();render();
 }
 function hydrateBingoPhotos(){
   for(const element of document.querySelectorAll('.bingo-photo[data-photo-path]')){
@@ -3432,15 +3470,20 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='game-start'&&button.dataset.id===PANTOMIME_ID){const game=state.games.find(x=>x.id===PANTOMIME_ID);if(game?.deck?.length&&pantomimePlayable(pantomimePlayerList(game))){game.started=true;gamePlaying=PANTOMIME_ID;pantomimeOpenRound();save();render()}}
   else if(action==='game-start'&&button.dataset.id===TRIVIA_ID){const game=state.games.find(x=>x.id===TRIVIA_ID);if(game?.deck?.length){game.started=true;gamePlaying=TRIVIA_ID;triviaRevealed=false;triviaMarked=[];save();render()}}
   else if(action.startsWith('tq-'))tqAction(action,button);
-  else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){game.activeTheme=button.dataset.theme;save();render()}}
-  else if(action==='bingo-exit'){gamePlaying=null;closeBingoViewer();render()}
+  else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){bingoSavedViewing='';game.activeTheme=button.dataset.theme;save();render()}}
+  else if(action==='bingo-exit'){bingoSavedViewing='';gamePlaying=null;closeBingoViewer();render()}
+  else if(action==='bingo-new')bingoNewBoard();
+  else if(action==='bingo-saved-toggle'){bingoSavedFolded=!bingoSavedFolded;render()}
+  else if(action==='bingo-saved-open'){bingoSavedViewing=button.dataset.board||'';render();scrollTo(0,0)}
+  else if(action==='bingo-saved-close'){closeBingoViewer();bingoSavedViewing='';render()}
+  else if(action==='bingo-saved-delete')await deleteSavedBingoBoard();
   else if(action==='bingo-participant')selectParticipant(button.closest('[data-carousel]'),button.dataset.participant);
   else if(action==='bingo-cell')bingoCellTap(button.dataset.spot);
   else if(action==='bingo-view-close'){closeBingoViewer();render()}
   else if(action==='bingo-replace'){const game=bingoGame(),pid=bingoCurrentParticipant();if(game&&pid&&bingoViewing&&!bingoBusy){bingoPending={theme:game.activeTheme,pid,spotId:bingoViewing};startBingoCapture()}}
   else if(action==='bingo-erase')await eraseBingoPhoto();
   else if(action==='bingo-reset')await resetBingoBoard();
-  else if(action==='game-start'&&button.dataset.id===BINGO_ID){const game=bingoGame();if(!BINGO_THEMES[game.activeTheme])return;game.started=true;gamePlaying=BINGO_ID;save();render()}
+  else if(action==='game-start'&&button.dataset.id===BINGO_ID){const game=bingoGame();if(!BINGO_THEMES[game.activeTheme])return;bingoSavedViewing='';game.started=true;gamePlaying=BINGO_ID;save();render()}
   else if(action==='game-start'){const game=state.games.find(x=>x.id===button.dataset.id);if(game?.interactive){game.started=true;save()}notify(game?.interactive?'המשחק התחיל':'הפעילות התחילה')}
   else if(action==='add-list'){const name=prompt('שם קטגוריית האריזה');if(name){state.packing.push({id:uid('pl'),name,owner:'shared',items:[]});save();render()}}
   else if(action==='pack-collapse'){state.packingCollapsed[button.dataset.list]=!state.packingCollapsed[button.dataset.list];save();render()}
