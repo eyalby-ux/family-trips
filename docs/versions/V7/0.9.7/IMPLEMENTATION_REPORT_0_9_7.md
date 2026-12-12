@@ -6,9 +6,9 @@ Branch `version/V7`. One build, one QA round. **On `qa` only — not promoted, n
 
 | | |
 |---|---|
-| Build on qa | **`0.9.7-10643d77`** (deployed twice to qa: `0.9.7-f6bf8973` first, then this one) |
+| Build on qa | **`0.9.7-6861efed`** (qa deploys in order: `f6bf8973`, `10643d77`, `57e54097`, `ee32e9bf`, `f234a82f`, **`6861efed`** final) |
 | Production | unchanged: `0.9.6-dbbed853` |
-| Commits on top of `f36f07a` (0.9.6 promotion) | `682aee4` docs (kickoff, scopes, mockup, V220 plan) · `23c00c8` Part B Bingo · `f6bf897` Part A story · `10643d7` story words in Hebrew letters only, "תור 1" |
+| Commits on top of `f36f07a` (0.9.6 promotion) | `682aee4` docs (kickoff, scopes, mockup, V220 plan) · `23c00c8` Part B Bingo · `f6bf897` Part A story · `10643d7` story words in Hebrew letters only, "תור 1" · `37b1213` docs · `57e5409`, `f234a82`, `6861efe` Bingo toolbar polish · `ee32e9b` story game back arrow |
 | Gate | `npm run check` green: syntax checks, all suites, build. New suite `tests/beta-0-9-7.mjs` (24 tests), registered in `package.json` `scripts.test`; `scripts.check` also syntax-checks `src/bingo-view.js`, `src/story.js`, `src/story-view.js`, `netlify/functions/_shared/story-words.mjs`. |
 | Version | `package.json` 0.9.6 → **0.9.7** (the build id must read `0.9.7-<hash>`). Older version pins (`beta-0-9-4-1`, `-5`, `-5-1…5-5`, `-6`) now also accept 0.9.7. |
 | Live verification | `verify-site.mjs https://qa--familytripz.netlify.app`: 11/11 files identical to local `dist/`, build `0.9.7-10643d77`; `familytrips-game-content`, `-smart-import`, `-admin-delete-account` answer **401** unsigned. |
@@ -21,6 +21,12 @@ Branch `version/V7`. One build, one QA round. **On `qa` only — not promoted, n
 * Deployed with the site: `npx netlify deploy --alias qa --dir dist --no-build --site 72aed09d-…` (functions folder picked up).
 * **Tested live on qa** (real call, QA account in the browser pane): pool of 64 words built from the trip, an opening line, two turns, swap, text, ticking, resume after leaving, end screen, auto-saved story, rename, open, delete. Also Bingo: "לוח חדש" on an empty board deals 16 new things without saving it.
 * Found live and fixed in `10643d7`: the model returned a hotel title in Latin letters ("Bangkok Riverside") as a word → the prompt now requires Hebrew letters only. The QA trip had **no destination**, so the first build was (correctly) refused with `no_destination`; I added the destination "תאילנד" to the QA trip through the app form (QA data only).
+
+## Fixes after the first live check (all on qa, in the final build)
+
+* **Back arrow on the סיפור בהמשכים game page did nothing** (it carried an action that only redrew the page). It now routes to the games list like the other games; the turn/end/saved screens' arrows were fine.
+* **Bingo toolbar:** "לוח חדש" is centred in the card with "איפוס" beside it, and the "+" on "לוח חדש" was invisible (drawn in the button's own colour), which made the label look off-centre; it is white now (measured: content offset 0 px).
+* Both are covered by the suite (a render check for the back arrow; the CSS rules are pinned by the existing style checks).
 
 ## Part A — סיפור בהמשכים (frames 1–6)
 

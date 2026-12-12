@@ -1,6 +1,8 @@
 # Planning summary — Beta 0.9.7 (short)
 
-**Delivered:** סיפור בהמשכים with trip words (frames 1–6) and Bingo new and saved boards (frames 7–9), one build, on **qa only** as `0.9.7-10643d77`. Not promoted, not pushed. Production is still `0.9.6-dbbed853`. Gate green (`npm run check`, new suite `tests/beta-0-9-7.mjs`, 24 tests).
+**Delivered:** סיפור בהמשכים with trip words (frames 1–6) and Bingo new and saved boards (frames 7–9), one build, on **qa only** as `0.9.7-6861efed`. Not promoted; pushed to `origin/version/V7` on 2026-12-12. Production is still `0.9.6-dbbed853`. Gate green (`npm run check`, new suite `tests/beta-0-9-7.mjs`, 24 tests).
+
+**Fixed after the first live check:** the story game's back arrow did nothing (now routes to the games list); the Bingo "לוח חדש" button is centred in the card and its "+" icon, which was invisible, now shows.
 
 **Server:** one new kind `generate_story_words` in `familytrips-game-content`; it spends **one call of the shared 10 a day** (not the 21 שאלות allowance) and is refused without a destination before any quota is spent. Verified live (real call: 64 words from the QA trip). Functions answer 401 unsigned.
 

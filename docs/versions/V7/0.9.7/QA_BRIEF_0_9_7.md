@@ -1,11 +1,12 @@
 # QA brief — Beta 0.9.7 (one round)
 
-Build **`0.9.7-10643d77`** on https://qa--familytripz.netlify.app (Production is still 0.9.6). Use the QA trip "QA ציר זמן · 45 ימים" (it has the destination תאילנד, 4 hotels, 5 attractions, 4 participants). Reload with the service worker cleared (or open a private tab) so the build id reads `0.9.7-10643d77`.
+Build **`0.9.7-6861efed`** on https://qa--familytripz.netlify.app (Production is still 0.9.6). Use the QA trip "QA ציר זמן · 45 ימים" (it has the destination תאילנד, 4 hotels, 5 attractions, 4 participants). Reload with the service worker cleared (or open a private tab) so the build id reads `0.9.7-6861efed`.
 
 You need: a phone with a microphone and camera, a second device (or an Editor account), and airplane mode for the offline checks. The first story start spends one of the account's 10 daily AI calls.
 
 ## A. סיפור בהמשכים (משחקים → סיפור בהמשכים)
 
+0. **Back arrow** on the game page returns to the games list (fixed after the first live check).
 1. **Game page.** Words per turn 2/3/4/5, default 3. "מאגר המילים של הטיול", "משתתפים" with the active participants and "הסדר נקבע בהגרלה". With no pool and no connection: "צריך חיבור כדי לבנות מילים" and the start button is disabled.
 2. **Start (online).** "מתחילים סיפור" builds the pool (a few seconds) and opens "התור של {שם}" · "פותחים את הסיפור · תור 1" with an optional opening idea and the chosen number of words. Words are Hebrew, concrete, family-friendly; hotel/activity names appear in Hebrew letters.
 3. **Order.** Close the game and start a new one a few times: the first player varies; inside one game the order repeats (A B C D A B…).
@@ -22,7 +23,7 @@ You need: a phone with a microphone and camera, a second device (or an Editor ac
 ## B. Bingo (משחקים → בינגו לפי מקום)
 
 1. Every place now has **48 things** (the first 16 unchanged). Browse a place you have not played and one you have: an old board is still valid.
-2. **"לוח חדש"** (next to "איפוס") on a participant board with several photos: no confirmation; the toast "הלוח הקודם (N/16) נשמר בלוחות קודמים. 16 דברים חדשים למצוא!"; the new board has 16 things this participant has not had recently (press it several times and check variety). On an empty board it only deals again.
+2. **"לוח חדש"** (a blue button in the middle of the card, "איפוס" beside it, the "+" visible; next to "איפוס") on a participant board with several photos: no confirmation; the toast "הלוח הקודם (N/16) נשמר בלוחות קודמים. 16 דברים חדשים למצוא!"; the new board has 16 things this participant has not had recently (press it several times and check variety). On an empty board it only deals again.
 3. **"לוחות קודמים (N)"** under that participant's board: newest first, "התחיל … · נשמר …", "N/16", "בינגו!" for a full board; foldable. Only that participant's boards appear under their name.
 4. **Saved board:** view only; tapping a photo enlarges it with no replace/erase; "מחיקת הלוח והתמונות" asks first, removes the photos (also from the cloud; offline it says it needs a connection).
 5. **Photos:** take a photo on a new board; check it uploads; take a photo, go offline, press "לוח חדש", go online: the photo still uploads for the saved board.
