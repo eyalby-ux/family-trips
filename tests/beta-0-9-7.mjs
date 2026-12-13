@@ -224,11 +224,19 @@ test('S1: the pool -- words per turn 2/3/4/5 (default 3); no starting without en
 test('S1: a new story draws the order at random, once; the same order repeats; a participant who left is skipped and one who joined plays at the end of the lap',()=>{
   const session=start();
   assert.deepEqual([...session.order].sort(),ids);assert(new Set([1,2,3,4,5,6,7,8].map(seed=>start(poolStory(),people,seed).order.join())).size>1,'the draw depends on the random source');
-  const lap=[1,2,3,4,5,6,7,8].map(turn=>playerFor({...session,turn},ids));
+  // turns are chained: each turn's player is the next one after the previous turn's player (session.prev)
+  const lapOf=(active,n,from={...session,prev:''})=>{let at=from,made=[];for(let turn=0;turn<n;turn++){const pid=playerFor(at,active);made.push(pid);at={...at,prev:pid}}return made};
+  const lap=lapOf(ids,8);
   assert.deepEqual(lap.slice(0,4),session.order);assert.deepEqual(lap.slice(4),session.order,'the same order again');
   const without=ids.filter(id=>id!==session.order[1]);
-  assert.deepEqual([1,2,3].map(turn=>playerFor({...session,turn},without)),session.order.filter(id=>id!==session.order[1]));
-  const joined=[...ids,'p5'];assert.deepEqual([1,2,3,4,5].map(turn=>playerFor({...session,turn},joined)),[...session.order,'p5']);
+  assert.deepEqual(lapOf(without,3),session.order.filter(id=>id!==session.order[1]));
+  const joined=[...ids,'p5'];assert.deepEqual(lapOf(joined,5),[...session.order,'p5']);
+  // QA round 3 (finding 1): a player removed in the middle of the game never makes the rotation skip or repeat anybody
+  const [a,b,c]=session.order;const three=[a,b,c],mid=lapOf(three,4,{...session,order:three,prev:''});assert.deepEqual(mid,[a,b,c,a]);
+  const after=playerFor({...session,order:three,prev:mid[3],turn:5},[a,c]);assert.equal(after,c,'after turn 4 (a) with b taken out, turn 5 is c, not a again');
+  assert.equal(playerFor({...session,order:three,prev:b,turn:3},[a,c]),c,'the one who just played was removed: the next one after them plays');
+  assert.equal(playerFor({...session,order:three,prev:a,turn:2},[a]),a,'a single player plays every turn');
+  assert.equal(playerFor({...session,order:three,turn:5,prev:undefined},three),b,'a session saved before this change keeps the old count-by-turn rule');
   assert.equal(firstNameOf(session,'p1',people),'נועה');assert.equal(firstNameOf(session,'gone',[]),'');
 });
 test('S1: every turn deals the chosen number of words and no word comes back in the same game, not even a swapped-out one',()=>{
@@ -265,7 +273,7 @@ test('S2: a turn -- write or dictate, "סיימתי", tick what really went in, 
   assert.equal(toggleTick(session,9),session,'a tick that is not a word is ignored');
   session=toggleTick(toggleTick(session,0),2);assert.equal(tickedCount(session),2);
   session=toggleTick(session,2);assert.equal(tickedCount(session),1,'a tick can be taken back');session=toggleTick(session,2);
-  const nextPlayer=playerFor({...session,turn:2},ids);
+  const nextPlayer=playerFor({...session,turn:2,prev:first},ids);
   const after=confirmTicks(session,story,ids,seeded(6));
   assert.equal(after.total,2);assert.equal(after.dealt,3);assert.equal(after.turn,2);assert.equal(after.turnsDone,1);assert.equal(after.phase,'turn');
   assert.equal(after.current.pid,nextPlayer);assert.notEqual(after.current.pid,first);assert.equal(after.current.text,'');assert.deepEqual(after.parts,[{turn:1,pid:first,text:'פעם היה פיל'}]);
@@ -456,6 +464,14 @@ test('S9b (PO): the players of the story are the ones picked for the game -- the
   assert(app.includes('newStorySession({story,participants:state.participants.filter(person=>chosen.includes(person.id))})'),'a new story draws its order from the picked players only');
   const some=newStorySession({story:poolStory(),participants:people.slice(0,2),random:seeded(3),now:NOW});assert.deepEqual(some.order.slice().sort(),people.slice(0,2).map(person=>person.id).sort(),'two players picked: two in the order');
   assert(app.includes("const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:1;"),'one player is enough, as before');
+});
+
+test('S10 (QA round 3): "יחד עד עכשיו" says "מילה אחת" on the turn screen too; the page keeps its height after a tick (shopping list jitter)',()=>{
+  const view=fs.readFileSync(new URL('../src/story-view.js',import.meta.url),'utf8');
+  assert(!/\$\{familyCount\(session\)\} מילים/.test(view),'no raw "N מילים" left on the turn screen');
+  const next=finishTurn(confirmTicks(toggleTick(finishTurn(start()),0),poolStory(),ids));assert(next);
+  assert(app.includes("function keepPageHeight(){")&&app.includes("heldPage!==")&&app.includes("removeProperty('min-height')"),'the height is held and let go when the screen changes');
+  for(const toggle of ["item.purchased=event.target.checked;keepPageHeight();save();render()","item.done=event.target.checked;keepPageHeight();save();render()","task.done=event.target.checked;keepPageHeight();save();render()"])assert(app.includes(toggle),toggle);
 });
 
 test('the version stays 0.9.7-compatible and the suite is registered',()=>{

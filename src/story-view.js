@@ -53,14 +53,14 @@ export function turnScreen(c){
   const swapBtn=current.swapUsed?'':`<button class="st-swapbtn${ui.swapping?' on':''}" type="button" data-action="st-swap-toggle"${canSwap(session,story)?'':' disabled'}>${tabler('refresh')} ${ui.swapping?'בחרו מילה להחלפה':'החלפת מילה'} <small>(פעם אחת בתור)</small></button>`;
   const mic=speech?`<button class="tq-mic${ui.listening?' on':''}" type="button" data-action="st-mic" aria-label="${ui.listening?'עצירת ההקלטה':'הקלטה'}">${tabler('mic')}</button>`:'';
   const field=`<div class="st-write"><label for="st-text">לכתוב או להקליט משפט או שניים <small>(לא חובה)</small></label><div class="st-write-row"><textarea id="st-text" rows="3" maxlength="500" data-st-input="text" placeholder="מה קרה בסיפור?">${esc(current.text)}</textarea>${mic}</div>${ui.listening?'<p class="st-listening" role="status">מקליטים… דברו, הטקסט יופיע בתיבה</p>':'<p class="st-hint">מה שנכתב נשמר כחלק מהסיפור. אפשר גם רק לספר בקול.</p>'}</div>`;
-  const count=session.turn===1?`מילים שנכנסו לסיפור: ${familyCount(session)}`:`יחד עד עכשיו: ${familyCount(session)} מילים`;
+  const count=session.turn===1?`מילים שנכנסו לסיפור: ${familyCount(session)}`:`יחד עד עכשיו: ${wordsCount(familyCount(session))}`;
   return `<section class="card st-play">${top(`${tabler('book')} ${GAME_TITLE}`,'st-leave')}${head}${opening}${so_far}<div class="st-words"><h3>המילים שלך לתור הזה</h3>${chips(esc,session,{swapping:ui.swapping})}${swapBtn}${swapNote}</div>${field}<button class="btn game-primary st-go" type="button" data-action="st-done">סיימתי — לתור הבא</button><div class="st-foot"><span>${count}</span><button class="st-link" type="button" data-action="st-end">סיום הסיפור</button></div></section>`;
 }
 
 // frame 3: tick the words that went in, then hand the phone on
 export function tickScreen(c){
   const {esc,tabler,top,session,participants}=c,current=session.current,name=firstNameOf(session,current.pid,participants);
-  const nextPid=playerFor({...session,turn:session.turn+1},c.activeIds),next=firstNameOf(session,nextPid,participants);
+  const nextPid=playerFor({...session,turn:session.turn+1,prev:session.current.pid},c.activeIds),next=firstNameOf(session,nextPid,participants);
   const ticked=tickedCount(session);
   const toggles=current.words.map((word,index)=>{const on=Boolean(current.ticks[index]);return `<button class="st-tick${on?' on':''}" type="button" data-action="st-tick" data-i="${index}" aria-pressed="${on}"><span class="st-box">${on?tabler('check'):''}</span><span>${esc(word)}</span></button>`}).join('');
   return `<section class="card st-play">${top(`${tabler('book')} ${GAME_TITLE}`,'st-leave')}<div class="st-turn-head"><h2>סמנו את המילים שנכנסו</h2><p>התור של ${esc(name)}</p></div><p class="st-hint">כולם מחליטים יחד: אילו מילים נכנסו באמת לסיפור של ${esc(name)}?</p><div class="st-ticks">${toggles}</div><div class="st-added" role="status"><b>+${ticked}</b><span>${ticked===1?'מילה נכנסה':'מילים נכנסו'} לסיפור</span></div><p class="st-pass">העבירו את הטלפון ל${esc(next)}</p><button class="btn game-primary st-go" type="button" data-action="st-confirm">התור של ${esc(next)}</button><div class="st-foot"><span>יחד עד עכשיו: ${wordsCount(familyCount(session)+ticked)}</span><button class="st-link" type="button" data-action="st-end">סיום הסיפור</button></div></section>`;

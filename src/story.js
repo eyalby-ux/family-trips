@@ -29,7 +29,7 @@ function normalizeSession(raw){
   return {
     id:String(raw.id||''),startedAt:String(raw.startedAt||''),wordsPerTurn:clampWordsPerTurn(raw.wordsPerTurn),
     order:raw.order.map(String),names:isObject(raw.names)?Object.fromEntries(Object.entries(raw.names).map(([id,name])=>[String(id),clip(name,40)])):{},
-    turn:Math.max(1,Math.floor(Number(raw.turn))||1),used:cleanList(raw.used,400,WORD_MAX),total:Math.max(0,Math.floor(Number(raw.total))||0),dealt:Math.max(0,Math.floor(Number(raw.dealt))||0),
+    turn:Math.max(1,Math.floor(Number(raw.turn))||1),...(typeof raw.prev==='string'?{prev:raw.prev}:{}),used:cleanList(raw.used,400,WORD_MAX),total:Math.max(0,Math.floor(Number(raw.total))||0),dealt:Math.max(0,Math.floor(Number(raw.dealt))||0),
     turnsDone:Math.max(0,Math.floor(Number(raw.turnsDone))||0),parts:(Array.isArray(raw.parts)?raw.parts:[]).map(part=>({turn:Math.max(1,Math.floor(Number(part?.turn))||1),pid:String(part?.pid||''),text:clip(part?.text,TURN_TEXT_MAX)})).filter(part=>part.text),
     opening:clip(raw.opening,OPENING_MAX),phase:raw.phase==='tick'?'tick':'turn',needMore:raw.needMore===true,
     current:{pid:String(raw.current.pid||''),words,text:String(raw.current.text||'').slice(0,TURN_TEXT_MAX),swapUsed:raw.current.swapUsed===true,swapped:isObject(raw.current.swapped)?{from:clip(raw.current.swapped.from,WORD_MAX),to:clip(raw.current.swapped.to,WORD_MAX)}:null,ticks:isObject(raw.current.ticks)?Object.fromEntries(Object.entries(raw.current.ticks).filter(([,value])=>value===true)):{}}
@@ -63,10 +63,15 @@ export const needsMoreWords=(session,story)=>wordsLeft(session,story).length<ses
 export const addWordsToPool=(story,{words,openings},now=new Date())=>({...story,pool:{words:cleanList([...story.pool.words,...(words||[])],POOL_MAX_WORDS,WORD_MAX),openings:cleanList([...(openings||[]),...story.pool.openings],POOL_MAX_OPENINGS,OPENING_MAX),builtAt:now.toISOString()}});
 
 // ---- turn order: shuffled once, then the same order repeats (Pantomime's actorOrder pattern). A participant who has left is skipped; one added later joins at the end of the lap. ----
+// 0.9.7 round 3: the next player is the next one AFTER the player of the previous turn (session.prev) who is still playing, so changing who takes part in the middle of a
+// game never skips or repeats anybody. Sessions saved before this (no `prev`) keep the old count-by-turn rule until their next turn.
 export function playerFor(session,activeIds){
-  const active=activeIds||[],ids=session.order.filter(id=>active.includes(id));
-  const late=active.filter(id=>!session.order.includes(id)),all=[...ids,...late];
-  return all.length?all[(session.turn-1)%all.length]:session.order[(session.turn-1)%session.order.length];
+  const active=activeIds||[],late=active.filter(id=>!session.order.includes(id)),cycle=[...session.order,...late],playing=cycle.filter(id=>active.includes(id));
+  if(typeof session.prev==='string'&&playing.length){
+    const at=cycle.indexOf(session.prev);
+    for(let step=1;step<=cycle.length;step++){const id=cycle[(at+step+cycle.length)%cycle.length];if(active.includes(id))return id}
+  }
+  return playing.length?playing[(session.turn-1)%playing.length]:session.order[(session.turn-1)%session.order.length];
 }
 export const playerName=(session,pid,participants=[])=>participants.find(person=>person.id===pid)?.name||session.names?.[pid]||'';
 const firstName=name=>String(name||'').trim().split(/\s+/)[0]||'';
@@ -84,7 +89,7 @@ export function newSession({story,participants,random=Math.random,now=new Date()
   if(!active.length||story.pool.words.length<story.wordsPerTurn)return null;
   const order=shuffled(active.map(person=>person.id),random);
   const opening=story.pool.openings.length?story.pool.openings[Math.floor(random()*story.pool.openings.length)]:'';
-  const session={id:`story-${now.getTime().toString(36)}${Math.floor(random()*1296).toString(36)}`,startedAt:now.toISOString(),wordsPerTurn:story.wordsPerTurn,order,names:Object.fromEntries(active.map(person=>[person.id,clip(person.name,40)])),turn:1,used:[],total:0,dealt:0,turnsDone:0,parts:[],opening,phase:'turn',needMore:false,current:null};
+  const session={id:`story-${now.getTime().toString(36)}${Math.floor(random()*1296).toString(36)}`,startedAt:now.toISOString(),wordsPerTurn:story.wordsPerTurn,order,names:Object.fromEntries(active.map(person=>[person.id,clip(person.name,40)])),turn:1,prev:'',used:[],total:0,dealt:0,turnsDone:0,parts:[],opening,phase:'turn',needMore:false,current:null};
   return deal(session,story,active.map(person=>person.id),random);
 }
 // After "מילים חדשות" or "להתחיל את המאגר מחדש" the same turn is dealt again.
@@ -113,7 +118,7 @@ export const tickedCount=session=>Object.keys(session.current?.ticks||{}).length
 export function confirmTicks(session,story,activeIds,random=Math.random){
   if(session.phase!=='tick')return session;
   const text=clip(session.current.text,TURN_TEXT_MAX);
-  const done={...session,total:session.total+tickedCount(session),dealt:session.dealt+session.current.words.length,turnsDone:session.turnsDone+1,parts:text?[...session.parts,{turn:session.turn,pid:session.current.pid,text}]:session.parts,turn:session.turn+1};
+  const done={...session,total:session.total+tickedCount(session),dealt:session.dealt+session.current.words.length,turnsDone:session.turnsDone+1,parts:text?[...session.parts,{turn:session.turn,pid:session.current.pid,text}]:session.parts,turn:session.turn+1,prev:session.current.pid};
   return deal(done,story,activeIds,random);
 }
 export const turnLabel=session=>session.turn===1?'פותחים את הסיפור · תור 1':`תור ${session.turn}`;
