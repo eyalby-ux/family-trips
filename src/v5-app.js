@@ -3576,6 +3576,8 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='game-setup-save'){const game=state.games.find(x=>x.id===button.dataset.id),active=pantomimeActiveIds(),ids=active.filter(id=>gameSetupDraft.ids.includes(id));if(game&&ids.length>=gameSetupMin(game)){
     const signature=()=>JSON.stringify([game.playerIds||[],clampRounds(game.roundsPerPlayer),clampQuestionCount(game.questionCount)]),before=signature();
     game.playerIds=ids.length===active.length?[]:ids;
+    // the story: a turn that is waiting (nothing written yet) for somebody who is no longer playing goes to the next player
+    if(game.id===STORY_ID){const current=stData(game),waiting=current.session;if(waiting&&waiting.phase==='turn'&&!waiting.current?.text&&!stActiveIds().includes(waiting.current?.pid))game.story=({...current,session:dealAgain(waiting,current,stActiveIds())})}
     if(game.id===PANTOMIME_ID)game.roundsPerPlayer=clampRounds(gameSetupDraft.rounds);else if(game.id===TRIVIA_ID)game.questionCount=clampQuestionCount(gameSetupDraft.count);else if(game.id===GUESS_MOMENTS_ID){game.sentencesPerPlayer=clampSentences(gameSetupDraft.sentences);game.turnSeconds=clampTurnSeconds(gameSetupDraft.secs);game.teamAssignment=gameSetupDraft.assignment==='manual'?'manual':'random';game.manualTeams={A:gameSetupDraft.teams.A.filter(id=>ids.includes(id)),B:gameSetupDraft.teams.B.filter(id=>ids.includes(id))}}
     gameSetup=null;
     // A changed choice deals a fresh game that is NOT started (the main page offers it); an unchanged one leaves a game in progress alone.
