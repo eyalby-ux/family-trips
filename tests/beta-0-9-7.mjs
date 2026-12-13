@@ -407,7 +407,7 @@ test('S7: the story is wired into the app -- the game page, every action, the po
   assert(glue.includes('rememberWords(abandonSession(story),story.session.used)')&&glue.includes('saveStory(rememberWords(story,session.used),saved)'),'dealt words are remembered for the next build');
   assert(glue.includes('recognition.lang=SPEECH_LANG')&&glue.includes('speechSupported(window)')&&glue.includes("before?`${before} ${said}`:said"),'the same speech helper as 21 שאלות; the result fills the box');
   assert(glue.includes('navigator.share')&&glue.includes('navigator.clipboard.writeText'),'share with a copy fallback');
-  assert(glue.includes('function stRender(to){const y=to===undefined?scrollY:to;render();scrollTo(0,y)}')&&glue.includes('game.story=story;save();stRender(top?0:undefined);'),'QA round 1: ticking a word keeps the reader where they were (no jump), only the actions that change screen go to the top');
+  assert(glue.includes('function stRender(to){const y=to===undefined?scrollY:to;render();scrollTo(0,y)}')&&glue.includes('game.story=story;stRender(top?0:undefined);save();'),'QA round 1: ticking a word keeps the reader where they were (no jump), only the actions that change screen go to the top; the screen is drawn BEFORE save() so the pending-sync strip does not push it down');
   assert(glue.includes("confirm('למחוק את הסיפור? אי אפשר לשחזר אותו.')"));
   assert(glue.includes("fireWinner({name:`${saved.total} מילים`,caption:'כל הכבוד, כולם!',big:true,times:WINNER_REPEATS})"),'the shared celebration, no winner');
   assert(glue.includes("addEventListener('change',event=>{if(event.target.closest?.('[data-st-input]'))save()})"),'the typed text is saved when the field loses focus');

@@ -1139,7 +1139,8 @@ function stResetScreen(){stStopMic();Object.assign(stUi,{swapping:false,view:'',
 // Everything goes through here: the changed story is saved on the game record, then the screen is drawn again.
 function stCommit(story,{top=false}={}){
   const game=stGame();if(!game)return;
-  game.story=story;save();stRender(top?0:undefined);
+  // Draw first, save second: save() raises the "שינוי ממתין לסנכרון" strip at the top of the page, and drawing after it pushed the whole screen down 36px until the write settled (the jump on the tick step).
+  game.story=story;stRender(top?0:undefined);save();
 }
 const stBuildError=error=>notify(String(error?.message||'').includes('חיבור')?'צריך חיבור כדי לבנות מילים':(error?.message||'בניית המילים נכשלה. נסו שוב בעוד רגע.'),4500);
 // The one AI call (one of the day's 10). Returns the words and opening lines, or null when it failed (the message is already shown).
