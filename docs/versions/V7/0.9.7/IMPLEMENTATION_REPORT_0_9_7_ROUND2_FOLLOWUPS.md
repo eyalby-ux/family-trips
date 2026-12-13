@@ -1,4 +1,4 @@
-# Beta 0.9.7 — round 2 response (build `0.9.7-b0004bd7`, qa only)
+# Beta 0.9.7 — round 2 response (build `0.9.7-84778b7c`, qa only)
 
 Round 2 results: `QA_RESULTS_0_9_7_ROUND2_V1.md` (tested on `0.9.7-db19b598`): everything PASS except finding 1.
 
@@ -14,6 +14,12 @@ On a saved story's page a **pencil icon sits beside the title** ("סיפור ב�
 
 ## PO request — earlier stories folded by default
 "סיפורים קודמים (N)" on the story game page is a heading with a chevron, **folded by default** (the count shows, no rows); tapping it unfolds the list, tapping again folds it. It stays open while moving in and out of a story, and starts folded again after a reload. With no stories there is nothing to fold: the heading and the "עוד אין סיפורים שמורים…" line show as before. Verified live with two stories.
+
+## PO request — "מילה אחת"
+A count of one word read "1 מילים נכנסו". New helpers `wordsCount` ("מילה אחת" / "N מילים") and `wordsIn` ("מילה אחת נכנסה" / "N מילים נכנסו") are used in the list line, the game-in-progress card, the tick-step counter ("+1 מילה נכנסה לסיפור"), "יחד עד עכשיו" and the end and saved-story totals ("מילה" / "מילה נכנסה").
+
+## PO request — choose who takes part in the story
+The story reuses the shared participants screen of the other games ("מי משחק?", `game.playerIds`, empty = everybody active, minimum one). The story page's "משתתפים" block is a row that opens it and shows the choice. Every deal (`stActiveIds`) now uses the picked players. **Bug found while testing it live and fixed in the same build:** a new story drew its turn order from *all* active participants and only skipped the unpicked ones afterwards, so the saved story listed everybody; a new story now draws only the picked players. Verified live: 3 of 5 picked, four turns rotate among those three, the saved story says "3 משתתפים", then everybody re-selected and the test story deleted.
 
 ## Unchanged / still open
 - Missing-story report (A11): not reproduced, waiting for QA's details (see round 1 follow-ups). In round 2 the story was saved and listed (R2-3), no loss seen.

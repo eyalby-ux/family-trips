@@ -1,6 +1,6 @@
 # QA summary — Beta 0.9.7, round 2
 
-**Build to test: `0.9.7-b0004bd7`** (round 3; supersedes `0.9.7-db19b598`) on https://qa--familytripz.netlify.app (Production is still 0.9.6). Reload with the service worker cleared (or a private tab) and check the build id in Settings. Everything below is on qa only; nothing is promoted.
+**Build to test: `0.9.7-84778b7c`** (round 3; supersedes `0.9.7-db19b598`) on https://qa--familytripz.netlify.app (Production is still 0.9.6). Reload with the service worker cleared (or a private tab) and check the build id in Settings. Everything below is on qa only; nothing is promoted.
 
 ## What changed since round 1 (`0.9.7-6861efed`)
 
@@ -20,6 +20,9 @@ Other things fixed after the first live check and already in round 1's build: th
 ## Regression glance for round 2
 Packing / tasks / shopping checkboxes (the strip change touches every save), 21 שאלות, Trivia, Pantomime, מזכיר לי, Bingo photos (take, replace, erase) and the offline strip: turn the phone offline — "אופליין — …" should show at the top as before and stay there.
 
+4. **One word reads "מילה אחת" (PO):** everywhere a count of words is shown (the list line, the game-in-progress card, "+N" on the tick step, "יחד עד עכשיו", the end and saved-story totals), 1 reads "מילה אחת נכנסה" / "מילה" and never "1 מילים". Check with the two one-word test stories ("הנחיתה שלא נגמרת", the second untitled one) and by ticking exactly one word.
+5. **Choose who takes part in the story (PO):** on the story game page the "משתתפים" block is now a row ("N מתוך M משתתפים" and the names) that opens the same "מי משחק?" screen as the other games (checkboxes, "בחירת כולם", the line "N משתתפים — כל אחד בתורו, הסדר נקבע בהגרלה", at least one player, "שמירה"). Check: pick 3 of 5, save, start a story: only those 3 take turns (the order repeats among them), the end screen says "N תורות · 3 משתתפים", the saved story lists 3 participants; "בחירת כולם" returns to all. Unchecking a player in the middle of a game skips them from then on. Test it on the game page only (it does not change the trip's participants).
+
 ## Test data on QA Test Trip (added for round 3)
 Six saved stories were created through the app so the folded list can be tested with a real list (all dated 13.12, 5 participants). The earlier single test story is gone.
 
@@ -34,4 +37,4 @@ Six saved stories were created through the app so the folded list can be tested 
 
 Use them for: the folded list ("סיפורים קודמים (6)" closed after opening the game and after a reload), unfolding/folding, opening a story, adding a title with the pencil to one of the two untitled stories, sharing/copying, and deleting (delete a few; QA may delete all and make its own). No game is in progress and the word pool (63 words, words per turn 3) is unchanged. The 45-day trip still holds the two older stories from earlier QA runs.
 
-**Known small wording issue seen while adding them (not changed, for the PO to decide):** a story with one word shows "1 מילים נכנסו" in the list line; Hebrew would say "מילה אחת". Low.
+The one-word stories show "מילה אחת נכנסה" (see item 4 above).
