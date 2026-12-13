@@ -15,14 +15,16 @@ const builtText=(story,now=new Date())=>{
 
 // frame 1: the game page
 export function gamePage(c){
-  const {esc,tabler,top,story,participants,online,ui}=c,active=participants.filter(person=>person.active!==false);
+  const {esc,tabler,top,story,participants,online,ui,game}=c,active=participants.filter(person=>(c.activeIds||[]).includes(person.id)),everyone=participants.filter(person=>person.active!==false).length;
   const resume=inProgress(story)
     ?`<div class="st-resume"><div><b>יש סיפור באמצע</b><small>${esc(turnLabel(story.session))} · ${wordsIn(familyCount(story.session))}</small></div><button class="btn" type="button" data-action="st-resume">להמשיך</button></div>`:'';
   const nums=`<div class="st-nums" role="group" aria-label="כמה מילים בכל תור?">${WORDS_PER_TURN_CHOICES.map(n=>`<button class="st-num${n===story.wordsPerTurn?' on':''}" type="button" data-action="st-words" data-n="${n}" aria-pressed="${n===story.wordsPerTurn}">${n}</button>`).join('')}</div>`;
   const pool=hasPool(story)
     ?`<div class="st-pool"><b>${poolCount(story)} מילים</b><p>${poolExamples(story).map(esc).join(' · ')}…</p><small>${[builtText(story),'מהיעד, מהמלונות ומהפעילויות.','עובד גם בלי חיבור.'].filter(Boolean).map(esc).join(' ')}</small></div>`
     :`<div class="st-pool empty"><b>עוד אין מאגר מילים</b><p>${online?'המאגר נבנה מהיעד, מהמלונות ומהפעילויות של הטיול כשמתחילים סיפור.':'צריך חיבור כדי לבנות מילים'}</p></div>`;
-  const names=active.length?`<p class="st-players">כל המשתתפים הפעילים: ${active.map(person=>esc(String(person.name).split(' ')[0])).join(', ')}. הסדר נקבע בהגרלה.</p>`:'<p class="st-players muted">אין עדיין משתתפים. הוסיפו משתתפים בהגדרות הטיול.</p>';
+  // 0.9.7 round 2 (PO): who takes part is chosen like in the other games (the shared "מי משחק?" screen); a row shows the choice and opens it
+  const chevron=tabler('chevron').replace('class="ti"','class="ti icon-directional"');
+  const names=active.length?`<button class="srow" type="button" data-action="game-setup-open" data-id="${esc(game.id)}"><span class="srow-text"><b>${active.length} מתוך ${everyone} משתתפים</b><span class="srow-sub">${active.map(person=>esc(String(person.name).split(' ')[0])).join(', ')}. הסדר נקבע בהגרלה.</span></span>${chevron}</button>`:'<p class="st-players muted">אין עדיין משתתפים. הוסיפו משתתפים בהגדרות הטיול.</p>';
   // always there, so the family can see where finished stories go (an empty list says so)
   // 0.9.7 round 2 (PO): the list of earlier stories is folded by default (there may be many); tapping the heading opens and closes it
   const rows=story.stories.map(saved=>`<li><button class="st-saved-row" type="button" data-action="st-open" data-id="${esc(saved.id)}"><span class="st-saved-text"><b>${esc(storyTitle(saved))}</b><small>${esc(storyLine(saved,shortDate(saved.date)))}</small></span>${tabler('chevron')}</button></li>`).join('');

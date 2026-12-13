@@ -338,11 +338,15 @@ test('S5: the screens (frames 1-6) -- the strings, the states and the escaping',
   // frame 1
   const page=storyScreen(ctx({...poolStory(),stories:[saved,silent]},{savedOpen:true}));
   const folded=storyScreen(ctx({...poolStory(),stories:[saved,silent]}));
-  for(const text of ['סיפור בהמשכים','מספרים סיפור יחד, כל אחד בתורו. בכל תור האפליקציה נותנת מילים מהטיול שצריך להכניס לסיפור.','כמה מילים בכל תור?','מאגר המילים של הטיול','30 מילים','מהיעד, מהמלונות ומהפעילויות.','עובד גם בלי חיבור.','משתתפים','כל המשתתפים הפעילים: נועה, יוסי, מיכל, איתי. הסדר נקבע בהגרלה.','סיפורים קודמים','הפיל שאיבד את הדרכון','4.12 · 4 משתתפים · 22 מילים נכנסו','סיפור בלי שם','2.12 · 3 משתתפים · בלי טקסט כתוב','מתחילים סיפור'])assert(page.includes(text),text);
+  for(const text of ['סיפור בהמשכים','מספרים סיפור יחד, כל אחד בתורו. בכל תור האפליקציה נותנת מילים מהטיול שצריך להכניס לסיפור.','כמה מילים בכל תור?','מאגר המילים של הטיול','30 מילים','מהיעד, מהמלונות ומהפעילויות.','עובד גם בלי חיבור.','משתתפים','4 מתוך 4 משתתפים','נועה, יוסי, מיכל, איתי. הסדר נקבע בהגרלה.','סיפורים קודמים','הפיל שאיבד את הדרכון','4.12 · 4 משתתפים · 22 מילים נכנסו','סיפור בלי שם','2.12 · 3 משתתפים · בלי טקסט כתוב','מתחילים סיפור'])assert(page.includes(text),text);
   assert(/נבנה (היום|ב־\d+\.\d+)/.test(page),'when the pool was built (today, or the date)');
   assert.equal((page.match(/data-action="st-words"/g)||[]).length,4);assert(page.includes('class="st-num on" type="button" data-action="st-words" data-n="3"'),'3 is the default');
   assert(page.includes('<div class="top" data-action="">'),'frame 1: the back arrow is the route to the games list');
   assert(page.includes('סיפורים קודמים (2)'),'the list says how many stories there are');
+  // PO: who takes part is chosen as in the other games -- the row opens the shared "מי משחק?" screen and shows the choice
+  assert(page.includes('data-action="game-setup-open" data-id="game-road-story"'),'a row opens the participants screen');
+  const two=storyScreen(ctx({...poolStory(),stories:[]},{},{activeIds:ids.slice(0,2)}));
+  assert(two.includes('2 מתוך 4 משתתפים')&&two.includes(people[0].name.split(' ')[0]+', '+people[1].name.split(' ')[0]+'. הסדר נקבע בהגרלה.')&&!two.includes(people[3].name.split(' ')[0]+'. הסדר'),'only the chosen players are listed');
   // QA round 2 (PO): the list is folded by default, and opens and closes from its heading
   assert(folded.includes('סיפורים קודמים (2)')&&folded.includes('data-action="st-saved-toggle" aria-expanded="false"')&&!folded.includes('st-saved-row'),'folded by default: the heading and the count, no rows');
   assert(page.includes('data-action="st-saved-toggle" aria-expanded="true"')&&(page.match(/st-saved-row/g)||[]).length===2,'unfolded: the rows');
@@ -444,6 +448,12 @@ test('S8: saving is silent online -- no "waiting to sync" strip, so a tick, chec
 test('S9 (QA round 2, finding 1): the title editor is wired -- a pencil opens the field, "שמירה" closes and saves, and every other way out closes it',()=>{
   assert(app.includes("else if(action==='st-title-edit'){stUi.editTitle=true;")&&app.includes("else if(action==='st-title-done'){stUi.editTitle=false;save();"),'wired');
   assert(app.includes("editTitle:false})}")&&app.includes("savedId:button.dataset.id||'',editTitle:false"),'the field closes when the screen changes');
+});
+
+test('S9b (PO): the players of the story are the ones picked for the game -- the shared setup screen, minimum one, none picked = everybody active',()=>{
+  assert(app.includes('const stActiveIds=()=>gamePlayers(state.participants,stGame()?.playerIds).map(person=>person.id);'),'every deal uses the picked players');
+  assert(app.includes('game.id===STORY_ID?`${picked} משתתפים — כל אחד בתורו, הסדר נקבע בהגרלה`'),'the setup screen says what it is for');
+  assert(app.includes("const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:1;"),'one player is enough, as before');
 });
 
 test('the version stays 0.9.7-compatible and the suite is registered',()=>{
