@@ -71,8 +71,10 @@ export function endScreen(c){
 
 // frame 6: a saved story -- text only
 export function savedScreen(c){
-  const {esc,tabler,top,saved}=c,written=hasWrittenText(saved);
-  return `<section class="card st-saved">${top(`${tabler('book')} ${GAME_TITLE}`,'st-back')}<div class="st-turn-head"><h2>${esc(storyTitle(saved))}</h2><p>סיפורים קודמים · ${esc(shortDate(saved.date))}</p></div><div class="st-total small"><span class="n">${saved.total}</span><span>מילים נכנסו</span></div><p class="st-players">${saved.playerNames.map(esc).join(' · ')}</p><div class="st-text">${written?paragraphs(esc,saved.parts):'<p class="muted">בלי טקסט כתוב.</p>'}</div><p class="st-hint">רק מה שנכתב או הוקלט נשמר. תורות שסופרו רק בקול לא מופיעים כאן.</p>${actions(esc,tabler,{remove:true})}</section>`;
+  const {esc,tabler,top,saved,ui}=c,written=hasWrittenText(saved);
+  // 0.9.7 round 2: the title can be added or changed here -- a pencil beside it opens the same field as on the end screen
+  const heading=ui.editTitle?`<div class="st-title"><label for="st-title">שם לסיפור <small>(לא חובה)</small></label><div class="st-title-row"><input id="st-title" data-st-input="title" type="text" maxlength="60" placeholder="למשל: הפיל שאיבד את הדרכון" value="${esc(saved.title)}"><button class="btn" type="button" data-action="st-title-done">שמירה</button></div></div>`:`<div class="st-turn-head st-name"><h2>${esc(storyTitle(saved))}</h2><button class="icon-btn" type="button" data-action="st-title-edit" aria-label="עריכת שם הסיפור">${tabler('pencil')}</button></div>`;
+  return `<section class="card st-saved">${top(`${tabler('book')} ${GAME_TITLE}`,'st-back')}${heading}<p class="st-sub">סיפורים קודמים · ${esc(shortDate(saved.date))}</p><div class="st-total small"><span class="n">${saved.total}</span><span>מילים נכנסו</span></div><p class="st-players">${saved.playerNames.map(esc).join(' · ')}</p><div class="st-text">${written?paragraphs(esc,saved.parts):'<p class="muted">בלי טקסט כתוב.</p>'}</div><p class="st-hint">רק מה שנכתב או הוקלט נשמר. תורות שסופרו רק בקול לא מופיעים כאן.</p>${actions(esc,tabler,{remove:true})}</section>`;
 }
 
 // The screen the state calls for. `ui.view` is '' (page / the turn in progress), 'end' or 'saved' (with ui.savedId).

@@ -1310,3 +1310,6 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .bingo-tools .btn .ti{stroke:currentColor}
 /* 0.9.7: the "write in flight" strip floats; only the offline strip takes room in the page (no jump on every tick / check / toggle) */
 .offline.pending{position:fixed;top:0;inset-inline:0;z-index:75;box-shadow:0 2px 8px rgba(18,63,66,.15)}
+/* 0.9.7 round 2: edit the title of a saved story */
+.st-name{display:flex;align-items:center;justify-content:space-between;gap:8px}.st-name h2{min-width:0;overflow-wrap:anywhere}.st-name .icon-btn{flex:none}.st-sub{margin:2px 0 0;font-size:13.5px;color:#5F5853}
+.st-title-row{display:flex;gap:8px;align-items:center}.st-title-row input{flex:1;min-width:0}

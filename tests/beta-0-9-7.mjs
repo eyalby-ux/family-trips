@@ -379,6 +379,17 @@ test('S5: the screens (frames 1-6) -- the strings, the states and the escaping',
   assert(storyScreen(ctx({...poolStory(),stories:[saved,silent]},{view:'saved',savedId:'s2'})).includes('בלי טקסט כתוב'));
   assert(!view.includes('data-st-input'),'a saved story is text only');
   assert(storyScreen(ctx({...poolStory(),stories:[]},{view:'saved',savedId:'gone'})).includes('מתחילים סיפור'),'a story that was deleted falls back to the game page');
+  {
+  // QA round 2, finding 1: the title of a saved story can be added or changed
+  const both={...poolStory(),stories:[saved,silent]};
+  const unnamed=storyScreen(ctx(both,{view:'saved',savedId:'s2'}));
+  assert(unnamed.includes('data-action="st-title-edit"')&&unnamed.includes('aria-label="עריכת שם הסיפור"')&&!unnamed.includes('data-st-input'),'a pencil beside the title, no field yet');
+  assert(unnamed.includes('סיפור בלי שם'),'an untitled story can be named');
+  const editing=storyScreen(ctx(both,{view:'saved',savedId:'s1',editTitle:true}));
+  assert(editing.includes('data-st-input="title"')&&editing.includes('value="הפיל שאיבד את הדרכון"')&&editing.includes('data-action="st-title-done"')&&editing.includes('maxlength="60"'));
+  assert(!editing.includes('data-action="st-title-edit"'));
+  assert.equal(renameStory(both,'s2','  הפיל  ').stories[1].title,'הפיל','renaming goes through the existing rule');
+  }
   // escaping: what people typed never becomes markup
   const nasty={...saved,title:'<img src=x onerror=alert(1)>',parts:['<script>alert(2)</script>']};
   const html=storyScreen(ctx({...poolStory(),stories:[nasty]},{view:'saved',savedId:'s1'}))+storyScreen(ctx({...poolStory(),stories:[nasty]}))+storyScreen(ctx({...story,session:setTurnText(session,'<b>x</b>')},{},{playing:true}));
@@ -422,7 +433,11 @@ test('S8: the "waiting to sync" strip never pushes the page down -- online it fl
   assert(/\.offline\{display:flex/.test(css)&&!/\.offline\{[^}]*position:fixed/.test(css),'the offline strip keeps its place in the page');
 });
 
-// ======================= suite =======================
+test('S9 (QA round 2, finding 1): the title editor is wired -- a pencil opens the field, "שמירה" closes and saves, and every other way out closes it',()=>{
+  assert(app.includes("else if(action==='st-title-edit'){stUi.editTitle=true;")&&app.includes("else if(action==='st-title-done'){stUi.editTitle=false;save();"),'wired');
+  assert(app.includes("editTitle:false})}")&&app.includes("savedId:button.dataset.id||'',editTitle:false"),'the field closes when the screen changes');
+});
+
 test('the version stays 0.9.7-compatible and the suite is registered',()=>{
   assert.equal(pkg.version,'0.9.7');assert(pkg.scripts.test.includes('node tests/beta-0-9-7.mjs'));
 });
