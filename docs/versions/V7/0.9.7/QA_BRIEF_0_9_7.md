@@ -32,4 +32,4 @@ You need: a phone with a microphone and camera, a second device (or an Editor ac
 8. **Cap:** after 10 saved boards for one participant in one place, "לוח חדש" says to delete an old one first and changes nothing.
 
 ## C. Regression glance
-21 שאלות, Trivia, Pantomime, מזכיר לי, and the games list (סיפור בהמשכים now shows "התחל משחק" / "המשך משחק"); the rest of the app unchanged.
+21 שאלות, Trivia, Pantomime, מזכיר לי, and the games list (cards open the game; the "התחל משחק" / "המשך משחק" label is inside the game); the rest of the app unchanged.
