@@ -197,9 +197,8 @@ function test_0_7_3_syncBanner_shows_offline_first_then_pending_sync_then_nothin
   const start=app.indexOf('function syncBanner(){');
   const body=app.slice(start,app.indexOf('function render(){',start));
   // Beta 0.8 Phase 3 (spec S7): the wording moved to the pure syncStripText (src/ui-states.js); the banner only feeds it the two facts.
-  assert(body.includes('syncStripText({online:navigator.onLine,pending:pendingSyncCount})'));
-  // 0.9.7: the online (write in flight) strip floats, so it carries a `pending` class; the markup is otherwise the same
-  assert(body.includes("return strip?`<div class=\"offline${navigator.onLine?' pending':''}\" role=\"status\">")&&body.includes(":''"));
+    // 0.9.7 (PO): online there is no strip at all (saving is silent); only being offline is announced
+  assert(body.includes('if(navigator.onLine)return \'\';')&&body.includes('syncStripText({online:false,pending:pendingSyncCount})')&&body.includes('<div class="offline" role="status">'));
   assert(syncStripText({online:false,pending:3}).text.startsWith('אופליין')); // offline wins over pending-sync
   assert.equal(syncStripText({online:true,pending:0}),null); // nothing to say once synced
   assert.match(syncStripText({online:true,pending:2}).text,/ממתינים לסנכרון/);

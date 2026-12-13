@@ -427,10 +427,11 @@ test('S7: the story is wired into the app -- the game page, every action, the po
   assert(!/Math\.random\(\)/.test(read('../src/story.js').replace(/random=Math\.random/g,'')),'every draw goes through an injectable random');
 });
 
-test('S8: the "waiting to sync" strip never pushes the page down -- online it floats, offline it stays in the page (a tick, check or toggle anywhere no longer makes the screen jump)',()=>{
-  assert(app.includes("<div class=\"offline${navigator.onLine?' pending':''}\" role=\"status\">"),'the strip knows it is the transient one');
-  assert(/\.offline\.pending\{[^}]*position:fixed[^}]*top:0[^}]*z-index:75/.test(css),'and floats over the top');
-  assert(/\.offline\{display:flex/.test(css)&&!/\.offline\{[^}]*position:fixed/.test(css),'the offline strip keeps its place in the page');
+test('S8: saving is silent online -- no "waiting to sync" strip, so a tick, check or toggle anywhere never moves the screen; only being offline is announced',()=>{
+  const body=app.slice(app.indexOf('function syncBanner(){'),app.indexOf('function render(){',app.indexOf('function syncBanner(){')));
+  assert(body.includes("if(navigator.onLine)return '';"),'online: nothing is shown, whatever is pending');
+  assert(body.includes('syncStripText({online:false,pending:pendingSyncCount})')&&body.includes('<div class="offline" role="status">'),'offline: the strip, with how many changes wait');
+  assert(!css.includes('.offline.pending'),'no floating variant left');
 });
 
 test('S9 (QA round 2, finding 1): the title editor is wired -- a pencil opens the field, "שמירה" closes and saves, and every other way out closes it',()=>{
