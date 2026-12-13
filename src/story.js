@@ -119,6 +119,9 @@ export function confirmTicks(session,story,activeIds,random=Math.random){
 export const turnLabel=session=>session.turn===1?'פותחים את הסיפור · תור 1':`תור ${session.turn}`;
 export const storySoFar=session=>session.parts.map(part=>part.text);
 export const familyCount=session=>session.total;
+// Hebrew singular: "מילה אחת" (not "1 מילים"); with the verb: "מילה אחת נכנסה" / "3 מילים נכנסו"
+export const wordsCount=n=>n===1?'מילה אחת':`${n} מילים`;
+export const wordsIn=n=>n===1?'מילה אחת נכנסה':`${n} מילים נכנסו`;
 
 // ---- the end ----
 // "סיום הסיפור" at any time: the words of the turn in progress were never ticked, so they are not counted; text already written in it (even before the ticking) is kept.
@@ -144,6 +147,6 @@ export const storyTitle=saved=>saved.title||'סיפור בלי שם';
 // "4.12 · 4 משתתפים · 22 מילים נכנסו", or "2.12 · 3 משתתפים · בלי טקסט כתוב" when nothing was written (frame 1)
 export function storyLine(saved,dateText){
   const players=`${saved.playerNames.length} משתתפים`;
-  return [dateText,players,hasWrittenText(saved)?`${saved.total} מילים נכנסו`:'בלי טקסט כתוב'].filter(Boolean).join(' · ');
+  return [dateText,players,hasWrittenText(saved)?wordsIn(saved.total):'בלי טקסט כתוב'].filter(Boolean).join(' · ');
 }
 export const shareText=saved=>`${storyTitle(saved)}\n\n${storyText(saved)}`.trim();

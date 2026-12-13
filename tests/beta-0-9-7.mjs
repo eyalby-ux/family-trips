@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {BINGO_THEMES,BINGO_THEME_KEYS,BOARD_CELLS,SAVED_BOARDS_PER_PLACE,SAVED_BOARDS_TOTAL,bingoPhotoLocation,bingoStoragePath,canSaveBoard,dealSpots,dropBoard,ensureBoard,findSavedBoard,foundCount,gamePhotoPaths,isBingoBoard,locationOfPath,newBoardLayout,pendingPhotos,recordDealt,removeSavedBoard,saveAndDealNew,savedBoardsOf,syncPendingPhotos,totalSavedBoards} from '../src/bingo.js';
 import {savedBoardHtml,savedListHtml,shortDate} from '../src/bingo-view.js';
 import {BUILTIN_GAMES,STORY_INSTRUCTIONS,normalizeOperationalState} from '../src/operational-data.js';
-import {DEFAULT_WORDS_PER_TURN,POOL_MAX_OPENINGS,POOL_MAX_WORDS,RECENT_WORDS_CAP,STORIES_CAP,STORY_ID,STORY_TEXT_MAX,TITLE_MAX,TURN_TEXT_MAX,WORDS_PER_TURN_CHOICES,abandonSession,addWordsToPool,canSwap,clampWordsPerTurn,confirmTicks,dealAgain,deleteStory,emptyStory,familyCount,finishTurn,finishedStory,firstNameOf,hasWrittenText,inProgress,needsMoreWords,newSession as newStorySession,normalizeStoryData,playerFor,poolExamples,rememberWords,renameStory,restartPool,saveStory,setPool,setTurnText,shareText,storySoFar,storyLine,storyText,storyTitle,swapWord,tickedCount,toggleTick,turnLabel} from '../src/story.js';
+import {DEFAULT_WORDS_PER_TURN,POOL_MAX_OPENINGS,POOL_MAX_WORDS,RECENT_WORDS_CAP,STORIES_CAP,STORY_ID,STORY_TEXT_MAX,TITLE_MAX,TURN_TEXT_MAX,WORDS_PER_TURN_CHOICES,abandonSession,addWordsToPool,canSwap,clampWordsPerTurn,confirmTicks,dealAgain,deleteStory,emptyStory,familyCount,finishTurn,finishedStory,firstNameOf,hasWrittenText,inProgress,needsMoreWords,newSession as newStorySession,normalizeStoryData,playerFor,poolExamples,rememberWords,renameStory,restartPool,saveStory,setPool,setTurnText,shareText,storySoFar,storyLine,storyText,storyTitle,swapWord,tickedCount,wordsCount,wordsIn,toggleTick,turnLabel} from '../src/story.js';
 import {storyScreen} from '../src/story-view.js';
 import {MAX_RECENT_WORDS,MAX_WORD_PARTS,cleanRecentWords,runStoryWords,storyWordsSchema,storyWordsSystemPrompt} from '../netlify/functions/_shared/story-words.mjs';
 
@@ -292,7 +292,8 @@ test('S3: the end -- the total out of what was dealt, who played, the written pa
   assert.equal(renameStory(many,'s39','חדש').stories[0].title,'חדש');assert.equal(deleteStory(many,'s39').stories.length,STORIES_CAP-1);
   const longText=finishedStory({...session,parts:[{text:'ט'.repeat(TURN_TEXT_MAX)},...Array.from({length:30},()=>({text:'ט'.repeat(TURN_TEXT_MAX)}))],current:{...session.current,text:''}});
   assert(longText.parts.join('').length<=STORY_TEXT_MAX,'one story keeps at most '+STORY_TEXT_MAX+' characters');
-  assert.equal(storyLine({...saved,date:'2026-12-04T10:00:00Z'},'4.12'),'4.12 · 4 משתתפים · 1 מילים נכנסו'.replace('1 מילים','1 מילים'));
+  assert.equal(storyLine({...saved,date:'2026-12-04T10:00:00Z'},'4.12'),'4.12 · 4 משתתפים · מילה אחת נכנסה','one word is "מילה אחת נכנסה", never "1 מילים"');
+  assert.equal(storyLine({...saved,total:22,date:'2026-12-04T10:00:00Z'},'4.12'),'4.12 · 4 משתתפים · 22 מילים נכנסו');assert.equal(wordsCount(1),'מילה אחת');assert.equal(wordsCount(0),'0 מילים');assert.equal(wordsCount(2),'2 מילים');assert.equal(wordsIn(1),'מילה אחת נכנסה');assert.equal(wordsIn(3),'3 מילים נכנסו');
   assert.equal(storyLine({...saved,parts:[],date:'x'},'2.12'),'2.12 · 4 משתתפים · בלי טקסט כתוב');
   assert.equal(inProgress({session:{}}),true);assert.equal(abandonSession(story).session,null);
 });
@@ -371,7 +372,7 @@ test('S5: the screens (frames 1-6) -- the strings, the states and the escaping',
   assert(storyScreen(ctx({...story,session:{...later,needMore:true,current:{...later.current,words:[]}}},{},{playing:true,online:false})).includes('data-action="st-more-words" disabled'),'new words need a connection');
   // frame 3
   const tick=storyScreen(ctx({...story,session:toggleTick(finishTurn(session),0)},{},{playing:true}));
-  for(const text of ['סמנו את המילים שנכנסו','כולם מחליטים יחד: אילו מילים','+1','מילים נכנסו לסיפור','העבירו את הטלפון ל','יחד עד עכשיו: 1 מילים'])assert(tick.includes(text),text);
+  for(const text of ['סמנו את המילים שנכנסו','כולם מחליטים יחד: אילו מילים','+1','מילה נכנסה לסיפור','העבירו את הטלפון ל','יחד עד עכשיו: מילה אחת'])assert(tick.includes(text),text);
   assert.equal((tick.match(/data-action="st-tick"/g)||[]).length,3);assert(tick.includes('aria-pressed="true"')&&tick.includes('data-action="st-confirm"'));
   // frame 5
   const end=storyScreen(ctx({...poolStory(),stories:[saved]},{view:'end',savedId:'s1'}));
