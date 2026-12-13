@@ -16,5 +16,6 @@ The "יחד עד עכשיו" counter on the turn screen (turn 2 and later) was t
 **Fix:** after a tick on the shopping, packing and task lists the page keeps its height until the screen changes (`keepPageHeight`, released by the next navigation), so the scroll position cannot be clamped. Verified live on the shopping list scrolled to the bottom: scroll stayed at 58 px on tick and untick. (The ticked row itself still leaves the list, by design.)
 
 ## Other round 3 notes
-- Not confirmed by QA: the replace option on a filled Bingo square (the options were not listed in the test) and A4b (no word repeats in a game, needs many turns). Both stay on the list for the PO.
+- The replace option on a filled Bingo square (R3-R4): **PASS, confirmed by the PO** (13.12).
+- Still open: A4b (no word repeats in a game, needs many turns).
 - QA's story on QA Test Trip was replaced by my live test and then ended; test games were removed, all five players are selected again, and QA's six stories (including "בדיקת כותרת QA") are in place.
