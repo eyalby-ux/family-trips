@@ -336,9 +336,12 @@ test('S5: the screens (frames 1-6) -- the strings, the states and the escaping',
   const silent={...saved,id:'s2',title:'',date:'2026-12-02T10:00:00Z',playerNames:['נועה','יוסי','מיכל'],parts:[]};
   // frame 1
   const page=storyScreen(ctx({...poolStory(),stories:[saved,silent]}));
-  for(const text of ['סיפור בהמשכים','מספרים סיפור יחד, כל אחד בתורו. בכל תור האפליקציה נותנת מילים מהטיול שצריך להכניס לסיפור.','כמה מילים בכל תור?','מאגר המילים של הטיול','30 מילים','נבנה היום','מהיעד, מהמלונות ומהפעילויות.','עובד גם בלי חיבור.','משתתפים','כל המשתתפים הפעילים: נועה, יוסי, מיכל, איתי. הסדר נקבע בהגרלה.','סיפורים קודמים','הפיל שאיבד את הדרכון','4.12 · 4 משתתפים · 22 מילים נכנסו','סיפור בלי שם','2.12 · 3 משתתפים · בלי טקסט כתוב','מתחילים סיפור'])assert(page.includes(text),text);
+  for(const text of ['סיפור בהמשכים','מספרים סיפור יחד, כל אחד בתורו. בכל תור האפליקציה נותנת מילים מהטיול שצריך להכניס לסיפור.','כמה מילים בכל תור?','מאגר המילים של הטיול','30 מילים','מהיעד, מהמלונות ומהפעילויות.','עובד גם בלי חיבור.','משתתפים','כל המשתתפים הפעילים: נועה, יוסי, מיכל, איתי. הסדר נקבע בהגרלה.','סיפורים קודמים','הפיל שאיבד את הדרכון','4.12 · 4 משתתפים · 22 מילים נכנסו','סיפור בלי שם','2.12 · 3 משתתפים · בלי טקסט כתוב','מתחילים סיפור'])assert(page.includes(text),text);
+  assert(/נבנה (היום|ב־\d+\.\d+)/.test(page),'when the pool was built (today, or the date)');
   assert.equal((page.match(/data-action="st-words"/g)||[]).length,4);assert(page.includes('class="st-num on" type="button" data-action="st-words" data-n="3"'),'3 is the default');
   assert(page.includes('<div class="top" data-action="">'),'frame 1: the back arrow is the route to the games list');
+  assert(page.includes('סיפורים קודמים (2)'),'the list says how many stories there are');
+  const noStories=storyScreen(ctx(poolStory()));assert(noStories.includes('סיפורים קודמים')&&noStories.includes('עוד אין סיפורים שמורים. סיפור שמסיימים נשמר כאן.')&&!noStories.includes('st-saved-row'),'QA round 1: the saved-stories section is always on the game page, an empty one says where stories go');
   assert(!page.includes('st-resume'),'no game in progress, no resume card');
   assert(storyScreen(ctx({...poolStory(),session:start()})).includes('יש סיפור באמצע')&&storyScreen(ctx({...poolStory(),session:start()})).includes('data-action="st-resume"'));
   const offline=storyScreen(ctx(emptyStory(),{},{online:false}));assert(offline.includes('צריך חיבור כדי לבנות מילים')&&/data-action="st-start" disabled/.test(offline),'no pool and no connection: it says why and cannot start');
@@ -404,6 +407,7 @@ test('S7: the story is wired into the app -- the game page, every action, the po
   assert(glue.includes('rememberWords(abandonSession(story),story.session.used)')&&glue.includes('saveStory(rememberWords(story,session.used),saved)'),'dealt words are remembered for the next build');
   assert(glue.includes('recognition.lang=SPEECH_LANG')&&glue.includes('speechSupported(window)')&&glue.includes("before?`${before} ${said}`:said"),'the same speech helper as 21 שאלות; the result fills the box');
   assert(glue.includes('navigator.share')&&glue.includes('navigator.clipboard.writeText'),'share with a copy fallback');
+  assert(glue.includes('function stRender(to){const y=to===undefined?scrollY:to;render();scrollTo(0,y)}')&&glue.includes('game.story=story;save();stRender(top?0:undefined);'),'QA round 1: ticking a word keeps the reader where they were (no jump), only the actions that change screen go to the top');
   assert(glue.includes("confirm('למחוק את הסיפור? אי אפשר לשחזר אותו.')"));
   assert(glue.includes("fireWinner({name:`${saved.total} מילים`,caption:'כל הכבוד, כולם!',big:true,times:WINNER_REPEATS})"),'the shared celebration, no winner');
   assert(glue.includes("addEventListener('change',event=>{if(event.target.closest?.('[data-st-input]'))save()})"),'the typed text is saved when the field loses focus');

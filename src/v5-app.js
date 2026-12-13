@@ -1132,18 +1132,20 @@ const stActiveIds=()=>state.participants.filter(person=>person.active!==false).m
 function storyView(game){
   return storyScreen({esc,tabler,top:(title,action)=>backRow('games','','',title,action),game,story:stData(game),participants:state.participants,activeIds:stActiveIds(),online:navigator.onLine,speech:speechSupported(window),ui:stUi,playing:gamePlaying===game.id});
 }
+// The screen is rebuilt from scratch on every render; keep the reader where they were (the tick step used to jump a little when a word was ticked), or go to the top.
+function stRender(to){const y=to===undefined?scrollY:to;render();scrollTo(0,y)}
 function stStopMic(){if(stRecognition){try{stRecognition.abort()}catch{}stRecognition=null}stUi.listening=false}
 function stResetScreen(){stStopMic();Object.assign(stUi,{swapping:false,view:'',savedId:''})}
 // Everything goes through here: the changed story is saved on the game record, then the screen is drawn again.
 function stCommit(story,{top=false}={}){
   const game=stGame();if(!game)return;
-  game.story=story;save();render();if(top)scrollTo(0,0);
+  game.story=story;save();stRender(top?0:undefined);
 }
 const stBuildError=error=>notify(String(error?.message||'').includes('חיבור')?'צריך חיבור כדי לבנות מילים':(error?.message||'בניית המילים נכשלה. נסו שוב בעוד רגע.'),4500);
 // The one AI call (one of the day's 10). Returns the words and opening lines, or null when it failed (the message is already shown).
 async function stBuildWords(recent){
   if(!navigator.onLine){notify('צריך חיבור כדי לבנות מילים',3500);return null}
-  stUi.building=true;render();
+  stUi.building=true;stRender();
   try{return await generateStoryWords({trip:state.trip,items:state.items,recent})}
   catch(error){stBuildError(error);return null}
   finally{stUi.building=false}
@@ -1189,12 +1191,12 @@ function stToggleMic(){
     stRecognition=null;stUi.listening=false;
     if(event.error==='not-allowed'||event.error==='service-not-allowed')notify('אין הרשאה למיקרופון. אפשר להקליד.',4500);
     else if(event.error!=='no-speech'&&event.error!=='aborted')notify('לא הצלחנו לשמוע. נסו שוב או הקלידו.',3500);
-    render();
+    stRender();
   };
-  recognition.onend=()=>{stRecognition=null;stUi.listening=false;render()};
+  recognition.onend=()=>{stRecognition=null;stUi.listening=false;stRender()};
   stRecognition=recognition;stUi.listening=true;
   try{recognition.start()}catch{stRecognition=null;stUi.listening=false;notify('לא ניתן להפעיל את המיקרופון. אפשר להקליד.',3500)}
-  render();
+  stRender();
 }
 // The text of the turn is kept on the record as it is typed (saved when the field loses focus), so closing the app never loses it.
 function stStore(story){const game=stGame();if(game){game.story=story;save()}}
@@ -1232,7 +1234,7 @@ async function stAction(action,button){
   else if(action==='st-resume'){if(session){stResetScreen();gamePlaying=game.id;render();scrollTo(0,0)}}
   else if(action==='st-words'){stCommit({...story,wordsPerTurn:clampWordsPerTurn(button.dataset.n)})}
   else if(action==='st-start'||action==='st-new')await stStart();
-  else if(action==='st-swap-toggle'){stUi.swapping=!stUi.swapping;render()}
+  else if(action==='st-swap-toggle'){stUi.swapping=!stUi.swapping;stRender()}
   else if(action==='st-swap'){if(session){stUi.swapping=false;stCommit({...story,session:swapWord(session,story,Number(button.dataset.i))})}}
   else if(action==='st-mic')stToggleMic();
   else if(action==='st-done'){if(session){stStopMic();stUi.swapping=false;stCommit({...story,session:finishTurn(session)},{top:true})}}
