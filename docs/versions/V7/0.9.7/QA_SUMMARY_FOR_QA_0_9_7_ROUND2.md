@@ -20,10 +20,18 @@ Other things fixed after the first live check and already in round 1's build: th
 ## Regression glance for round 2
 Packing / tasks / shopping checkboxes (the strip change touches every save), 21 שאלות, Trivia, Pantomime, מזכיר לי, Bingo photos (take, replace, erase) and the offline strip: turn the phone offline — "אופליין — …" should show at the top as before and stay there.
 
-## Test data note
-During diagnosis I created and deleted test stories on QA Test Trip and QA ציר זמן · 45 ימים. QA Test Trip now has no saved story and no game in progress; its word pool (about 63 words) is kept. The 45-day trip still holds two stories from earlier QA runs.
+## Test data on QA Test Trip (added for round 3)
+Six saved stories were created through the app so the folded list can be tested with a real list (all dated 13.12, 5 participants). The earlier single test story is gone.
 
-## Round 3 additions (build `0.9.7-b0004bd7`)
-1. **Round 2 finding 1 (story title):** a pencil beside the title on a saved story opens the title field; "שמירה" closes it. Check: add a title to "סיפור בלי שם", reload, see it in the list; clear it, it returns to "סיפור בלי שם".
-2. **PO request — no sync note online:** the "שינוי ממתין לסנכרון" strip no longer exists online (the floating version from `db19b598` is also gone). Only offline shows "אופליין — …" at the top. Check: tick / pack / toggle with the phone online: nothing appears at the top and nothing moves; turn the phone offline: the strip appears; back online: it disappears.
-3. **PO request — earlier stories folded by default:** on the story game page "סיפורים קודמים (N)" is closed at first; tap the heading to open the list and again to close it. Check with 2+ saved stories: closed after opening the game, opens/closes, stays open when you open a story and come back, closed again after a reload; with no stories there is no chevron, only the empty-state line.
+| Title | Turns | Words in | Text |
+|---|---|---|---|
+| הפיל שאיבד את הדרכון | 2 | 3 | written |
+| ארוחת ערב עם הנוף | 3 | 6 | written (3 paragraphs) |
+| הרפתקה בג׳ונגל | 2 | 4 | written |
+| הנחיתה שלא נגמרת | 1 | 1 | written |
+| סיפור בלי שם (no title) | 1 | 1 | written |
+| סיפור בלי שם (no title) | 2 | 3 | written |
+
+Use them for: the folded list ("סיפורים קודמים (6)" closed after opening the game and after a reload), unfolding/folding, opening a story, adding a title with the pencil to one of the two untitled stories, sharing/copying, and deleting (delete a few; QA may delete all and make its own). No game is in progress and the word pool (63 words, words per turn 3) is unchanged. The 45-day trip still holds the two older stories from earlier QA runs.
+
+**Known small wording issue seen while adding them (not changed, for the PO to decide):** a story with one word shows "1 מילים נכנסו" in the list line; Hebrew would say "מילה אחת". Low.
