@@ -1,6 +1,6 @@
 # QA summary — Beta 0.9.7, round 2
 
-**Build to test: `0.9.7-db19b598`** on https://qa--familytripz.netlify.app (Production is still 0.9.6). Reload with the service worker cleared (or a private tab) and check the build id in Settings. Everything below is on qa only; nothing is promoted.
+**Build to test: `0.9.7-4ec38a25`** (round 3; supersedes `0.9.7-db19b598`) on https://qa--familytripz.netlify.app (Production is still 0.9.6). Reload with the service worker cleared (or a private tab) and check the build id in Settings. Everything below is on qa only; nothing is promoted.
 
 ## What changed since round 1 (`0.9.7-6861efed`)
 
@@ -22,3 +22,7 @@ Packing / tasks / shopping checkboxes (the strip change touches every save), 21 
 
 ## Test data note
 During diagnosis I created and deleted test stories on QA Test Trip and QA ציר זמן · 45 ימים. QA Test Trip now has no saved story and no game in progress; its word pool (about 63 words) is kept. The 45-day trip still holds two stories from earlier QA runs.
+
+## Round 3 additions (build `0.9.7-4ec38a25`)
+1. **Round 2 finding 1 (story title):** a pencil beside the title on a saved story opens the title field; "שמירה" closes it. Check: add a title to "סיפור בלי שם", reload, see it in the list; clear it, it returns to "סיפור בלי שם".
+2. **PO request — no sync note online:** the "שינוי ממתין לסנכרון" strip no longer exists online (the floating version from `db19b598` is also gone). Only offline shows "אופליין — …" at the top. Check: tick / pack / toggle with the phone online: nothing appears at the top and nothing moves; turn the phone offline: the strip appears; back online: it disappears.
