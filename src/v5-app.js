@@ -5,11 +5,13 @@ import {syncBaseline,availableTimelineModes,backfillTripDates,currentOperational
 import {COUNTER_ABOVE,arrowKeyTarget,carouselSlots,participantLayout,positionIndicator} from './participant-carousel.js';
 import {normalizeProposalLifecycle,rejectProposal} from './proposal-lifecycle.js';
 import {GAME_FILTERS,PANTOMIME_ID,REMIND_ME_ID,REMIND_ME_MODES,TRIVIA_ID,applyRemindMeResult,chooseRemindMeMode,remindMeHistory,remindMeSuggestion,PANTOMIME_MAX_ROUNDS,TRIVIA_QUESTION_COUNTS,capHistory,clampQuestionCount,clampRounds,gamePlayers,songSearchLinks,triviaSummaryLine,pantomimeActor,pantomimePlayers,pantomimeSummaryLine,pantomimeBuildCount,pantomimeTurns,gameBuildGate,newPantomimeDeck,newPantomimeState,pantomimeFinished,pantomimeNext,pantomimePhrase,pantomimePlayable,filterGames,gamePrimaryAction,newTriviaDeck,newTriviaState,readMoreUrl,toggleCorrect,triviaBuildGate,triviaFinished,triviaNext,triviaQuestion,triviaTally,triviaWinners} from './games.js';
-import {answerQuestion,checkGuess,generatePantomime,generateStoryWords,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
+import {answerQuestion,checkGuess,generateImposterPairs,generatePantomime,generateStoryWords,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
 import {CUSTOM_KEY,SPEECH_LANG,TWENTY_ONE_ID,addAnswer,addGuess,addMark,giveUp,inProgress,isOver,newSession as newTwentyOneSession,normalizeTwentyOne,recentSecrets,recordLine,recordOutcome,rememberSecret,resolveCategory,setSecret,speechSupported,startPlaying,undoLastMark} from './twenty-one.js';
 import {effectiveMode,twentyOneScreen} from './twenty-one-view.js';
 import {STORY_ID,wordsCount,abandonSession,addWordsToPool,clampWordsPerTurn,confirmTicks,dealAgain,deleteStory,finishTurn,finishedStory,newSession as newStorySession,normalizeStoryData,rememberWords,renameStory,restartPool,saveStory,setPool,setTurnText,shareText as storyShareText,storyTitle,swapWord,toggleTick} from './story.js';
 import {storyScreen} from './story-view.js';
+import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,hasPool as imHasPool,hideAndPass,inProgress as imInProgress,newGame as newImposterGame,nextTurn,normalizeImposterData,poolExhausted,revealNow,setCaught,setPool as setImposterPool} from './imposter.js';
+import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
 import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {savedBoardHtml,savedListHtml,shortDate} from './bingo-view.js';
@@ -476,6 +478,7 @@ Object.assign(TABLER,{
   coin:'<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M14.8 9a2 3 0 0 0 -2.8 -1h-.1a2.81 2.81 0 0 0 0 5.6h.2a2.81 2.81 0 0 1 0 5.6h-.1a2 3 0 0 1 -2.8 -1"/><path d="M12 7v1m0 8v1"/>',
   wand:'<path d="M4 20L15 9"/><path d="M17 3v4M15 5h4"/><path d="M20 10v2M19 11h2"/><path d="M8 4v2M7 5h2"/>',
   bolt:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/>',
   fish:'<path d="M3 12c3-4 7-5 11-3l4-3v12l-4-3c-4 2-8 1-11-3z"/><circle cx="8" cy="11" r="0.8"/>',
   apple:'<path d="M12 7c-4-2-8 1-7 6 1 5 4 8 7 7 3 1 6-2 7-7 1-5-3-8-7-6z"/><path d="M12 7c0-2 1-3 3-4"/>',
@@ -916,6 +919,7 @@ function gameView(){
   if(game.id===BINGO_ID)return bingoView(game);
   if(game.id===TWENTY_ONE_ID)return twentyOneView(game);
   if(game.id===STORY_ID)return storyView(game);
+  if(game.id===IMPOSTER_ID)return imposterView(game);
   const fact=(label,value)=>value?`<div class="fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
   return `<section class="card">${backRow('games','','',`${tabler('dice')} ${esc(game.title)}`)}<p class="game-description">${esc(game.instructions)}</p><dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl><button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button></section>`;
 }
@@ -1258,6 +1262,95 @@ async function stAction(action,button){
     if(saved&&confirm('למחוק את הסיפור? אי אפשר לשחזר אותו.')){stResetScreen();stCommit(deleteStory(story,saved.id),{top:true})}
   }
 }
+// ---- Beta 0.9.8: המתחזה. The rules are in imposter.js, the screens in imposter-view.js; this is the glue: the saved game (game.imposter on the built-in game's record, so it resumes on any device) and the one
+// AI call that builds the trip's hidden list of word-and-hint pairs. Not saved: the screen state below -- so a reload (or a second device) lands on "pass the phone", never on a secret. ----
+const imUi={building:false,looking:false,peek:'',exhausted:false};
+const imGame=()=>state.games.find(candidate=>candidate.id===IMPOSTER_ID);
+const imData=game=>normalizeImposterData(game?.imposter);
+// who plays: the participants picked for this game (the shared setup screen), in the order of the participants list; none picked = everybody active
+const imPlayers=()=>gamePlayers(state.participants,imGame()?.playerIds).map(person=>({id:person.id,name:person.name}));
+function imposterView(game){
+  return imposterScreen({esc,tabler,top:(title,action)=>backRow('games','','',title,action),game,data:imData(game),participants:state.participants,activeIds:imPlayers().map(person=>person.id),online:navigator.onLine,ui:imUi,playing:gamePlaying===game.id});
+}
+function imRender(to){const y=to===undefined?scrollY:to;render();scrollTo(0,y)}
+function imResetScreen(){Object.assign(imUi,{looking:false,peek:'',exhausted:false})}
+// Everything goes through here: the changed data is saved on the game record, then the screen is drawn again (draw first, save second: see stCommit).
+function imCommit(data,{top=false}={}){
+  const game=imGame();if(!game)return;
+  game.imposter=data;imRender(top?0:undefined);save();
+}
+const imBuildError=error=>notify(String(error?.message||'').includes('חיבור')?'צריך חיבור כדי לבנות מילים':(error?.message||'בניית הרשימה נכשלה. נסו שוב בעוד רגע.'),4500);
+// The one AI call (one of the day's 10). Returns the pairs, or null when it failed (the message is already shown).
+async function imBuild(){
+  if(!navigator.onLine){notify('צריך חיבור כדי לבנות מילים',3500);return null}
+  imUi.building=true;imRender();
+  try{return await generateImposterPairs({trip:state.trip,items:state.items,recent:imData(imGame()).recent})}
+  catch(error){imBuildError(error);return null}
+  finally{imUi.building=false}
+}
+// Deals the game: one pair, one imposter, the speaking order. A game in progress is not abandoned without asking.
+function imBegin(data){
+  const game=imGame();if(!game)return;
+  const players=imPlayers();
+  if(players.length<IMPOSTER_MIN_PLAYERS){notify(`צריך לפחות ${IMPOSTER_MIN_PLAYERS} משתתפים`,3500);imRender();return}
+  if(imInProgress(data)&&!confirm('יש משחק באמצע. להתחיל משחק חדש? המשחק שבאמצע לא יישמר.')){imRender();return}
+  const next=newImposterGame(data,{players,laps:data.laps});
+  if(!next){notify('לא ניתן להתחיל משחק. נסו שוב.',3500);imRender();return}
+  imResetScreen();gamePlaying=game.id;game.started=true;
+  imCommit(next,{top:true});
+}
+async function imStart(){
+  const game=imGame();if(!game||imUi.building)return;
+  const data=imData(game);
+  if(imPlayers().length<IMPOSTER_MIN_PLAYERS){notify(`צריך לפחות ${IMPOSTER_MIN_PLAYERS} משתתפים`,3500);return}
+  // frame 9: every pair has been used
+  if(poolExhausted(data)){imUi.exhausted=true;imRender(0);return}
+  if(!imHasPool(data)){
+    const built=await imBuild();
+    if(!built){imRender();return}
+    imBegin(setImposterPool(imData(imGame()),built));return;
+  }
+  imBegin(data);
+}
+async function imAction(action,button){
+  const game=imGame();if(!game)return;
+  const data=imData(game),session=data.session;
+  if(action==='im-leave'){imResetScreen();gamePlaying=null;save();render()}
+  else if(action==='im-resume'){if(session){imResetScreen();gamePlaying=game.id;render();scrollTo(0,0)}}
+  else if(action==='im-laps')imCommit({...data,laps:clampLaps(button.dataset.n)});
+  else if(action==='im-start'||action==='im-again')await imStart();
+  else if(action==='im-new-list'){
+    if(imUi.building)return;
+    if(imHasPool(data)&&!confirm('להחליף את הרשימה? המילים שלא שוחקו יוחלפו ברשימה חדשה. הבנייה משתמשת באחת מ-10 הפעולות החכמות של היום.'))return;
+    const built=await imBuild();
+    if(built)imCommit(setImposterPool(imData(imGame()),built));else imRender();
+  }
+  else if(action==='im-build-new'){
+    if(imUi.building)return;
+    const built=await imBuild();
+    if(!built){imRender();return}
+    imUi.exhausted=false;
+    imBegin(setImposterPool(imData(imGame()),built));
+  }
+  else if(action==='im-exhausted-close'){imUi.exhausted=false;render();scrollTo(0,0)}
+  else if(!session)return;
+  else if(action==='im-show'){imUi.looking=true;imRender(0)}
+  else if(action==='im-hide'){
+    if(session.phase==='pass'){imUi.looking=false;imCommit({...data,session:hideAndPass(session)},{top:true})}
+    else{imUi.peek='';imRender(0)}
+  }
+  else if(action==='im-peek'){imUi.peek='pick';imRender(0)}
+  else if(action==='im-peek-who'){imUi.peek=button.dataset.id||'';imRender(0)}
+  else if(action==='im-peek-cancel'){imUi.peek='';imRender(0)}
+  else if(action==='im-next')imCommit({...data,session:nextTurn(session)},{top:true});
+  else if(action==='im-reveal')imCommit({...data,session:revealNow(session)},{top:true});
+  else if(action==='im-caught'){
+    const done=setCaught(session,button.dataset.caught==='1');
+    imCommit({...data,session:done},{top:true});
+    fireWinner({...imCelebration(done,state.participants),big:true,times:WINNER_REPEATS});
+  }
+  else if(action==='im-back'){imResetScreen();gamePlaying=null;imCommit(abandonImposter(data),{top:true})}
+}
 // Beta 0.9.2: Bingo ("בינגו לפי מקום"). Six location themes; every participant has their own shuffled 4x4 board per theme and finds a spot by photographing it.
 // OFFLINE: a photo is saved on the device first (local-photos.js) and the cell is found at once; it is uploaded to Storage when there is a connection
 // (`pending` marks one that is not up yet). Photos are shown from the device copy, else downloaded with downloadAttachment() (getBytes), never getDownloadURL() --
@@ -1500,7 +1593,7 @@ const pantomimeActiveIds=()=>state.participants.filter(person=>person.active!==f
 // P93-P4: the participants who play THIS game (see pantomimePlayers) -- the actor order, the guessers, the turns and the tally all use them, never the whole trip.
 const pantomimePlayerList=game=>gamePlayers(state.participants,game.playerIds);
 // P93-P6: the same participant choice for every game it is relevant to (Bingo: whose boards; Trivia: who answers; Pantomime: who acts and guesses).
-const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:1;
+const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:game.id===IMPOSTER_ID?IMPOSTER_MIN_PLAYERS:1;
 const setupEntryRows=game=>{
   const roster=pantomimePlayerList(game),chevron=tabler('chevron').replace('class="ti"','class="ti icon-directional"'),row=(title,sub)=>`<button class="srow" type="button" data-action="game-setup-open" data-id="${game.id}"><span class="srow-text"><b>${title}</b><span class="srow-sub">${sub}</span></span>${chevron}</button>`;
   const rows=[row('משתתפים',`${roster.length} מתוך ${pantomimeActiveIds().length} משתתפים`)];
@@ -1553,8 +1646,8 @@ function gameSetupView(game){
   const chipRow=(values,current,action,attr)=>values.map(n=>`<button class="trivia-chip${n===current?' on':''}" type="button" data-action="${action}" data-${attr}="${n}" aria-pressed="${n===current}">${n}</button>`).join('');
   const number=isPantomime?`<div class="rounds-picker"><h3>כמה סיבובים לכל משתתף?</h3><div class="trivia-chips">${chipRow(Array.from({length:PANTOMIME_MAX_ROUNDS},(_,index)=>index+1),draft.rounds,'game-setup-rounds','rounds')}</div></div>`:isTrivia?`<div class="rounds-picker"><h3>כמה שאלות במשחק?</h3><div class="trivia-chips">${chipRow(TRIVIA_QUESTION_COUNTS,draft.count,'game-setup-count','count')}</div></div>`:'';
   const gmNumber=isGm?`<div class="rounds-picker"><h3>משפטים לכל משתתף</h3><div class="trivia-chips">${chipRow(SENTENCE_COUNTS,draft.sentences,'game-setup-sentences','sentences')}</div><p class="muted small">כל משתתף יכתוב ${draft.sentences} משפטים, ${MIN_WORDS}–${MAX_WORDS} מילים כל אחד</p></div><div class="rounds-picker"><h3>זמן לכל תור</h3><div class="trivia-chips">${TURN_SECONDS_OPTIONS.map(n=>`<button class="trivia-chip${n===draft.secs?' on':''}" type="button" data-action="game-setup-secs" data-secs="${n}" aria-pressed="${n===draft.secs}">${turnLabel(n)}</button>`).join('')}</div></div><div class="rounds-picker"><h3>איך מתחלקים לקבוצות?</h3><div class="trivia-chips"><button class="trivia-chip${draft.assignment==='random'?' on':''}" type="button" data-action="game-setup-assign" data-assign="random" aria-pressed="${draft.assignment==='random'}">חלוקה אקראית</button><button class="trivia-chip${draft.assignment==='manual'?' on':''}" type="button" data-action="game-setup-assign" data-assign="manual" aria-pressed="${draft.assignment==='manual'}">אני אבחר</button></div><p class="muted small">${draft.assignment==='manual'?'בוחרים מי בכל קבוצה (אפשר גם להחליק על השם ימינה = א, שמאלה = ב) — לפחות שניים בכל קבוצה':'האפליקציה מחלקת כשהמשחק מתחיל'}</p>${draft.assignment==='manual'?`<div class="pick-list">${pickedIds.map(id=>`<div class="pick-row team-row"><span class="pick-name">${esc(gmName(id))}</span><span class="team-btns"><button class="trivia-chip${draft.teams.A.includes(id)?' on':''}" type="button" data-action="game-setup-team" data-participant="${id}" data-team="A" aria-pressed="${draft.teams.A.includes(id)}">א</button><button class="trivia-chip${draft.teams.B.includes(id)?' on':''}" type="button" data-action="game-setup-team" data-participant="${id}" data-team="B" aria-pressed="${draft.teams.B.includes(id)}">ב</button></span></div>`).join('')}</div>`:''}</div>`:'';
-  const summary=isGm?summaryLine(picked,draft.sentences,draft.secs):isPantomime?pantomimeSummaryLine(picked,draft.rounds):isTrivia?triviaSummaryLine(picked,draft.count):game.id===STORY_ID?`${picked} משתתפים — כל אחד בתורו, הסדר נקבע בהגרלה`:`${picked} משתתפים — לכל משתתף לוח משלו`;
-  const needText=isGm?(picked<min?'בחרו לפחות ארבעה משתתפים.':'חלקו את כל המשתתפים לשתי קבוצות — לפחות שניים בכל קבוצה.'):min===1?'בחרו לפחות משתתף אחד.':'בחרו לפחות שני משתתפים.';
+  const summary=isGm?summaryLine(picked,draft.sentences,draft.secs):isPantomime?pantomimeSummaryLine(picked,draft.rounds):isTrivia?triviaSummaryLine(picked,draft.count):game.id===STORY_ID?`${picked} משתתפים — כל אחד בתורו, הסדר נקבע בהגרלה`:game.id===IMPOSTER_ID?`${picked} משתתפים — מתחזה אחד, כל אחד בתורו`:`${picked} משתתפים — לכל משתתף לוח משלו`;
+  const needText=isGm?(picked<min?'בחרו לפחות ארבעה משתתפים.':'חלקו את כל המשתתפים לשתי קבוצות — לפחות שניים בכל קבוצה.'):min===1?'בחרו לפחות משתתף אחד.':min===IMPOSTER_MIN_PLAYERS?'בחרו לפחות שלושה משתתפים.':'בחרו לפחות שני משתתפים.';
   return `<section class="card"><div class="setup-top">${backRow('games','','',`${tabler('dice')} ${title}`,'game-setup-back')}</div><div class="pick-head"><h3>מי משחק?</h3><button class="link-btn" type="button" data-action="game-setup-all">בחירת כולם</button></div><div class="pick-list">${rows}</div>${number}${gmNumber}<p class="setup-summary">${summary}</p>${ok?'':`<p class="muted small game-hint">${needText}</p>`}${shortLine}<button class="btn game-primary" type="button" data-action="game-setup-save" data-id="${game.id}"${short?' data-build="1"':''}${ok&&(!short||canBuild)?'':' disabled'}>${short?'שמירה ובניית משחק חדש':'שמירה'}</button></section>`;
 }
 // ===== Beta 0.9.4: ניחוש הרגעים ("Guess the Moments") =====
@@ -3619,6 +3712,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='game-start'&&button.dataset.id===TRIVIA_ID){const game=state.games.find(x=>x.id===TRIVIA_ID);if(game?.deck?.length){game.started=true;gamePlaying=TRIVIA_ID;triviaRevealed=false;triviaMarked=[];save();render()}}
   else if(action.startsWith('tq-'))tqAction(action,button);
   else if(action.startsWith('st-'))await stAction(action,button);
+  else if(action.startsWith('im-'))await imAction(action,button);
   else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){bingoSavedViewing='';game.activeTheme=button.dataset.theme;save();render()}}
   else if(action==='bingo-exit'){bingoSavedViewing='';gamePlaying=null;closeBingoViewer();render()}
   else if(action==='bingo-new')bingoNewBoard();

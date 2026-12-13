@@ -8,6 +8,7 @@ import {authorize,httpError} from './_shared/smart-import-auth.mjs';
 import {consumeDailyQuota,consumeTripCounter,readTripCounter,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
 import {ANSWER_CALLS_PER_DAY,TWENTY_ONE_OPERATIONS,gameDailyLimit,runTwentyOne} from './_shared/twenty-one.mjs';
 import {STORY_WORDS_OPERATION,runStoryWords,storyWordsSchema,storyWordsSystemPrompt} from './_shared/story-words.mjs';
+import {IMPOSTER_PAIRS_OPERATION,imposterPairsSchema,imposterPairsSystemPrompt,runImposterPairs} from './_shared/imposter-pairs.mjs';
 import {REMIND_ME_MODES,cleanStartHistory,extractRemindMe,remindMeInstruction,remindMeSchema,remindMeSystemPrompt,PANTOMIME_COUNT,PANTOMIME_FIELDS,TRIVIA_COUNT,TRIVIA_FIELDS,buildPantomimeContext,buildTripContext,clampCount,cleanHistory,generateWithRepeatGuard,pantomimeAccept,pantomimeInstruction,pantomimeSchema,pantomimeSystemPrompt,triviaInstruction,triviaSchema,triviaSystemPrompt} from './_shared/game-content.mjs';
 
 const MODEL='gpt-5.6-luna';
@@ -26,6 +27,8 @@ export default async function handler(request){
     if(TWENTY_ONE_OPERATIONS.includes(body.operation))return await twentyOne(body,user,tripId,audit,started);
     // 0.9.7: סיפור בהמשכים -- one call builds the trip's word pool; it spends one of the shared 10 daily calls (consumeDailyQuota), like Trivia, and never touches the 21 שאלות games allowance
     if(body.operation===STORY_WORDS_OPERATION)return await storyWords(body,user,tripId,audit,started,consumeDailyQuota);
+    // 0.9.8: המתחזה -- one call builds the trip's list of word-and-hint pairs; one of the shared 10 daily calls, like Trivia and the story words
+    if(body.operation===IMPOSTER_PAIRS_OPERATION)return await imposterPairs(body,user,tripId,audit,started,consumeDailyQuota);
     // 0.9.3: מזכיר לי's smart start is one suggestion for ONE mode (word or song) -- a single call, no deck, no dedup guard
     const remindMe=body.operation==='generate_remind_me_start';
     if(remindMe&&!REMIND_ME_MODES.includes(body.mode))throw httpError(400,'invalid_mode','mode must be word or song.');
@@ -77,6 +80,20 @@ async function storyWords(body,user,tripId,audit,started,consume){
     return JSON.parse(response.output_text);
   };
   const payload=await runStoryWords({body,callModel,consumeQuota:()=>consume(user)});
+  const latencyMs=Date.now()-started;
+  await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
+  return json({...payload,latencyMs},200);
+}
+// ---- Beta 0.9.8: המתחזה. The pure rules are in _shared/imposter-pairs.mjs (runImposterPairs); same wiring as the story words: trip check, the SHARED daily quota, the model, the audit log. ----
+async function imposterPairs(body,user,tripId,audit,started,consume){
+  await registerOrVerifyTrip(tripId,user);
+  let usage={inputTokens:0,outputTokens:0};
+  const callModel=async text=>{
+    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:4000,input:[{role:'system',content:imposterPairsSystemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:'familytrips_imposter_pairs',strict:true,schema:imposterPairsSchema}}});
+    usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
+    return JSON.parse(response.output_text);
+  };
+  const payload=await runImposterPairs({body,callModel,consumeQuota:()=>consume(user)});
   const latencyMs=Date.now()-started;
   await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
   return json({...payload,latencyMs},200);

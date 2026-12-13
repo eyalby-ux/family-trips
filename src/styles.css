@@ -1312,3 +1312,21 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .st-name{display:flex;align-items:center;justify-content:flex-start;gap:8px}.st-name h2{min-width:0;overflow-wrap:anywhere}.st-name .icon-btn{flex:none}.st-sub{margin:2px 0 0;font-size:13.5px;color:#5F5853}
 .st-title-row{display:flex;gap:8px;align-items:center}.st-title-row input{flex:1;min-width:0}
 .st-previous-head{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:6px 2px;border:0;background:none;color:var(--ink);text-align:start}.st-previous-head h3{margin:0}.st-previous-head .ti{width:18px;height:18px;transform:rotate(90deg);transition:transform .15s}.st-previous-head[aria-expanded="true"] .ti{transform:rotate(-90deg)}
+/* Beta 0.9.8: המתחזה */
+.im-page,.im-pass,.im-private,.im-peek,.im-round,.im-reveal,.im-result,.im-exhausted{display:flex;flex-direction:column;gap:14px}
+.im-how{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}
+.im-laps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.im-laps .st-num{padding:0;font-size:18px}.im-laps .st-num.wide{grid-column:span 2;font-size:15px}
+.im-pool .im-pool-head b{font-size:20px}.im-pool .st-link{align-self:flex-start;padding:0}.im-pool .btn{align-self:flex-start}
+.srow-sub.need{color:#A4442A;white-space:normal}.st-hint.need{color:#A4442A}
+.im-phone{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 0}.im-phone b{font-size:40px;font-weight:800;line-height:1.1}.im-phone small{font-size:15px;color:#3D4F49}.im-phone>span:last-child{font-size:14px;color:#5F5853}
+.im-eye{width:72px;height:72px;border-radius:50%;background:var(--teal-soft);display:flex;align-items:center;justify-content:center}.im-eye .ti,.im-pass .st-go .ti{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8}.im-eye .ti{stroke:var(--ink)}.im-pass .st-go{display:flex;align-items:center;justify-content:center;gap:8px}.im-pass .st-go .ti{width:22px;height:22px}
+.im-order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.im-order li{padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;font-size:15px}.im-order li.now{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}.im-order li.done{opacity:.5}
+.im-who{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.im-who b{font-size:26px}.im-who small{font-size:13px;color:#5F5853}
+.im-secret{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:210px;padding:20px;border-radius:20px;background:var(--teal-soft);text-align:center}.im-secret small{font-size:16px;font-weight:600;color:#3D4F49}.im-secret b{font-size:44px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.im-note{margin:0;min-height:3.2em;text-align:center;font-size:15px;line-height:1.6;color:#3D4F49}
+.im-picks{list-style:none;margin:0;padding:0;display:grid;gap:8px}.im-pick{width:100%;min-height:54px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+.im-now{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:14px;border-radius:16px;background:var(--teal-soft);text-align:center}.im-now small{font-size:13px;color:#3D4F49}.im-now b{font-size:34px;line-height:1.15}.im-now span{font-size:14px}
+.im-big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px;border-radius:18px;background:var(--teal-soft);text-align:center}.im-big small{font-size:13px;color:#3D4F49}.im-big b{font-size:40px;font-weight:800;line-height:1.15}
+.im-facts{display:grid;gap:8px;margin:0}.im-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}.im-facts dt{font-size:13px;color:#5F5853}.im-facts dd{margin:0;font-size:18px;font-weight:700}
+.im-ask{margin:6px 0 0;text-align:center;font-size:18px}.im-yesno{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.im-result .st-turn-head{text-align:center}.im-result h2{font-size:34px}.im-result.imposter h2{color:#A4442A}.im-result .st-go small{display:block;font-size:12.5px;font-weight:400}

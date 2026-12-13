@@ -14,6 +14,8 @@ export const generatePantomime=({trip,history,count})=>generateContent('generate
 export const generateRemindMeStart=({trip,mode,history})=>generateContent('generate_remind_me_start',{trip,items:[],history,mode});
 // 0.9.7: סיפור בהמשכים -- the trip's word pool and a few opening lines in ONE call (one of the shared 10 a day); `recent` = the words used lately, so a new pool differs
 export const generateStoryWords=({trip,items,recent})=>generateContent('generate_story_words',{trip,items,history:[],recent});
+// 0.9.8: המתחזה -- the trip's list of about 20 word-and-hint pairs in ONE call (one of the shared 10 a day); `recent` = the words of the pairs played lately, so a new list differs
+export const generateImposterPairs=({trip,items,recent})=>generateContent('generate_imposter_pairs',{trip,items,history:[],recent});
 async function generateContent(operation,{trip,items,history,mode,count,recent}){
   const user=auth.currentUser;
   if(!user)throw new Error('נדרשת התחברות פעילה כדי לבנות תוכן למשחק.');

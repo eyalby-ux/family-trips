@@ -465,7 +465,7 @@ test('S9b (PO): the players of the story are the ones picked for the game -- the
   const some=newStorySession({story:poolStory(),participants:people.slice(0,2),random:seeded(3),now:NOW});assert.deepEqual(some.order.slice().sort(),people.slice(0,2).map(person=>person.id).sort(),'two players picked: two in the order');
   assert(app.includes("if(game.id===STORY_ID){const current=stData(game),waiting=current.session;if(waiting&&waiting.phase==='turn'&&!waiting.current?.text&&!stActiveIds().includes(waiting.current?.pid))game.story=({...current,session:dealAgain(waiting,current,stActiveIds())})}"),'a waiting turn of a player who was taken out goes to the next player');
   {const st=poolStory(),first=start(st),waiting=first.current.pid,rest=ids.filter(id=>id!==waiting),moved=dealAgain({...first,prev:'',current:{...first.current}},st,rest);assert.notEqual(moved.current.pid,waiting);assert(rest.includes(moved.current.pid),'handed on to somebody still playing');}
-  assert(app.includes("const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:1;"),'one player is enough, as before');
+  assert(app.includes("const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:game.id===IMPOSTER_ID?IMPOSTER_MIN_PLAYERS:1;"),'one player is enough, as before');
 });
 
 test('S10 (QA round 3): "יחד עד עכשיו" says "מילה אחת" on the turn screen too; the page keeps its height after a tick (shopping list jitter)',()=>{
@@ -483,7 +483,7 @@ test('S11 (QA round 4): the celebration popup at the end of a story says "מיל
 });
 
 test('the version stays 0.9.7-compatible and the suite is registered',()=>{
-  assert.equal(pkg.version,'0.9.7');assert(pkg.scripts.test.includes('node tests/beta-0-9-7.mjs'));
+  assert.match(pkg.version,/^0\.9\.[78]$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-7.mjs'));
 });
 
 let failed=0;

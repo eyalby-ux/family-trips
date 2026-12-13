@@ -10,6 +10,7 @@ const OLD_TWENTY_QUESTIONS_INSTRUCTIONS='אדם אחד בוחר אדם, דמות
 // 0.9.6: the built-in game is now "21 שאלות" and the app runs it -- the card text describes the game, not a free-form rule sheet.
 // 0.9.7: סיפור בהמשכים became interactive; the earlier rule text is replaced, a family's own text is kept
 export const STORY_INSTRUCTIONS='מספרים סיפור יחד, כל אחד בתורו. בכל תור האפליקציה נותנת מילים מהטיול שצריך להכניס לסיפור.';
+export const IMPOSTER_INSTRUCTIONS='כולם מקבלים מילה מהטיול, חוץ ממתחזה אחד שמקבל רק רמז. כל אחד בתורו אומר מילה שקשורה למילה. מי המתחזה?';
 const OLD_STORY_INSTRUCTIONS='כל אחד מוסיף משפט אחד. אסור לבטל פרט שכבר נאמר.';
 const TWENTY_ONE_INSTRUCTIONS='האפליקציה בוחרת משהו בסוד. יש לכם 21 שאלות של כן ולא כדי לגלות מה זה.';
 const OLD_20Q_INSTRUCTIONS='בוחרים אדם, מקום או חפץ. האחרים שואלים עד 20 שאלות כן/לא.';
@@ -17,6 +18,7 @@ const OLD_TRIVIA_TITLE='טריוויה תאילנד',OLD_TRIVIA_INSTRUCTIONS='כ
 import {BINGO_THEMES,BINGO_THEME_KEYS} from './bingo.js';
 import {emptyTwentyOne,normalizeTwentyOne} from './twenty-one.js';
 import {emptyStory,normalizeStoryData} from './story.js';
+import {emptyImposter,normalizeImposterData} from './imposter.js';
 // onTheGo: playable in the car / on the move with no setup (the "בנסיעה" filter, design spec S6).
 export const BUILTIN_GAMES=[
   {id:'game-road-story',onTheGo:true,interactive:true,title:'סיפור בהמשכים',instructions:STORY_INSTRUCTIONS,story:emptyStory(),items:'ללא ציוד',participants:'כל המשפחה',duration:'15–30 דקות'},
@@ -32,6 +34,8 @@ export const BUILTIN_GAMES=[
   {id:'game-remind-me',onTheGo:true,title:'מזכיר לי',instructions:REMIND_ME_INSTRUCTIONS,items:'ללא ציוד (למצב השירים: טלפון עם נגן מוזיקה)',participants:'2 ומעלה',duration:'לפי הצורך',remindMeMode:'',smartStart:{word:'',song:{title:'',artist:''}},askedStarts:{words:[],songs:[]}},
   // 0.9.4: ניחוש הרגעים -- a brand-new id, pushed into every saved trip by push-if-missing (no backfill). The family's own sentences are the content: no AI, no quota. Needs everyone together, so no onTheGo.
   {id:'game-guess-moments',interactive:true,title:'ניחוש הרגעים',instructions:GUESS_MOMENTS_INSTRUCTIONS,items:'ללא ציוד',participants:'4 ומעלה',duration:'20–30 דקות',playerIds:[],sentencesPerPlayer:5,turnSeconds:60,teamAssignment:'random',manualTeams:{A:[],B:[]},activeSession:null,sessions:[]},
+  // 0.9.8: המתחזה -- a brand-new id, pushed into every saved trip by push-if-missing (no backfill needed). One phone passed around, so it is also playable on the move; the list of word-and-hint pairs is hidden in the UI.
+  {id:'game-imposter',onTheGo:true,interactive:true,title:'המתחזה',instructions:IMPOSTER_INSTRUCTIONS,imposter:emptyImposter(),playerIds:[],items:'ללא ציוד',participants:'3 ומעלה',duration:'10–20 דקות'},
 ];
 
 // 0.7.2: Firestore subcollection sync logic, extracted here (dependency-free) rather than left
@@ -140,6 +144,13 @@ export function backfillBuiltinGames(games){
       game.interactive=true;
       if(!game.instructions||game.instructions===OLD_STORY_INSTRUCTIONS)game.instructions=STORY_INSTRUCTIONS;
       game.story=normalizeStoryData(game.story);
+    }
+    // 0.9.8: המתחזה -- the saved list, the laps choice and the game in progress are cleaned on every load
+    if(game.id==='game-imposter'){
+      game.interactive=true;
+      if(!game.instructions)game.instructions=IMPOSTER_INSTRUCTIONS;
+      game.imposter=normalizeImposterData(game.imposter);
+      if(!Array.isArray(game.playerIds))game.playerIds=[];
     }
     // 0.9.6: renamed "21 שאלות" and made interactive; a family's own rule text is kept, the two earlier defaults are replaced, the saved game / records are completed
     if(game.id==='game-20-questions'){
