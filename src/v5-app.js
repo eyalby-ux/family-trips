@@ -1124,7 +1124,7 @@ addEventListener('keydown',event=>{
 });
 // ---- Beta 0.9.7: סיפור בהמשכים. The rules are in story.js, the screens in story-view.js; this is the glue: the saved game (game.story on the built-in game's record, so it resumes on any device),
 // the one AI call that builds the trip's word pool, the microphone and the sharing. Not saved: the screen state below. ----
-const stUi={building:false,swapping:false,listening:false,view:'',savedId:'',editTitle:false};
+const stUi={building:false,swapping:false,listening:false,view:'',savedId:'',editTitle:false,savedOpen:false};
 let stRecognition=null;
 const stGame=()=>state.games.find(candidate=>candidate.id===STORY_ID);
 const stData=game=>normalizeStoryData(game?.story);
@@ -1245,6 +1245,7 @@ async function stAction(action,button){
   else if(action==='st-restart-pool'){if(session)stCommit({...story,session:dealAgain(restartPool(session),story,stActiveIds())})}
   else if(action==='st-end')stEnd();
   else if(action==='st-open'){Object.assign(stUi,{view:'saved',savedId:button.dataset.id||'',editTitle:false});render();scrollTo(0,0)}
+  else if(action==='st-saved-toggle'){stUi.savedOpen=!stUi.savedOpen;stRender()}
   else if(action==='st-title-edit'){stUi.editTitle=true;stRender();document.getElementById('st-title')?.focus()}
   else if(action==='st-title-done'){stUi.editTitle=false;save();stRender()}
   else if(action==='st-back'){stResetScreen();render();scrollTo(0,0)}

@@ -335,12 +335,18 @@ test('S5: the screens (frames 1-6) -- the strings, the states and the escaping',
   const saved={id:'s1',title:'הפיל שאיבד את הדרכון',date:'2026-12-04T10:00:00Z',playerNames:['נועה','יוסי','מיכל','איתי'],total:22,dealt:36,turns:12,parts:['פעם אחת, בשוק הלילה.','נסענו בטוק טוק.']};
   const silent={...saved,id:'s2',title:'',date:'2026-12-02T10:00:00Z',playerNames:['נועה','יוסי','מיכל'],parts:[]};
   // frame 1
-  const page=storyScreen(ctx({...poolStory(),stories:[saved,silent]}));
+  const page=storyScreen(ctx({...poolStory(),stories:[saved,silent]},{savedOpen:true}));
+  const folded=storyScreen(ctx({...poolStory(),stories:[saved,silent]}));
   for(const text of ['סיפור בהמשכים','מספרים סיפור יחד, כל אחד בתורו. בכל תור האפליקציה נותנת מילים מהטיול שצריך להכניס לסיפור.','כמה מילים בכל תור?','מאגר המילים של הטיול','30 מילים','מהיעד, מהמלונות ומהפעילויות.','עובד גם בלי חיבור.','משתתפים','כל המשתתפים הפעילים: נועה, יוסי, מיכל, איתי. הסדר נקבע בהגרלה.','סיפורים קודמים','הפיל שאיבד את הדרכון','4.12 · 4 משתתפים · 22 מילים נכנסו','סיפור בלי שם','2.12 · 3 משתתפים · בלי טקסט כתוב','מתחילים סיפור'])assert(page.includes(text),text);
   assert(/נבנה (היום|ב־\d+\.\d+)/.test(page),'when the pool was built (today, or the date)');
   assert.equal((page.match(/data-action="st-words"/g)||[]).length,4);assert(page.includes('class="st-num on" type="button" data-action="st-words" data-n="3"'),'3 is the default');
   assert(page.includes('<div class="top" data-action="">'),'frame 1: the back arrow is the route to the games list');
   assert(page.includes('סיפורים קודמים (2)'),'the list says how many stories there are');
+  // QA round 2 (PO): the list is folded by default, and opens and closes from its heading
+  assert(folded.includes('סיפורים קודמים (2)')&&folded.includes('data-action="st-saved-toggle" aria-expanded="false"')&&!folded.includes('st-saved-row'),'folded by default: the heading and the count, no rows');
+  assert(page.includes('data-action="st-saved-toggle" aria-expanded="true"')&&(page.match(/st-saved-row/g)||[]).length===2,'unfolded: the rows');
+  assert(!storyScreen(ctx(poolStory())).includes('st-saved-toggle'),'nothing to fold when there are no stories');
+  assert(app.includes("else if(action==='st-saved-toggle'){stUi.savedOpen=!stUi.savedOpen;stRender()}")&&app.includes('savedOpen:false};'),'wired, folded at the start');
   const noStories=storyScreen(ctx(poolStory()));assert(noStories.includes('סיפורים קודמים')&&noStories.includes('עוד אין סיפורים שמורים. סיפור שמסיימים נשמר כאן.')&&!noStories.includes('st-saved-row'),'QA round 1: the saved-stories section is always on the game page, an empty one says where stories go');
   assert(!page.includes('st-resume'),'no game in progress, no resume card');
   assert(storyScreen(ctx({...poolStory(),session:start()})).includes('יש סיפור באמצע')&&storyScreen(ctx({...poolStory(),session:start()})).includes('data-action="st-resume"'));

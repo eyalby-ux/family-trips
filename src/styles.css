@@ -1311,3 +1311,4 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 /* 0.9.7 round 2: edit the title of a saved story */
 .st-name{display:flex;align-items:center;justify-content:flex-start;gap:8px}.st-name h2{min-width:0;overflow-wrap:anywhere}.st-name .icon-btn{flex:none}.st-sub{margin:2px 0 0;font-size:13.5px;color:#5F5853}
 .st-title-row{display:flex;gap:8px;align-items:center}.st-title-row input{flex:1;min-width:0}
+.st-previous-head{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:6px 2px;border:0;background:none;color:var(--ink);text-align:start}.st-previous-head h3{margin:0}.st-previous-head .ti{width:18px;height:18px;transform:rotate(90deg);transition:transform .15s}.st-previous-head[aria-expanded="true"] .ti{transform:rotate(-90deg)}
