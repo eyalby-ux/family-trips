@@ -8,7 +8,7 @@ import {GAME_FILTERS,PANTOMIME_ID,REMIND_ME_ID,REMIND_ME_MODES,TRIVIA_ID,applyRe
 import {answerQuestion,checkGuess,generatePantomime,generateStoryWords,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
 import {CUSTOM_KEY,SPEECH_LANG,TWENTY_ONE_ID,addAnswer,addGuess,addMark,giveUp,inProgress,isOver,newSession as newTwentyOneSession,normalizeTwentyOne,recentSecrets,recordLine,recordOutcome,rememberSecret,resolveCategory,setSecret,speechSupported,startPlaying,undoLastMark} from './twenty-one.js';
 import {effectiveMode,twentyOneScreen} from './twenty-one-view.js';
-import {STORY_ID,abandonSession,addWordsToPool,clampWordsPerTurn,confirmTicks,dealAgain,deleteStory,finishTurn,finishedStory,newSession as newStorySession,normalizeStoryData,rememberWords,renameStory,restartPool,saveStory,setPool,setTurnText,shareText as storyShareText,storyTitle,swapWord,toggleTick} from './story.js';
+import {STORY_ID,wordsCount,abandonSession,addWordsToPool,clampWordsPerTurn,confirmTicks,dealAgain,deleteStory,finishTurn,finishedStory,newSession as newStorySession,normalizeStoryData,rememberWords,renameStory,restartPool,saveStory,setPool,setTurnText,shareText as storyShareText,storyTitle,swapWord,toggleTick} from './story.js';
 import {storyScreen} from './story-view.js';
 import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
@@ -1221,7 +1221,7 @@ function stEnd(){
   const saved=finishedStory(session),next=saveStory(rememberWords(story,session.used),saved);
   Object.assign(stUi,{swapping:false,view:'end',savedId:saved.id});gamePlaying=null;
   stCommit(next,{top:true});
-  if(saved.total>0)fireWinner({name:`${saved.total} מילים`,caption:'כל הכבוד, כולם!',big:true,times:WINNER_REPEATS});
+  if(saved.total>0)fireWinner({name:wordsCount(saved.total),caption:'כל הכבוד, כולם!',big:true,times:WINNER_REPEATS});
 }
 async function stCopy(share){
   const saved=stData(stGame()).stories.find(entry=>entry.id===stUi.savedId);if(!saved)return;

@@ -439,7 +439,7 @@ test('S7: the story is wired into the app -- the game page, every action, the po
   assert(glue.includes('navigator.share')&&glue.includes('navigator.clipboard.writeText'),'share with a copy fallback');
   assert(glue.includes('function stRender(to){const y=to===undefined?scrollY:to;render();scrollTo(0,y)}')&&glue.includes('game.story=story;stRender(top?0:undefined);save();'),'QA round 1: ticking a word keeps the reader where they were (no jump), only the actions that change screen go to the top; the screen is drawn BEFORE save() so the pending-sync strip does not push it down');
   assert(glue.includes("confirm('למחוק את הסיפור? אי אפשר לשחזר אותו.')"));
-  assert(glue.includes("fireWinner({name:`${saved.total} מילים`,caption:'כל הכבוד, כולם!',big:true,times:WINNER_REPEATS})"),'the shared celebration, no winner');
+  assert(glue.includes("fireWinner({name:wordsCount(saved.total),caption:'כל הכבוד, כולם!',big:true,times:WINNER_REPEATS})"),'the shared celebration, no winner');
   assert(glue.includes("addEventListener('change',event=>{if(event.target.closest?.('[data-st-input]'))save()})"),'the typed text is saved when the field loses focus');
   for(const selector of ['.st-chip','.st-num','.st-tick','.st-celebrate','.st-saved-row','.st-swapbtn','.st-text','.st-pool'])assert(css.includes(selector),selector);
   for(const file of ['src/story.js','src/story-view.js','netlify/functions/_shared/story-words.mjs'])assert(pkg.scripts.check.includes(`node --check ${file}`),file);
@@ -474,6 +474,12 @@ test('S10 (QA round 3): "יחד עד עכשיו" says "מילה אחת" on the t
   const next=finishTurn(confirmTicks(toggleTick(finishTurn(start()),0),poolStory(),ids));assert(next);
   assert(app.includes("function keepPageHeight(){")&&app.includes("heldPage!==")&&app.includes("removeProperty('min-height')"),'the height is held and let go when the screen changes');
   for(const toggle of ["item.purchased=event.target.checked;keepPageHeight();save();render()","item.done=event.target.checked;keepPageHeight();save();render()","task.done=event.target.checked;keepPageHeight();save();render()"])assert(app.includes(toggle),toggle);
+});
+
+test('S11 (QA round 4): the celebration popup at the end of a story says "מילה אחת" for one word, not "1 מילים"',()=>{
+  assert(app.includes("fireWinner({name:wordsCount(saved.total),caption:'כל הכבוד, כולם!'"),'the popup uses the singular rule');
+  assert(!app.includes('${saved.total} מילים'),'no raw count with "מילים" left in the app');
+  assert.equal(wordsCount(1),'מילה אחת');assert.equal(wordsCount(22),'22 מילים');
 });
 
 test('the version stays 0.9.7-compatible and the suite is registered',()=>{
