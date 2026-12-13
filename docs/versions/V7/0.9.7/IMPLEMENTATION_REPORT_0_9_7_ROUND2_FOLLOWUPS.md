@@ -1,4 +1,4 @@
-# Beta 0.9.7 — round 2 response (build `0.9.7-4ec38a25`, qa only)
+# Beta 0.9.7 — round 2 response (build `0.9.7-b0004bd7`, qa only)
 
 Round 2 results: `QA_RESULTS_0_9_7_ROUND2_V1.md` (tested on `0.9.7-db19b598`): everything PASS except finding 1.
 
@@ -11,6 +11,9 @@ On a saved story's page a **pencil icon sits beside the title** ("סיפור ב�
 - Offline, the "אופליין — …" strip stays as before, in the page, with the number of changes waiting.
 - Measured on the live build: the tick step's confirm button stayed at the same position on every tick/untick and the strip never appeared; going offline shows the strip, back online clears it.
 - App-wide: packing, tasks, shopping, Trivia, Bingo and every other save no longer touch the layout.
+
+## PO request — earlier stories folded by default
+"סיפורים קודמים (N)" on the story game page is a heading with a chevron, **folded by default** (the count shows, no rows); tapping it unfolds the list, tapping again folds it. It stays open while moving in and out of a story, and starts folded again after a reload. With no stories there is nothing to fold: the heading and the "עוד אין סיפורים שמורים…" line show as before. Verified live with two stories.
 
 ## Unchanged / still open
 - Missing-story report (A11): not reproduced, waiting for QA's details (see round 1 follow-ups). In round 2 the story was saved and listed (R2-3), no loss seen.
