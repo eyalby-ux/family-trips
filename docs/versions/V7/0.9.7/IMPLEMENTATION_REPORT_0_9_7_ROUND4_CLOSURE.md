@@ -16,5 +16,5 @@ PASS: build id, turn order after removing and adding players (including the wait
 - Games-list label: PO decision, left as it is (the label stays inside each game).
 
 ## State
-- 0.9.7 on qa: `0.9.7-27769bd3`, all gates green, pushed to `origin/version/V7`. Not promoted to Production; promotion is the PO's call.
+- 0.9.7 on qa: `0.9.7-27769bd3`, all gates green. Not promoted to Production; promotion is the PO's call.
 - Test data on QA Test Trip: six saved stories, five players selected, no game in progress. (While checking finding 1 I resumed and then ended and deleted the story game that was still open on QA Test Trip; it was test data.)
