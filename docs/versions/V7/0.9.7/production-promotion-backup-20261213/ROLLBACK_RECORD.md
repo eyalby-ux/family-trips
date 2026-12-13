@@ -28,4 +28,4 @@ Then confirm via a fresh fetch of `https://familytripz.netlify.app/` that `build
 ## Known, carried
 - Not tested by QA: A4b (no word returns in the same game; unit-tested, no 10+ turn live game), B1 (48 things per place) and B8 (cap of 10 saved boards) on a device, the Bingo flows beyond photos. Games-list label: left as it is by PO decision (the label stays inside each game).
 - The saved-story loss reported once on QA Test Trip in round 1 was never reproduced; if a story goes missing in Production, note: offline or not, second device, any sync message, trip name.
-- The word count in the QA story round-1 finding, the older QA data on the QA trips, and the AI word list quality (a small model) are unchanged and not release blockers.
+- The words of the story come from a small AI model and can be uneven; the trip pool is built once per trip and can be rebuilt (counts as one of the 10 daily AI games).
