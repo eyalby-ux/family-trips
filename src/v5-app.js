@@ -2981,7 +2981,8 @@ function nav(){
 // gone as soon as sync succeeds (no separate success message).
 function syncBanner(){
   const strip=syncStripText({online:navigator.onLine,pending:pendingSyncCount});
-  return strip?`<div class="offline" role="status">${tabler(strip.icon)}<span>${strip.text}</span></div>`:'';
+  // 0.9.7: the short-lived "שינוי ממתין לסנכרון" strip (online, a write in flight) floats over the top instead of pushing the page down 36px and back -- every tick, check or toggle in the app made the screen jump. The offline strip stays in the page.
+  return strip?`<div class="offline${navigator.onLine?' pending':''}" role="status">${tabler(strip.icon)}<span>${strip.text}</span></div>`:'';
 }
 function render(){
   // 0.7.3 (DESIGN_V1.md §0.2/§2.3): flush exactly one buffered remote update, if any, the moment

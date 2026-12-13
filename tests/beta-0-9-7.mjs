@@ -416,6 +416,12 @@ test('S7: the story is wired into the app -- the game page, every action, the po
   assert(!/Math\.random\(\)/.test(read('../src/story.js').replace(/random=Math\.random/g,'')),'every draw goes through an injectable random');
 });
 
+test('S8: the "waiting to sync" strip never pushes the page down -- online it floats, offline it stays in the page (a tick, check or toggle anywhere no longer makes the screen jump)',()=>{
+  assert(app.includes("<div class=\"offline${navigator.onLine?' pending':''}\" role=\"status\">"),'the strip knows it is the transient one');
+  assert(/\.offline\.pending\{[^}]*position:fixed[^}]*top:0[^}]*z-index:75/.test(css),'and floats over the top');
+  assert(/\.offline\{display:flex/.test(css)&&!/\.offline\{[^}]*position:fixed/.test(css),'the offline strip keeps its place in the page');
+});
+
 // ======================= suite =======================
 test('the version stays 0.9.7-compatible and the suite is registered',()=>{
   assert.equal(pkg.version,'0.9.7');assert(pkg.scripts.test.includes('node tests/beta-0-9-7.mjs'));
