@@ -453,6 +453,8 @@ test('S9 (QA round 2, finding 1): the title editor is wired -- a pencil opens th
 test('S9b (PO): the players of the story are the ones picked for the game -- the shared setup screen, minimum one, none picked = everybody active',()=>{
   assert(app.includes('const stActiveIds=()=>gamePlayers(state.participants,stGame()?.playerIds).map(person=>person.id);'),'every deal uses the picked players');
   assert(app.includes('game.id===STORY_ID?`${picked} משתתפים — כל אחד בתורו, הסדר נקבע בהגרלה`'),'the setup screen says what it is for');
+  assert(app.includes('newStorySession({story,participants:state.participants.filter(person=>chosen.includes(person.id))})'),'a new story draws its order from the picked players only');
+  const some=newStorySession({story:poolStory(),participants:people.slice(0,2),random:seeded(3),now:NOW});assert.deepEqual(some.order.slice().sort(),people.slice(0,2).map(person=>person.id).sort(),'two players picked: two in the order');
   assert(app.includes("const gameSetupMin=game=>game.id===PANTOMIME_ID?2:game.id===GUESS_MOMENTS_ID?MIN_PLAYERS:1;"),'one player is enough, as before');
 });
 

@@ -1165,7 +1165,8 @@ async function stStart(){
     if(!built){render();return}
     story=setPool(stData(stGame()),built);
   }
-  const session=newStorySession({story,participants:state.participants});
+  // only the players picked for this game are drawn into the order (and listed on the saved story)
+  const chosen=stActiveIds(),session=newStorySession({story,participants:state.participants.filter(person=>chosen.includes(person.id))});
   if(!session){notify('לא ניתן להתחיל סיפור. בדקו שיש משתתפים פעילים ומאגר מילים.',3500);render();return}
   stResetScreen();gamePlaying=game.id;game.started=true;
   stCommit({...story,session},{top:true});
