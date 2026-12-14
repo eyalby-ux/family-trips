@@ -174,14 +174,14 @@ test('frames 3 and 4: the word screen and the imposter\'s hint screen have the S
   assert.equal(structure(privateScreen(ctx(asWord),who,'peek')),structure(privateScreen(ctx(asHint),who,'peek')),'and the same when peeking');
   assert(css.includes('.im-secret{')&&css.includes('min-height:210px')&&!/\.im-secret\.hint|\.im-private\.imposter|\.im-secret\[/.test(css),'one style for both: nothing in the CSS tells them apart');
 });
-test('frame 5: the word round -- whose turn, the lap, the order the app drew with "עכשיו", "הצצה למילה שלי", "הבא", "מוכנים? גלו מי המתחזה"; "הצצה" asks for the name first',()=>{
+test('frame 5: the word round (minimal, no scrolling) -- only who speaks now and who is next, the lap, "הצצה למילה שלי", "הבא", "מוכנים? גלו מי המתחזה"; "הצצה" asks for the name first',()=>{
   const session={...play().session,phase:'round',turn:5},data=withSession(session),now=firstNameOf(session,currentSpeaker(session),people),next=firstNameOf(session,nextSpeaker(session),people);
   const html=roundScreen(ctx(data,{},{playing:true}));
-  for(const text of [`התור של ${now}`,'סבב 2 מתוך 3 · אומרים מילה בקול','התור לומר מילה',`ואחר כך: ${next}`,'סדר האמירה (האפליקציה בחרה)',`${now} · עכשיו`,'האפליקציה מגרילה את הסדר בכל משחק, וכל אחד יכול להתחיל, גם המתחזה. אותו סדר חוזר בכל סבב. אחרי המילה האחרונה של סבב 3 עוברים לגילוי. המילים נאמרות בקול, האפליקציה לא שומרת אותן.','הצצה למילה שלי',`הבא: ${next}`,'מוכנים? גלו מי המתחזה'])assert(html.includes(text),text);
-  assert.equal((html.match(/<li/g)||[]).length,4,'the whole order, numbered');assert(html.includes('class="now"'));
+  for(const text of ['<small>התור של</small>',`<b>${now}</b>`,'סבב 2 מתוך 3',`ואחר כך: ${next}`,'הצצה למילה שלי',`הבא: ${next}`,'מוכנים? גלו מי המתחזה'])assert(html.includes(text),text);
+  assert(!html.includes('<li')&&!html.includes('im-order')&&!html.includes('סדר האמירה')&&!html.includes('st-hint')&&!html.includes('<h3'),'no order list, no instructions: only the current and the next player');
   assert(html.includes('data-action="im-peek"')&&html.includes('data-action="im-next"')&&html.includes('data-action="im-reveal"'));
   const last=roundScreen(ctx(withSession({...session,turn:11}),{},{playing:true}));assert(last.includes('זו המילה האחרונה')&&!last.includes('ואחר כך'),'the last word goes to the reveal');
-  const free=roundScreen(ctx(withSession({...session,laps:UNLIMITED}),{},{playing:true}));assert(free.includes('סבב 2 · אומרים מילה בקול')&&free.includes('הסבבים נמשכים עד שמוכנים לגלות.')&&!free.includes('מתוך'));
+  const free=roundScreen(ctx(withSession({...session,laps:UNLIMITED}),{},{playing:true}));assert(free.includes('>סבב 2<')&&!free.includes('מתוך'));
   const pick=peekPicker(ctx(data,{peek:'pick'},{playing:true}));assert.equal((pick.match(/data-action="im-peek-who"/g)||[]).length,4);assert(pick.includes('מי מציץ?')&&pick.includes('data-action="im-peek-cancel"'));
   const seen=imposterScreen(ctx(data,{peek:session.imposterId},{playing:true}));assert(seen.includes('class="im-secret"')&&seen.includes(session.hint)&&!seen.includes(session.word),'peeking shows the same private screen: the imposter sees the hint');
 });

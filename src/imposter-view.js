@@ -5,7 +5,7 @@ import {IMPOSTER_MIN_PLAYERS,LAPS_CHOICES,UNLIMITED,afterText,currentSpeaker,fir
 
 export const GAME_TITLE='המתחזה';
 const DESCRIPTION='כולם מקבלים מילה מהטיול, חוץ ממתחזה אחד שמקבל רק רמז. כל אחד בתורו אומר מילה שקשורה למילה. מי המתחזה?';
-const HOW_TO=['מעבירים את הטלפון. כל אחד מסתכל לבד על המילה שלו.','בתורו, כל אחד אומר בקול מילה שקשורה למילה.','בסוף מצביעים יחד על החשוד ומגלים מי המתחזה.'];
+const HOW_TO=['מעבירים את הטלפון. כל אחד מסתכל לבד על המילה שלו.','בתורו, כל אחד אומר בקול מילה שקשורה למילה.','סדר המשחק נקבע אקראית ע"י האפליקציה ונשאר קבוע בכל הסבבים; אחרי המילה האחרונה עוברים לגילוי','בסוף מצביעים יחד על החשוד ומגלים מי המתחזה.'];
 const head=(tabler)=>`${tabler('users')} ${GAME_TITLE}`;
 
 // frame 1: the game page
@@ -59,9 +59,8 @@ export function peekPicker(c){
 // frame 5: the word round
 export function roundScreen(c){
   const {esc,tabler,top,data,participants}=c,session=data.session,now=currentSpeaker(session),last=isLastWord(session);
-  const order=session.order.map((id,index)=>`<li${id===now?' class="now"':''}>${index+1} · ${esc(firstNameOf(session,id,participants))}${id===now?' · עכשיו':''}</li>`).join('');
-  const endText=session.laps===UNLIMITED?'הסבבים נמשכים עד שמוכנים לגלות.':`אחרי המילה האחרונה של סבב ${session.laps} עוברים לגילוי.`;
-  return `<section class="card im-round">${top(head(tabler),'im-leave')}<div class="st-turn-head"><h2>התור של ${esc(firstNameOf(session,now,participants))}</h2><p>${esc(lapLabel(session))} · אומרים מילה בקול</p></div><p class="im-now"><small>התור לומר מילה</small><b>${esc(firstNameOf(session,now,participants))}</b>${last?'<span>זו המילה האחרונה</span>':`<span>ואחר כך: ${esc(firstNameOf(session,nextSpeaker(session),participants))}</span>`}</p><div class="st-section"><h3>סדר האמירה (האפליקציה בחרה)</h3><ol class="im-order">${order}</ol></div><p class="st-hint">האפליקציה מגרילה את הסדר בכל משחק, וכל אחד יכול להתחיל, גם המתחזה. אותו סדר חוזר בכל סבב. ${esc(endText)} המילים נאמרות בקול, האפליקציה לא שומרת אותן.</p><button class="btn ghost" type="button" data-action="im-peek">הצצה למילה שלי</button><button class="btn game-primary st-go" type="button" data-action="im-next">${last?'זו המילה האחרונה, לגילוי':`הבא: ${esc(firstNameOf(session,nextSpeaker(session),participants))}`}</button><button class="st-link" type="button" data-action="im-reveal">מוכנים? גלו מי המתחזה</button></section>`;
+  // minimal on purpose (fits a phone without scrolling): only who speaks now and who is next; the order and the rules live on the game page
+  return `<section class="card im-round">${top(head(tabler),'im-leave')}<p class="im-lap">${esc(lapLabel(session))}</p><p class="im-now"><small>התור של</small><b>${esc(firstNameOf(session,now,participants))}</b>${last?'<span>זו המילה האחרונה</span>':`<span>ואחר כך: ${esc(firstNameOf(session,nextSpeaker(session),participants))}</span>`}</p><button class="btn ghost" type="button" data-action="im-peek">הצצה למילה שלי</button><button class="btn game-primary st-go" type="button" data-action="im-next">${last?'זו המילה האחרונה, לגילוי':`הבא: ${esc(firstNameOf(session,nextSpeaker(session),participants))}`}</button><button class="st-link" type="button" data-action="im-reveal">מוכנים? גלו מי המתחזה</button></section>`;
 }
 
 const facts=(esc,session,participants)=>`<dl class="im-facts"><div><dt>המתחזה</dt><dd>${esc(firstNameOf(session,session.imposterId,participants))}</dd></div><div><dt>המילה</dt><dd>${esc(session.word)}</dd></div><div><dt>הרמז</dt><dd>${esc(session.hint)}</dd></div></dl>`;
