@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Smart Packing List — HMI (v1, draft, not yet approved)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#123F42; --bg:#FCFAF7; --surface:#FFFFFF; --muted:#726B66; --border:#E7E1DA;
+    --accent-soft:#F9ECE7; --teal-soft:#E8F3F1; --accent:#C86442; --success:#2E7D52;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:#EDEAE4;font-family:'Heebo',Arial,sans-serif;color:var(--ink)}
+  h1{font-size:22px;margin:0 0 6px}
+  .intro{max-width:900px;color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:36px}
+  .gallery{display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start}
+  figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+  figcaption{font-weight:700;font-size:14px;color:var(--ink)}
+  .phone{
+    width:390px;height:780px;background:var(--bg);border-radius:30px;overflow:hidden;
+    box-shadow:0 14px 34px rgba(18,63,66,.18);display:flex;flex-direction:column;position:relative;
+  }
+  .scroll{flex:1;overflow:auto;padding:18px 18px 10px;display:flex;flex-direction:column;gap:14px}
+  .page-head{display:flex;align-items:center;justify-content:space-between}
+  .page-head h2{margin:0;font-size:21px;font-weight:700}
+  .btn-ghost{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600}
+  .ai-card{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border-radius:14px;padding:14px}
+  .ai-card.disabled{background:var(--surface);border:1.5px dashed var(--border);opacity:.75}
+  .ai-icon{flex-shrink:0;width:38px;height:38px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .ai-card.disabled .ai-icon{background:#F0ECE6}
+  .ai-text{flex:1;display:flex;flex-direction:column;gap:2px}
+  .ai-text b{font-size:14.5px}
+  .ai-text small{font-size:12px;color:var(--muted)}
+  .carousel{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+  .pill{flex-shrink:0;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:13px;color:var(--muted)}
+  .pill.on{background:var(--teal-soft);border-color:var(--ink);color:var(--ink);font-weight:600}
+  .cat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .cat-head{display:flex;align-items:center;justify-content:space-between}
+  .cat-head h3{margin:0;font-size:15px;font-weight:700}
+  .badge{font-size:12px;color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 9px}
+  .progress{height:5px;border-radius:999px;background:#F0ECE6;overflow:hidden}
+  .progress span{display:block;height:100%;background:var(--success)}
+  .row{display:flex;align-items:center;gap:10px;padding:8px 2px}
+  .row input{width:18px;height:18px;flex-shrink:0;accent-color:var(--ink)}
+  .row .name{font-size:14px;flex:1}
+  .row .name.done{color:var(--muted);text-decoration:line-through}
+  .sparkle{font-size:12px;flex-shrink:0}
+  .chip{font-size:11px;color:var(--muted);background:var(--teal-soft);border-radius:999px;padding:2px 9px;flex-shrink:0}
+  .note{font-size:11.5px;color:var(--muted)}
+  nav.bottom{flex-shrink:0;height:58px;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-around}
+  .navitem{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10.5px}
+  .navitem.on{color:var(--ink);font-weight:600}
+  .navitem .ico{font-size:17px}
+  .navplus{width:40px;height:40px;border-radius:999px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .topbar{height:52px;flex-shrink:0;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;font-size:15.5px}
+  .topbar .back{font-size:18px}
+  .sub{padding:14px 18px 4px;display:flex;flex-direction:column;gap:4px}
+  .sub .hint{font-size:12.5px;color:var(--muted)}
+  .sub .quota{font-size:11px;color:var(--muted)}
+  .suggestion{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .suggestion.editing{border:1.5px solid var(--success)}
+  .sg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .sg-text{display:flex;flex-direction:column;gap:4px;flex:1}
+  .sg-text .title{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700}
+  .sg-text .reason{font-size:11.5px;color:var(--muted)}
+  .cat-tag{flex-shrink:0;font-size:11px;color:var(--muted);background:var(--accent-soft);border-radius:999px;padding:3px 9px}
+  select.field,input.field{width:100%;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font-size:13px;color:var(--ink);padding:0 10px;font-family:inherit}
+  .checkrow{display:flex;flex-wrap:wrap;gap:8px}
+  .checkpill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--ink);background:var(--teal-soft);font-size:12.5px}
+  .checkpill input{width:14px;height:14px;accent-color:var(--ink)}
+  .sg-actions{display:flex;gap:8px}
+  .btn-approve{flex:1;min-height:38px;border-radius:9px;border:none;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600}
+  .icon-btn{width:38px;height:38px;flex-shrink:0;border-radius:9px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .bulk{padding:12px 18px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border)}
+  .bulk .btn-outline{min-height:44px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-weight:600;font-size:13.5px}
+  .bulk .link{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;color:var(--muted);font-weight:600;font-size:13px}
+  .loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 40px;text-align:center}
+  .loading .spark{font-size:40px;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
+  .loading b{font-size:15px}
+  .loading .sub-note{font-size:12.5px;color:var(--muted)}
+  .loading .dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 2px;animation:dot 1.2s infinite}
+  .loading .dots span:nth-child(2){animation-delay:.2s}
+  .loading .dots span:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 36px;text-align:center}
+  .empty .icon{font-size:40px}
+  .empty b{font-size:15px}
+  .empty .sub-note{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<h1>Smart Packing List — HMI (v1, draft, not yet approved)</h1>
+<p class="intro">
+  First dev-facing mockup round for <code>0.9.6</code>, built straight from
+  <code>FAMILY_TRIPS_SMART_PACKING_LIST_SCOPE_V1.md</code> (<code>V3</code>) and the matching Design-canvas
+  round the Product Owner already reviewed and corrected twice. Eight frames: the Packing page gated before a
+  destination exists, the same page once AI suggestions have been approved into it, the participant carousel
+  actually filtering those suggestions, the generating/loading state, the review-and-approve screen showing
+  all three suggestion scopes at once, that same screen with one suggestion mid-edit, and the two outcomes
+  a later round added: the model returning nothing new to suggest, and the generation call failing outright.
+  Every open item from the scope document's own "Still open" list is now resolved (design-canvas round,
+  accepted 2026-11-23) — Frames E/F's bulk-approve button reflects that round's one refinement (a live count
+  on the button) directly.
+</p>
+
+<div class="gallery">
+
+<!-- ============ FRAME A: Packing — gated, no destination yet ============ -->
+<figure>
+  <div class="phone">
+    <div class="scroll">
+      <div class="page-head"><h2>אריזה</h2><button class="btn-ghost">➕ קטגוריה</button></div>
+      <div class="ai-card disabled">
+        <span class="ai-icon">✨</span>
+        <span class="ai-text"><b>הצעות ציוד מבוססות AI</b><small>הוסיפו יעד לטיול כדי לקבל הצעות</small></span>
+      </div>
+      <div class="carousel">
+        <span class="pill on">משותף</span><span class="pill">אייל</span><span class="pill">דנה</span>
+        <span class="pill">יוסי</span><span class="pill">נועה</span>
+      </div>
+      <div class="cat">
+        <div class="cat-head"><h3>מסמכים וכסף</h3><span class="badge">1/3</span></div>
+        <div class="progress"><span style="width:33%"></span></div>
+        <label class="row"><input type="checkbox" checked><span class="name done">דרכונים</span></label>
+        <label class="row"><input type="checkbox"><span class="name">ביטוח נסיעות</span></label>
+        <label class="row"><input type="checkbox"><span class="name">כרטיסי אשראי</span></label>
+      </div>
+    </div>
+    <nav class="bottom">
+      <span class="navitem"><span class="ico">📅</span>היום</span>
+      <span class="navitem"><span class="ico">🕑</span>ציר הזמן</span>
+      <span class="navplus">➕</span>
+      <span class="navitem"><span class="ico">🗂️</span>מרכז הטיול</span>
+      <span class="navitem on"><span class="ico">🎒</span>אריזה</span>
+    </nav>
+  </div>
+  <figcaption>Frame A — אריזה, לפני הוספת יעד (שער חסום)</figcaption>
+</figure>
+
+<!-- ============ FRAME B: Packing — enabled, with approved AI suggestions ============ -->
+<figure>
+  <div class="phone">
+    <div class="scroll">
+      <div class="page-head"><h2>אריזה</h2><button class="btn-ghost">➕ קטגוריה</button></div>
+      <div class="ai-card">
+        <span class="ai-icon">✨</span>
+        <span class="ai-text"><b>הצעות ציוד מבוססות AI</b><small>מותאם ליעד, לתאריכים, למשתתפים ולתוכנית הטיול</small></span>
+      </div>
+      <div class="carousel">
+        <span class="pill on">משותף</span><span class="pill">אייל</span><span class="pill">דנה</span>
+        <span class="pill">יוסי</span><span class="pill">נועה</span>
+      </div>
+      <div class="cat">
+        <div class="cat-head"><h3>מסמכים וכסף</h3><span class="badge">1/3</span></div>
+        <div class="progress"><span style="width:33%"></span></div>
+        <label class="row"><input type="checkbox" checked><span class="name done">דרכונים</span></label>
+        <label class="row"><input type="checkbox"><span class="name">ביטוח נסיעות</span></label>
+        <label class="row"><input type="checkbox"><span class="name">כרטיסי אשראי</span></label>
+      </div>
+      <div class="cat">
+        <div class="cat-head"><h3>לבוש</h3><span class="badge">0/3</span></div>
+        <div class="progress"><span style="width:0%"></span></div>
+        <span class="note">מוצג כעת: תצוגת "משותף" — פריטים אישיים (כמו בגד ים) מוצגים רק בתצוגה של כל משתתף, ראו Frame C</span>
+        <label class="row"><input type="checkbox"><span class="sparkle">✨</span><span class="name">מעיל קל לערב</span></label>
+        <label class="row"><input type="checkbox"><span class="sparkle">✨</span><span class="name">נעלי הליכה</span></label>
+        <label class="row"><input type="checkbox"><span class="name">כובע</span></label>
+      </div>
+      <div class="cat">
+        <div class="cat-head"><h3>ציוד אלקטרוני</h3><span class="badge">0/1</span></div>
+        <div class="progress"><span style="width:0%"></span></div>
+        <label class="row"><input type="checkbox"><span class="name">מטען נייד</span></label>
+      </div>
+    </div>
+    <nav class="bottom">
+      <span class="navitem"><span class="ico">📅</span>היום</span>
+      <span class="navitem"><span class="ico">🕑</span>ציר הזמן</span>
+      <span class="navplus">➕</span>
+      <span class="navitem"><span class="ico">🗂️</span>מרכז הטיול</span>
+      <span class="navitem on"><span class="ico">🎒</span>אריזה</span>
+    </nav>
+  </div>
+  <figcaption>Frame B — אריזה, לאחר אישור הצעות AI (תצוגת "משותף")</figcaption>
+</figure>
+
+<!-- ============ FRAME C: Packing — participant-filtered view (the carousel fix) ============ -->
+<figure>
+  <div class="phone">
+    <div class="scroll">
+      <div class="page-head"><h2>אריזה</h2><button class="btn-ghost">➕ קטגוריה</button></div>
+      <div class="ai-card">
+        <span class="ai-icon">✨</span>
+        <span class="ai-text"><b>הצעות ציוד מבוססות AI</b><small>מותאם ליעד, לתאריכים, למשתתפים ולתוכנית הטיול</small></span>
+      </div>
+      <div class="carousel">
+        <span class="pill">משותף</span><span class="pill on">אייל</span><span class="pill">דנה</span>
+        <span class="pill">יוסי</span><span class="pill">נועה</span>
+      </div>
+      <div class="cat">
+        <div class="cat-head"><h3>מסמכים וכסף</h3><span class="badge">1/3</span></div>
+        <div class="progress"><span style="width:33%"></span></div>
+        <label class="row"><input type="checkbox" checked><span class="name done">דרכונים</span></label>
+        <label class="row"><input type="checkbox"><span class="name">ביטוח נסיעות</span></label>
+        <label class="row"><input type="checkbox"><span class="name">כרטיסי אשראי</span></label>
+      </div>
+      <div class="cat">
+        <div class="cat-head"><h3>לבוש</h3><span class="badge">0/4</span></div>
+        <div class="progress"><span style="width:0%"></span></div>
+        <span class="note">אותה קטגוריה כמו ב-Frame B, אבל בתצוגת "אייל": מצטרף פריט אישי אחד (בגד ים) לפריטים המשותפים</span>
+        <label class="row"><input type="checkbox"><span class="sparkle">✨</span><span class="name">בגד ים</span><span class="chip">אייל</span></label>
+        <label class="row"><input type="checkbox"><span class="sparkle">✨</span><span class="name">מעיל קל לערב</span></label>
+        <label class="row"><input type="checkbox"><span class="sparkle">✨</span><span class="name">נעלי הליכה</span></label>
+        <label class="row"><input type="checkbox"><span class="name">כובע</span></label>
+      </div>
+      <div class="cat">
+        <div class="cat-head"><h3>ציוד אלקטרוני</h3><span class="badge">0/1</span></div>
+        <div class="progress"><span style="width:0%"></span></div>
+        <label class="row"><input type="checkbox"><span class="name">מטען נייד</span></label>
+      </div>
+    </div>
+    <nav class="bottom">
+      <span class="navitem"><span class="ico">📅</span>היום</span>
+      <span class="navitem"><span class="ico">🕑</span>ציר הזמן</span>
+      <span class="navplus">➕</span>
+      <span class="navitem"><span class="ico">🗂️</span>מרכז הטיול</span>
+      <span class="navitem on"><span class="ico">🎒</span>אריזה</span>
+    </nav>
+  </div>
+  <figcaption>Frame C — אריזה, תצוגת משתתף יחיד (אייל) — הקרוסלה מסננת בפועל</figcaption>
+</figure>
+
+<!-- ============ FRAME D: Generating suggestions (loading state) ============ -->
+<figure>
+  <div class="phone">
+    <div class="topbar"><span class="back">→</span><span>הצעות ציוד</span></div>
+    <div class="loading">
+      <span class="spark">✨</span>
+      <b>מכינים הצעות ציוד…</b>
+      <span class="sub-note">מתבסס על היעד, התאריכים, המשתתפים והפעילויות בתוכנית הטיול. זה יכול לקחת כמה שניות.</span>
+      <span class="dots"><span></span><span></span><span></span></span>
+    </div>
+  </div>
+  <figcaption>Frame D — מצב טעינה בזמן קריאת ה-AI</figcaption>
+</figure>
+
+<!-- ============ FRAME E: Review screen — all three suggestion scopes ============ -->
+<figure>
+  <div class="phone">
+    <div class="topbar"><span class="back">→</span><span>הצעות ציוד</span></div>
+    <div class="sub">
+      <span class="hint">מבוסס על היעד, התאריכים, המשתתפים והפעילויות בתוכנית הטיול</span>
+      <span class="quota">שימוש בקריאת AI אחת מתוך המכסה היומית המשותפת · שום דבר לא נוסף לרשימה בלי אישור</span>
+    </div>
+    <div class="scroll">
+      <div class="suggestion">
+        <div class="sg-top">
+          <div class="sg-text"><span class="title">✨ בגד ים</span><span class="reason">יש לכם יום חוף מתוכנן ביום 4 · פריט אישי, מתווסף בנפרד לכל אחד</span></div>
+          <span class="cat-tag">לבוש</span>
+        </div>
+        <div class="checkrow">
+          <label class="checkpill"><input type="checkbox" checked>אייל</label>
+          <label class="checkpill"><input type="checkbox" checked>דנה</label>
+          <label class="checkpill"><input type="checkbox" checked>יוסי</label>
+          <label class="checkpill"><input type="checkbox" checked>נועה</label>
+        </div>
+        <div class="sg-actions">
+          <button class="btn-approve">הוספה ל-4 משתתפים</button>
+          <button class="icon-btn">✏️</button>
+          <button class="icon-btn">✕</button>
+        </div>
+      </div>
+      <div class="suggestion">
+        <div class="sg-top">
+          <div class="sg-text"><span class="title">✨ משחק קלפים קטן</span><span class="reason">מתאים לערבים בבית המלון</span></div>
+          <span class="cat-tag">בילוי</span>
+        </div>
+        <select class="field"><option>משתתף: נועה (הכי צעירה)</option><option>משותף</option><option>אייל</option><option>דנה</option><option>יוסי</option></select>
+        <div class="sg-actions">
+          <button class="btn-approve">אישור</button>
+          <button class="icon-btn">✏️</button>
+          <button class="icon-btn">✕</button>
+        </div>
+      </div>
+      <div class="suggestion">
+        <div class="sg-top">
+          <div class="sg-text"><span class="title">✨ מתאם חשמל לתאילנד</span><span class="reason">ליעד הזה יש שקעים מסוג אחר</span></div>
+          <span class="cat-tag">ציוד אלקטרוני</span>
+        </div>
+        <div class="sg-actions">
+          <button class="btn-approve">אישור</button>
+          <button class="icon-btn">✏️</button>
+          <button class="icon-btn">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="bulk">
+      <button class="btn-outline">✓ אישור הכול (3)</button>
+      <span class="link">סיום — חזרה לרשימת האריזה</span>
+    </div>
+  </div>
+  <figcaption>Frame E — סקירת הצעות: each (בגד ים) · one (קלפים) · shared (מתאם חשמל)</figcaption>
+</figure>
+
+<!-- ============ FRAME F: Review screen — one suggestion mid-edit ============ -->
+<figure>
+  <div class="phone">
+    <div class="topbar"><span class="back">→</span><span>הצעות ציוד</span></div>
+    <div class="sub">
+      <span class="hint">מבוסס על היעד, התאריכים, המשתתפים והפעילויות בתוכנית הטיול</span>
+      <span class="quota">שימוש בקריאת AI אחת מתוך המכסה היומית המשותפת · שום דבר לא נוסף לרשימה בלי אישור</span>
+    </div>
+    <div class="scroll">
+      <div class="suggestion editing">
+        <div class="sg-top">
+          <div class="sg-text"><span class="title" style="color:var(--success)">✨ בעריכה</span></div>
+        </div>
+        <input class="field" type="text" value="משחק קלפים קטן" style="border-color:var(--success);height:38px">
+        <div style="display:flex;gap:8px">
+          <select class="field" style="flex:1"><option>בילוי</option><option>לבוש</option><option>ציוד אלקטרוני</option></select>
+          <select class="field" style="flex:1"><option>נועה</option><option>משותף</option><option>אייל</option><option>דנה</option></select>
+        </div>
+        <button class="btn-approve" style="align-self:flex-start;flex:none;padding:0 16px">שמירה</button>
+      </div>
+      <div class="suggestion">
+        <div class="sg-top">
+          <div class="sg-text"><span class="title">✨ מתאם חשמל לתאילנד</span><span class="reason">ליעד הזה יש שקעים מסוג אחר</span></div>
+          <span class="cat-tag">ציוד אלקטרוני</span>
+        </div>
+        <div class="sg-actions">
+          <button class="btn-approve">אישור</button>
+          <button class="icon-btn">✏️</button>
+          <button class="icon-btn">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="bulk">
+      <button class="btn-outline">✓ אישור הכול (2)</button>
+      <span class="link">סיום — חזרה לרשימת האריזה</span>
+    </div>
+  </div>
+  <figcaption>Frame F — סקירת הצעות: עריכה לפני אישור</figcaption>
+</figure>
+
+<!-- ============ FRAME G: Review screen — no new suggestions ============ -->
+<figure>
+  <div class="phone">
+    <div class="topbar"><span class="back">→</span><span>הצעות ציוד</span></div>
+    <div class="empty">
+      <span class="icon" style="color:var(--success)">✅</span>
+      <b>אין הצעות חדשות כרגע</b>
+      <span class="sub-note">בדקנו מול היעד, התאריכים והמשתתפים שלכם — נראה שהרשימה כבר מכילה את מה שמתאים. אפשר לנסות שוב בהמשך התכנון, למשל אחרי שמוסיפים פעילויות או משתתפים.</span>
+      <button class="btn-outline" style="margin-top:4px">חזרה לרשימת האריזה</button>
+    </div>
+  </div>
+  <figcaption>Frame G — אין הצעות חדשות להציע (תוצאה ריקה)</figcaption>
+</figure>
+
+<!-- ============ FRAME H: Review screen — generation failed ============ -->
+<figure>
+  <div class="phone">
+    <div class="topbar"><span class="back">→</span><span>הצעות ציוד</span></div>
+    <div class="empty">
+      <span class="icon" style="color:var(--accent)">⚠️</span>
+      <b>לא הצלחנו להכין הצעות</b>
+      <span class="sub-note">קרתה תקלה זמנית וההצעות לא נוצרו. המכסה היומית שלכם לא נוצלה בניסיון הזה.</span>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="btn-approve" style="flex:none;padding:0 18px">ניסיון חזרה</button>
+        <button class="btn-outline" style="flex:none;padding:0 18px">חזרה לרשימת האריזה</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>Frame H — כשל בקריאת ה-AI (תקלה זמנית)</figcaption>
+</figure>
+
+</div>
+</body>
+</html>
