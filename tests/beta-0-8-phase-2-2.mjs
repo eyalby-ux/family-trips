@@ -94,7 +94,8 @@ test('P21-F5: in a participant\'s own view the chip starts with that participant
 });
 test('P21-F6: the chip shares the name\'s line (Packing and task rows); the name truncates before the chip wraps',()=>{
   const pack=line('function packRow(');
-  assert(pack.includes('<span class="row-line"><b>${esc(item.name)}</b>${label?`<span class="badge chip-participants">'),'Packing');
+  // 0.9.9: a suggested item carries the small sparkle before its name (inside the truncating name); the chip is still on the name's line
+  assert(pack.includes('<span class="row-line"><b>${item.suggested?suggestionMark(tabler):\'\'}${esc(item.name)}</b>${label?`<span class="badge chip-participants">'),'Packing');
   const task=line('function taskRow(');
   assert(task.includes('<span class="row-line"><b>${esc(task.title)}</b>${participantLabel?`<span class="badge chip-participants">')&&!task.includes("' · '+esc(participantLabel)"),'tasks: on the title line, no longer appended to the meta');
   assert.match(css,/\.row-line b\{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\}/);

@@ -278,7 +278,7 @@ test('Transport\'s price: the same "פרטים נוספים" row as an Activity\
 });
 
 test('the version is 0.9.5 and the suite is registered',()=>{
-  assert.match(pkg.version,/^0\.9\.[5678]/);
+  assert.match(pkg.version,/^0\.9\.[56789]/);
   assert(pkg.scripts.test.includes('node tests/beta-0-9-5.mjs')&&pkg.scripts.check.includes('node --check src/expenses.js'));
 });
 

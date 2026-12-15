@@ -16,15 +16,17 @@ export const generateRemindMeStart=({trip,mode,history})=>generateContent('gener
 export const generateStoryWords=({trip,items,recent})=>generateContent('generate_story_words',{trip,items,history:[],recent});
 // 0.9.8: המתחזה -- the trip's list of about 20 word-and-hint pairs in ONE call (one of the shared 10 a day); `recent` = the words of the pairs played lately, so a new list differs
 export const generateImposterPairs=({trip,items,recent})=>generateContent('generate_imposter_pairs',{trip,items,history:[],recent});
-async function generateContent(operation,{trip,items,history,mode,count,recent}){
+// 0.9.9: הצעות ציוד -- about 12 suggested packing items in ONE call (one of the shared 10 a day, given back by the server when the model fails). `extra` = the dates, the people (names and roles behind short references), the names on the packing list and the rejected suggestions.
+export const generatePackingSuggestions=({trip,items,extra})=>generateContent('generate_packing',{trip,items,history:[],extra});
+async function generateContent(operation,{trip,items,history,mode,count,recent,extra}){
   const user=auth.currentUser;
   if(!user)throw new Error('נדרשת התחברות פעילה כדי לבנות תוכן למשחק.');
   if(!navigator.onLine)throw new Error('בניית תוכן למשחק דורשת חיבור לאינטרנט. אפשר לשחק במשחק שכבר נבנה גם בלי חיבור.');
   const tripId=String(trip?.id||'').trim();if(!tripId)throw new Error('לא נמצא טיול פעיל.');
   const token=await user.getIdToken();
-  const response=await fetch(ENDPOINT,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({operation,tripId,...tripContextForGames(trip,items),history:history||[],...(mode?{mode}:{}),...(recent?{recent}:{}),...(count?{count}:{})})});
+  const response=await fetch(ENDPOINT,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({operation,tripId,...tripContextForGames(trip,items),history:history||[],...(mode?{mode}:{}),...(recent?{recent}:{}),...(count?{count}:{}),...(extra||{})})});
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload.error==='no_destination'?'הוסיפו יעד לטיול כדי לבנות את המשחק.':resolveSmartImportErrorMessage(payload.error,response.status,'הבנייה נכשלה. נסו שוב בעוד רגע.'));
+  if(!response.ok)throw Object.assign(new Error(payload.error==='no_destination'?'הוסיפו יעד לטיול כדי לבנות את המשחק.':resolveSmartImportErrorMessage(payload.error,response.status,'הבנייה נכשלה. נסו שוב בעוד רגע.')),{code:payload.error||''});
   return payload;
 }
 

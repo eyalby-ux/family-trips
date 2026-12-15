@@ -114,7 +114,7 @@ function test_0_7_7_1_purchased_items_move_to_a_collapsed_by_default_section(){
   assert(body.includes('state.shoppingPurchasedCollapsed'));
   assert(body.includes('<details'));
   assert(operationalData.includes('state.shoppingPurchasedCollapsed=state.shoppingPurchasedCollapsed!==false;'));
-  assert(operationalData.includes("TRIP_TOP_LEVEL_FIELDS=['timelineCursor','packedCollapsed','packingCollapsed','shoppingPurchasedCollapsed'];"));
+  assert(operationalData.includes("TRIP_TOP_LEVEL_FIELDS=['timelineCursor','packedCollapsed','packingCollapsed','shoppingPurchasedCollapsed','rejectedPackingSuggestions'];"));
 }
 
 function test_0_7_7_1_no_change_to_the_place_reference_relationship_itself(){

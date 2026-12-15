@@ -188,7 +188,7 @@ test('QA finding (a real Chatrium voucher): an amount payable directly at the ho
   for(const phrase of ['directly at the hotel','3rd child payment','city or tourism tax','"booked and payable by"','usually shows NO price at all','payable_at_hotel'])assert(systemPrompt.includes(phrase),'the hotel prompt says: '+phrase);
 });
 test('the version is 0.9.5.5 and the suite is registered; no rules change',()=>{
-  assert.match(pkg.version,/^(0.9.5.5|0.9.6|0.9.7|0.9.8)/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-5.mjs'));
+  assert.match(pkg.version,/^(0.9.5.5|0.9.6|0.9.7|0.9.8|0.9.9)/);assert(pkg.scripts.test.includes('node tests/beta-0-9-5-5.mjs'));
   assert(!read('../firestore.rules').includes('paidBy')&&!read('../storage.rules').includes('price'));
 });
 

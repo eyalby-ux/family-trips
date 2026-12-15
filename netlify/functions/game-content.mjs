@@ -5,10 +5,11 @@
 import crypto from 'node:crypto';
 import OpenAI from 'openai';
 import {authorize,httpError} from './_shared/smart-import-auth.mjs';
-import {consumeDailyQuota,consumeTripCounter,readTripCounter,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
+import {consumeDailyQuota,consumeTripCounter,readTripCounter,refundDailyQuota,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
 import {ANSWER_CALLS_PER_DAY,TWENTY_ONE_OPERATIONS,gameDailyLimit,runTwentyOne} from './_shared/twenty-one.mjs';
 import {STORY_WORDS_OPERATION,runStoryWords,storyWordsSchema,storyWordsSystemPrompt} from './_shared/story-words.mjs';
 import {IMPOSTER_PAIRS_OPERATION,imposterPairsSchema,imposterPairsSystemPrompt,runImposterPairs} from './_shared/imposter-pairs.mjs';
+import {PACKING_OPERATION,packingSchema,packingSystemPrompt,runPackingSuggestions} from './_shared/packing-suggestions.mjs';
 import {REMIND_ME_MODES,cleanStartHistory,extractRemindMe,remindMeInstruction,remindMeSchema,remindMeSystemPrompt,PANTOMIME_COUNT,PANTOMIME_FIELDS,TRIVIA_COUNT,TRIVIA_FIELDS,buildPantomimeContext,buildTripContext,clampCount,cleanHistory,generateWithRepeatGuard,pantomimeAccept,pantomimeInstruction,pantomimeSchema,pantomimeSystemPrompt,triviaInstruction,triviaSchema,triviaSystemPrompt} from './_shared/game-content.mjs';
 
 const MODEL='gpt-5.6-luna';
@@ -29,6 +30,8 @@ export default async function handler(request){
     if(body.operation===STORY_WORDS_OPERATION)return await storyWords(body,user,tripId,audit,started,consumeDailyQuota);
     // 0.9.8: המתחזה -- one call builds the trip's list of word-and-hint pairs; one of the shared 10 daily calls, like Trivia and the story words
     if(body.operation===IMPOSTER_PAIRS_OPERATION)return await imposterPairs(body,user,tripId,audit,started,consumeDailyQuota);
+    // 0.9.9: הצעות ציוד -- one call returns about 12 suggested packing items; one of the shared 10 daily calls, GIVEN BACK when the model fails (the failure screen promises a failed try is not counted)
+    if(body.operation===PACKING_OPERATION)return await packingSuggestions(body,user,tripId,audit,started,consumeDailyQuota,refundDailyQuota);
     // 0.9.3: מזכיר לי's smart start is one suggestion for ONE mode (word or song) -- a single call, no deck, no dedup guard
     const remindMe=body.operation==='generate_remind_me_start';
     if(remindMe&&!REMIND_ME_MODES.includes(body.mode))throw httpError(400,'invalid_mode','mode must be word or song.');
@@ -94,6 +97,21 @@ async function imposterPairs(body,user,tripId,audit,started,consume){
     return JSON.parse(response.output_text);
   };
   const payload=await runImposterPairs({body,callModel,consumeQuota:()=>consume(user)});
+  const latencyMs=Date.now()-started;
+  await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
+  return json({...payload,latencyMs},200);
+}
+// ---- Beta 0.9.9: הצעות ציוד. The pure rules are in _shared/packing-suggestions.mjs (runPackingSuggestions); this wires the trip check, the SHARED daily quota (spent first, given back when the model fails), the model and the audit log. ----
+async function packingSuggestions(body,user,tripId,audit,started,consume,refund){
+  await registerOrVerifyTrip(tripId,user);
+  let usage={inputTokens:0,outputTokens:0};
+  const day=new Date().toISOString().slice(0,10);
+  const callModel=async text=>{
+    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:4000,input:[{role:'system',content:packingSystemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:'familytrips_packing',strict:true,schema:packingSchema}}});
+    usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
+    return JSON.parse(response.output_text);
+  };
+  const payload=await runPackingSuggestions({body,callModel,consumeQuota:()=>consume(user),refundQuota:()=>refund(user,day)});
   const latencyMs=Date.now()-started;
   await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
   return json({...payload,latencyMs},200);

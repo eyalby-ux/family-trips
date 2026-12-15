@@ -65,6 +65,8 @@ export async function registerOrVerifyTrip(tripId,user){
 // overshooting. 10 attempts is generous headroom for this app's real-world (low, personal-scale)
 // contention; exhausting it fails closed (denies the request) rather than risking an unmetered
 // request through, matching this being a cost-control boundary, not a security one.
+// the same key consumeDailyQuota writes (that function is left exactly as it was; the suite pins the two to each other)
+export const dailyQuotaKey=(user,day=new Date().toISOString().slice(0,10))=>`quota/${day}/${user.emailHash}`;
 export async function consumeDailyQuota(user){
   const limit=Math.max(1,Math.min(100,Number(Netlify.env.get('FAMILYTRIPS_SMART_IMPORT_DAILY_QUOTA')||10)));
   const day=new Date().toISOString().slice(0,10);const key=`quota/${day}/${user.emailHash}`;
@@ -78,6 +80,19 @@ export async function consumeDailyQuota(user){
   }
   throw httpError(503,'quota_check_conflict','Could not confirm Smart Import quota due to concurrent requests. Please try again.');
 }
+// Beta 0.9.9: gives ONE call back when the model failed, so a failed try is not counted (the Smart Packing List's failure screen says so). The same compare-and-swap loop as above, the store a parameter so the suite can drive it;
+// never goes below 0 and never throws (a refund that cannot be written leaves the call counted: the safe side for a cost limit).
+export async function refundCounterIn(blobStore,key){
+  for(let attempt=0;attempt<10;attempt+=1){
+    const existing=await blobStore.getWithMetadata(key,{type:'json'});
+    const current=Number(existing?.data?.count||0);
+    if(!existing||current<=0)return false;
+    const result=await blobStore.setJSON(key,{...existing.data,count:current-1,updatedAt:new Date().toISOString()},{onlyIfMatch:existing.etag});
+    if(result.modified)return true;
+  }
+  return false;
+}
+export const refundDailyQuota=(user,day)=>refundCounterIn(store(),dailyQuotaKey(user,day)).catch(()=>false);
 export async function writeAudit(record){
   const day=new Date().toISOString().slice(0,10);const attemptId=record.attemptId||crypto.randomUUID();
   await store().setJSON(`audit/${day}/${attemptId}`,{attemptId,userEmailHash:record.userEmailHash,tripHash:hash(record.tripId),sourceKind:record.sourceKind,sourceSize:Number(record.sourceSize||0),status:record.status,model:record.model||'',latencyMs:Number(record.latencyMs||0),estimatedVariableCostUsd:Number(record.estimatedVariableCostUsd||0),createdAt:new Date().toISOString()});

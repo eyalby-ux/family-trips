@@ -1332,3 +1332,23 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .im-ask{margin:6px 0 0;text-align:center;font-size:18px}.im-yesno{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .im-result .st-turn-head{text-align:center}.im-result h2{font-size:34px}.im-result.imposter h2{color:#A4442A}.im-result .st-go{flex-direction:column;gap:2px}.im-result .st-go small{display:block;font-size:12.5px;font-weight:400}
 .im-pass .im-order{flex-direction:row;flex-wrap:wrap;justify-content:center}.im-pass .im-order li{padding:6px 12px;font-size:14px}
+
+/* Beta 0.9.9: הצעות ציוד (the Smart Packing List) */
+.pk-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--border);border-radius:16px;background:var(--accent-soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.pk-entry.off{background:#fff;cursor:default}.pk-entry-text{display:flex;flex-direction:column;gap:2px;min-width:0}.pk-entry-text b{font-size:16px}.pk-entry-text small{font-size:13px;line-height:1.4;color:#5F5853}
+.pk-entry-icon{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}.pk-entry-icon .pk-spark{width:20px;height:20px;stroke:var(--accent)}.pk-entry.off .pk-entry-icon .pk-spark{stroke:#8C847E}
+.pk-spark{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pk-mark{flex:0 0 auto;display:inline-flex;align-items:center;margin-inline:0 6px;vertical-align:-1px}.pk-mark .pk-spark{width:10px;height:10px;stroke:var(--accent);stroke-width:1.4}
+.pk-notice{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--teal-soft);font-size:14px;color:#3D4F49}.pk-notice-x{flex:0 0 auto;width:44px;height:44px;border:0;background:transparent;color:inherit;cursor:pointer}.pk-notice-x .ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.pk-screen{display:flex;flex-direction:column;gap:12px}.pk-sub{margin:0;font-size:14px;line-height:1.5;color:#3D4F49}.pk-quota{margin:0;font-size:12.5px;line-height:1.5;color:#5F5853}
+.pk-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:#fff}.pk-card.editing{border:2px solid #2E7D52}
+.pk-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.pk-card-title{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:17px;min-width:0;overflow-wrap:anywhere}
+.pk-cat{flex:0 0 auto;padding:2px 10px;border-radius:999px;background:var(--accent-soft);font-size:13px;color:#7A3B22}
+.pk-reason{margin:0;font-size:13.5px;line-height:1.5;color:#5F5853}
+.pk-people{display:flex;flex-wrap:wrap;gap:0 16px}.pk-one{display:flex;align-items:center;gap:8px;font-size:14px}.pk-one select{flex:1;min-height:44px}
+.pk-card-actions{display:flex;align-items:center;gap:8px}.pk-card-actions .pk-approve{flex:1;min-height:44px}.pk-card-actions .icon-btn{flex:0 0 auto;width:44px;height:44px}
+.pk-card .field{margin-bottom:0}.pk-card .field input{min-height:44px}
+.pk-editing{align-self:flex-start;padding:2px 10px;border-radius:999px;background:#E3F1E9;color:#1F5C3B;font-size:13px;font-weight:600}
+.pk-all-done{margin:0;padding:16px;text-align:center;color:#3D4F49}
+.pk-state{align-items:center;text-align:center}.pk-state-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center}.pk-state-icon.ok{background:#E3F1E9;color:#2E7D52}.pk-state-icon.warn{background:var(--accent-soft)}.pk-state-icon.warn .ti{stroke:var(--accent)}.pk-state-icon .ti{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
+.pk-state h3{margin:4px 0 0;font-size:20px}.pk-state p{margin:0;font-size:15px;line-height:1.6;color:#3D4F49}.pk-state>.st-go{width:100%}.pk-state-actions{display:flex;gap:10px;width:100%}.pk-state-actions .btn{flex:1}

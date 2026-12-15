@@ -5,13 +5,15 @@ import {syncBaseline,availableTimelineModes,backfillTripDates,currentOperational
 import {COUNTER_ABOVE,arrowKeyTarget,carouselSlots,participantLayout,positionIndicator} from './participant-carousel.js';
 import {normalizeProposalLifecycle,rejectProposal} from './proposal-lifecycle.js';
 import {GAME_FILTERS,PANTOMIME_ID,REMIND_ME_ID,REMIND_ME_MODES,TRIVIA_ID,applyRemindMeResult,chooseRemindMeMode,remindMeHistory,remindMeSuggestion,PANTOMIME_MAX_ROUNDS,TRIVIA_QUESTION_COUNTS,capHistory,clampQuestionCount,clampRounds,gamePlayers,songSearchLinks,triviaSummaryLine,pantomimeActor,pantomimePlayers,pantomimeSummaryLine,pantomimeBuildCount,pantomimeTurns,gameBuildGate,newPantomimeDeck,newPantomimeState,pantomimeFinished,pantomimeNext,pantomimePhrase,pantomimePlayable,filterGames,gamePrimaryAction,newTriviaDeck,newTriviaState,readMoreUrl,toggleCorrect,triviaBuildGate,triviaFinished,triviaNext,triviaQuestion,triviaTally,triviaWinners} from './games.js';
-import {answerQuestion,checkGuess,generateImposterPairs,generatePantomime,generateStoryWords,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
+import {answerQuestion,checkGuess,generateImposterPairs,generatePackingSuggestions,generatePantomime,generateStoryWords,generateRemindMeStart,generateTrivia,pickSecret} from './game-content-client.js';
 import {CUSTOM_KEY,SPEECH_LANG,TWENTY_ONE_ID,addAnswer,addGuess,addMark,giveUp,inProgress,isOver,newSession as newTwentyOneSession,normalizeTwentyOne,recentSecrets,recordLine,recordOutcome,rememberSecret,resolveCategory,setSecret,speechSupported,startPlaying,undoLastMark} from './twenty-one.js';
 import {effectiveMode,twentyOneScreen} from './twenty-one-view.js';
 import {STORY_ID,wordsCount,abandonSession,addWordsToPool,clampWordsPerTurn,confirmTicks,dealAgain,deleteStory,finishTurn,finishedStory,newSession as newStorySession,normalizeStoryData,rememberWords,renameStory,restartPool,saveStory,setPool,setTurnText,shareText as storyShareText,storyTitle,swapWord,toggleTick} from './story.js';
 import {storyScreen} from './story-view.js';
 import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,hasPool as imHasPool,hideAndPass,inProgress as imInProgress,newGame as newImposterGame,nextTurn,normalizeImposterData,poolExhausted,revealNow,setCaught,setPool as setImposterPool} from './imposter.js';
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
+import {approveAll,approveAllLabel,approveCard,approvableCards,approveLabel,canApprove,cardsFromSuggestions,packingRequest,rejectCard,saveEdit,setCardPeople,unreviewedCount} from './packing-suggestions.js';
+import {GATE_HINT,LEAVE_NOTICE,OFFLINE_HINT,suggestEntry,suggestionMark,suggestionsScreen} from './packing-suggestions-view.js';
 import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {savedBoardHtml,savedListHtml,shortDate} from './bingo-view.js';
@@ -46,7 +48,7 @@ import './v4.css';
 // pattern every existing call site in this file already uses.
 const KEY='family-trips-alpha-0.2';
 const ACTIVE_TRIP_KEY='family-trips-active-trip';
-const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],expenses:[],transfers:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared'};
+const EMPTY={settingsPage:'',trip:null,items:[],sources:[],suggestions:[],rejectedSuggestions:[],packing:[],games:[],tasks:[],shopping:[],locationRecords:[],participants:[],expenses:[],transfers:[],view:'today',category:null,itemId:null,suggestionId:null,modal:null,timelineMode:'all',timelineCursor:'',calendarDate:null,toast:null,packingParticipantView:'shared',rejectedPackingSuggestions:[]};
 const qrCollector=new MultipartQrCollector();
 let cameraStream=null,cameraTimer=null;
 let timelineSwiping=false;
@@ -324,7 +326,7 @@ function fmt(value,withTime=true,precision=''){if(!value)return 'ללא תארי
 // immediately instead of waiting for a round-trip that never happens for this call path.
 function ensureTrip(seed={}){if(!state.trip){const dates=sanitizeTripDates(seed);state.trip={id:uid('trip'),name:seed.name||'הטיול המשפחתי שלי',startDate:dates.startDate,endDate:dates.endDate,createdAt:new Date().toISOString(),ownerUid:currentUid(),editorEmails:[]}}if(!state.packing.length)state.packing=defaultPacking();normalizeOperationalState(state)}
 function defaultPacking(){return [{id:uid('pl'),name:'מסמכים וכסף',owner:'shared',items:['דרכונים','ביטוח נסיעות','כרטיסי אשראי'].map(name=>({id:uid('pi'),name,done:false,suggested:true,owner:'shared'}))}]}
-function route(view,options={}){gamePlaying=null;extraOpenFor=null;participantDeleteArmed=null;gameSetup=null;gmReset();state.settingsPage=view==='settings'?(options.page||''):'';if(options.category==='document'&&state.category!=='document')state.docFilter='all';stopCamera();if(view==='timeline'&&state.view!=='timeline'){state.timelineMode='all';state.timelineCursor=state.trip?.startDate||today();state.calendarDate=null}if(state.modal?.type==='timeline-entire')state.modal=null;if(view==='expenses'&&state.view!=='expenses'&&state.view!=='expense-person'){expenseGroupMode='domain';expenseOpenKey=''}state.view=view;state.category=options.category||null;state.itemId=options.itemId||null;state.suggestionId=options.suggestionId||null;render();const anchorTarget=options.anchor?document.getElementById(options.anchor)||(options.anchor==='item-tickets'?document.getElementById('item-documents'):null):null;if(anchorTarget)anchorTarget.scrollIntoView();else scrollTo(0,0)}
+function route(view,options={}){gamePlaying=null;extraOpenFor=null;participantDeleteArmed=null;gameSetup=null;gmReset();pkRouteAway(view);state.settingsPage=view==='settings'?(options.page||''):'';if(options.category==='document'&&state.category!=='document')state.docFilter='all';stopCamera();if(view==='timeline'&&state.view!=='timeline'){state.timelineMode='all';state.timelineCursor=state.trip?.startDate||today();state.calendarDate=null}if(state.modal?.type==='timeline-entire')state.modal=null;if(view==='expenses'&&state.view!=='expenses'&&state.view!=='expense-person'){expenseGroupMode='domain';expenseOpenKey=''}state.view=view;state.category=options.category||null;state.itemId=options.itemId||null;state.suggestionId=options.suggestionId||null;render();const anchorTarget=options.anchor?document.getElementById(options.anchor)||(options.anchor==='item-tickets'?document.getElementById('item-documents'):null):null;if(anchorTarget)anchorTarget.scrollIntoView();else scrollTo(0,0)}
 function notify(text,ms=2600){state.toast=text;render();setTimeout(()=>{if(state.toast===text){state.toast=null;render()}},ms)}
 // Hebrew count labels (zero / one / many) so a tile never reads "1 פריטים" or a bare number.
 function countLabel(n,zero,one,many){return n===0?zero:n===1?one:`${n} ${many}`}
@@ -485,6 +487,7 @@ Object.assign(TABLER,{
   rainbow:'<path d="M3 18a9 9 0 0118 0"/><path d="M6.5 18a5.5 5.5 0 0111 0"/><path d="M10 18a2 2 0 014 0"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
   eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/>',
   city:'<path d="M3 21h18"/><path d="M5 21v-14l8 -4v18"/><path d="M19 21v-10l-6 -4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/>',
 });
 const tabler=name=>`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${TABLER[name]}</svg>`;
@@ -1914,8 +1917,71 @@ function selectParticipant(carousel,value){
   }
   setTimeout(()=>commitParticipant(value,true,scope),190);
 }
-function packingView(){if(!state.trip)return empty();const activeParticipants=state.participants.filter(participant=>participant.active!==false);const participantOptions=[['shared','משותף'],...activeParticipants.map(participant=>[participant.id,participant.name])];return `<section class="card packing-card"><div class="page-head"><h2>אריזה</h2><button class="btn ghost small-btn" data-action="add-list">${tabler('plus')} קטגוריה</button></div>${!activeParticipants.length?'':participantCarousel(participantOptions,state.packingParticipantView||'shared','packing-view-participant')}${state.packing.map(list=>{const visible=visiblePackingItems(list),active=visible.filter(item=>!item.done),packed=visible.filter(item=>item.done),collapsed=state.packingCollapsed[list.id];const body=!visible.length?'<p class="muted">אין פריטים בקטגוריה</p>':`<div class="progress"><span style="width:${packed.length/visible.length*100}%"></span></div>${active.map(packRow.bind(null,list)).join('')||'<p class="muted">הכול נארז.</p>'}`;return `<section class="card nested"><button class="section-head collapse-button" data-action="pack-collapse" data-list="${list.id}" aria-expanded="${collapsed?'false':'true'}"><h3>${esc(list.name)}</h3>${visible.length?`<span class="badge"><bdi>${packed.length}/${visible.length}</bdi></span>`:''}</button>${collapsed?'':`${body}<button class="add-dashed" data-action="pack-add" data-list="${list.id}">+ הוספת פריט</button>${packed.length?`<details ${state.packedCollapsed?'':'open'}><summary>נארזו (${packed.length})</summary>${packed.map(packRow.bind(null,list)).join('')}</details>`:''}`}</section>`}).join('')}</section>`}
-function packRow(list,item){const viewerId=state.packingParticipantView&&state.packingParticipantView!=='shared'?state.packingParticipantView:'';const label=participantChipLabel(item.participantIds,state.participants,item.participantScope,{viewerId})||(item.owner&&item.owner!=='shared'?item.owner:'');return `<article class="task-compact ${item.done?'done':''}"><input type="checkbox" data-action="pack-toggle" data-list="${list.id}" data-item="${item.id}" aria-label="סימון פריט" ${item.done?'checked':''}><button class="task-compact-main" data-action="pack-edit" data-list="${list.id}" data-item="${item.id}"><span class="row-line"><b>${esc(item.name)}</b>${label?`<span class="badge chip-participants">${esc(label)}</span>`:''}</span></button></article>`}
+// ---- Beta 0.9.9: הצעות ציוד (the Smart Packing List). The rules are in packing-suggestions.js, the screens in packing-suggestions-view.js; this is the glue: one AI call (one of the day's 10, given back by the server when it fails)
+// returns about 12 suggestions, shown as cards the family approves, edits or rejects. Nothing reaches the list without an approval, and the review batch is never saved (leaving shows a notice). Only the rejected ones are kept, on the trip. ----
+const pkUi={phase:'',cards:[],message:'',notice:'',run:0};
+function pkContext(){
+  const active=state.participants.filter(person=>person.active!==false);
+  return {esc,tabler,top:(title,action)=>backRow('packing','','',title,action),ui:pkUi,active,categories:state.packing.map(list=>list.name),gate:gameBuildGate(state.trip,''),online:navigator.onLine,palm:largePalm,
+    people:card=>participantCheckboxes(card.participantIds,{name:'pkPeople',attrs:`data-pk-input="people" data-card="${esc(card.id)}"`})};
+}
+const pkRender=to=>{const y=to===undefined?scrollY:to;render();scrollTo(0,y)};
+const pkCard=id=>pkUi.cards.find(card=>card.id===id);
+const pkSetCard=(id,next)=>{pkUi.cards=pkUi.cards.map(card=>card.id===id?next:card)};
+const pkIds={makeId:()=>uid('pi'),makeListId:()=>uid('pl')};
+// leaving the review any way (back, finish, a tab): the pending cards are gone, so say so once
+function pkLeave(){const lost=pkUi.phase==='review'&&unreviewedCount(pkUi.cards)>0;pkUi.run+=1;Object.assign(pkUi,{phase:'',cards:[],message:'',notice:lost?LEAVE_NOTICE:''});return lost}
+function pkRouteAway(view){
+  const lost=pkLeave();
+  if(lost&&view==='packing')return;
+  pkUi.notice='';
+  if(lost){state.toast=LEAVE_NOTICE;setTimeout(()=>{if(state.toast===LEAVE_NOTICE){state.toast=null;render()}},4500)}
+}
+async function pkGenerate(){
+  if(pkUi.phase==='loading')return;
+  if(!gameBuildGate(state.trip,'').allowed){notify(GATE_HINT,3500);return}
+  if(!navigator.onLine){notify(OFFLINE_HINT,3500);return}
+  pkUi.run+=1;const run=pkUi.run;Object.assign(pkUi,{phase:'loading',cards:[],message:'',notice:''});pkRender(0);
+  const request=packingRequest({trip:state.trip,participants:state.participants,packing:state.packing,rejected:state.rejectedPackingSuggestions});
+  try{
+    const result=await generatePackingSuggestions({trip:state.trip,items:state.items,extra:request.extra});
+    if(pkUi.run!==run)return;
+    const cards=cardsFromSuggestions(result.suggestions,{participants:state.participants,refs:request.refs,makeId:()=>uid('pk')});
+    Object.assign(pkUi,{phase:cards.length?'review':'empty',cards});
+  }catch(error){
+    if(pkUi.run!==run)return;
+    // "the daily quota was not used" is true of a failed try; when the day's quota is simply used up the screen says that instead
+    Object.assign(pkUi,{phase:'failed',cards:[],message:error?.code==='daily_quota_exceeded'?String(error.message||''):''});
+  }
+  pkRender(0);
+}
+// a checkbox or the single choice changed on a card: the card keeps it, the buttons follow without redrawing the screen
+function pkSync(id){
+  const card=pkCard(id),root=document.querySelector(`[data-pk-card="${CSS.escape(id)}"]`),approve=root?.querySelector('[data-action="pk-approve"]'),all=document.querySelector('[data-action="pk-approve-all"]');
+  if(Boolean(all)!==(approvableCards(pkUi.cards).length>0)){pkRender();return}
+  if(approve&&card){approve.textContent=approveLabel(card);approve.disabled=!canApprove(card)}
+  if(all)all.textContent=approveAllLabel(pkUi.cards);
+}
+addEventListener('change',event=>{
+  const input=event.target?.closest?.('[data-pk-input]');if(!input)return;
+  const id=input.dataset.card,card=pkCard(id);if(!card)return;
+  if(input.dataset.pkInput==='people')pkSetCard(id,setCardPeople(card,[...input.closest('[data-pk-card]').querySelectorAll('[data-pk-input="people"]:checked')].map(box=>box.value),state.participants));
+  else pkSetCard(id,setCardPeople(card,input.value?[input.value]:[],state.participants));
+  pkSync(id);
+});
+function pkAction(action,button){
+  const id=button.dataset.id;
+  if(action==='pk-open'||action==='pk-retry')pkGenerate();
+  else if(action==='pk-notice-close'){pkUi.notice='';pkRender()}
+  else if(action==='pk-leave'){pkLeave();pkRender(0)}
+  else if(action==='pk-approve'){const done=approveCard(state.packing,pkCard(id),pkIds);if(!done.added)return;state.packing=done.packing;pkUi.cards=pkUi.cards.filter(card=>card.id!==id);save();pkRender()}
+  else if(action==='pk-approve-all'){const done=approveAll(state.packing,pkUi.cards,pkIds);if(!done.added)return;state.packing=done.packing;pkUi.cards=done.left;save();pkRender()}
+  else if(action==='pk-reject'){const done=rejectCard(pkUi.cards,state.rejectedPackingSuggestions,id);pkUi.cards=done.cards;state.rejectedPackingSuggestions=done.rejected;save();pkRender()}
+  else if(action==='pk-edit'){const card=pkCard(id);if(card){pkSetCard(id,{...card,editing:true});pkRender()}}
+  else if(action==='pk-save'){const card=pkCard(id),root=button.closest('[data-pk-card]');if(card){pkSetCard(id,saveEdit(card,{text:root.querySelector('[data-pk-field="text"]')?.value,category:root.querySelector('[data-pk-field="category"]')?.value}));pkRender()}}
+}
+function packingView(){if(!state.trip)return empty();const activeParticipants=state.participants.filter(participant=>participant.active!==false);const participantOptions=[['shared','משותף'],...activeParticipants.map(participant=>[participant.id,participant.name])];const pkScreen=suggestionsScreen(pkContext());if(pkScreen)return pkScreen;return `<section class="card packing-card"><div class="page-head"><h2>אריזה</h2><button class="btn ghost small-btn" data-action="add-list">${tabler('plus')} קטגוריה</button></div>${suggestEntry(pkContext())}${!activeParticipants.length?'':participantCarousel(participantOptions,state.packingParticipantView||'shared','packing-view-participant')}${state.packing.map(list=>{const visible=visiblePackingItems(list),active=visible.filter(item=>!item.done),packed=visible.filter(item=>item.done),collapsed=state.packingCollapsed[list.id];const body=!visible.length?'<p class="muted">אין פריטים בקטגוריה</p>':`<div class="progress"><span style="width:${packed.length/visible.length*100}%"></span></div>${active.map(packRow.bind(null,list)).join('')||'<p class="muted">הכול נארז.</p>'}`;return `<section class="card nested"><button class="section-head collapse-button" data-action="pack-collapse" data-list="${list.id}" aria-expanded="${collapsed?'false':'true'}"><h3>${esc(list.name)}</h3>${visible.length?`<span class="badge"><bdi>${packed.length}/${visible.length}</bdi></span>`:''}</button>${collapsed?'':`${body}<button class="add-dashed" data-action="pack-add" data-list="${list.id}">+ הוספת פריט</button>${packed.length?`<details ${state.packedCollapsed?'':'open'}><summary>נארזו (${packed.length})</summary>${packed.map(packRow.bind(null,list)).join('')}</details>`:''}`}</section>`}).join('')}</section>`}
+function packRow(list,item){const viewerId=state.packingParticipantView&&state.packingParticipantView!=='shared'?state.packingParticipantView:'';const label=participantChipLabel(item.participantIds,state.participants,item.participantScope,{viewerId})||(item.owner&&item.owner!=='shared'?item.owner:'');return `<article class="task-compact ${item.done?'done':''}"><input type="checkbox" data-action="pack-toggle" data-list="${list.id}" data-item="${item.id}" aria-label="סימון פריט" ${item.done?'checked':''}><button class="task-compact-main" data-action="pack-edit" data-list="${list.id}" data-item="${item.id}"><span class="row-line"><b>${item.suggested?suggestionMark(tabler):''}${esc(item.name)}</b>${label?`<span class="badge chip-participants">${esc(label)}</span>`:''}</span></button></article>`}
 // 0.7.1: priority + due-date-scope filters, combined with AND, plus a clear/reset action -- see
 // filterAndSortTasks (operational-data.js) for the actual filter/sort logic, shared with nothing
 // else so this view's own filter state (state.taskFilters) is the only thing driving it. The
@@ -3713,6 +3779,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action.startsWith('tq-'))tqAction(action,button);
   else if(action.startsWith('st-'))await stAction(action,button);
   else if(action.startsWith('im-'))await imAction(action,button);
+  else if(action.startsWith('pk-'))pkAction(action,button);
   else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){bingoSavedViewing='';game.activeTheme=button.dataset.theme;save();render()}}
   else if(action==='bingo-exit'){bingoSavedViewing='';gamePlaying=null;closeBingoViewer();render()}
   else if(action==='bingo-new')bingoNewBoard();
@@ -3834,7 +3901,7 @@ addEventListener('submit',async event=>{event.preventDefault();const form=event.
   else if(form.id==='packing-item-form'){
     const list=state.packing.find(candidate=>candidate.id===form.dataset.listId),name=String(data.get('name')||'').trim();
     if(!list||!name)return;
-    if(packingDuplicate(state.packing,name,form.dataset.itemId||'')){alert('פריט בשם זה כבר קיים בקטגוריה אחרת.');return}
+    if(!list.items.some(candidate=>candidate.id===form.dataset.itemId&&candidate.name===name)&&packingDuplicate(state.packing,name,form.dataset.itemId||'')){alert('פריט בשם זה כבר קיים בקטגוריה אחרת.');return}
     const participantIds=data.getAll('participantIds').map(String),existing=list.items.find(candidate=>candidate.id===form.dataset.itemId);
     if(existing){existing.name=name;existing.participantIds=participantIds}
     else list.items.push({id:uid('pi'),name,done:false,suggested:false,owner:'shared',participantIds});

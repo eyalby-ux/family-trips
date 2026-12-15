@@ -16,6 +16,7 @@ const TWENTY_ONE_INSTRUCTIONS='האפליקציה בוחרת משהו בסוד. 
 const OLD_20Q_INSTRUCTIONS='בוחרים אדם, מקום או חפץ. האחרים שואלים עד 20 שאלות כן/לא.';
 const OLD_TRIVIA_TITLE='טריוויה תאילנד',OLD_TRIVIA_INSTRUCTIONS='כל משתתף שואל שאלה על תאילנד. נקודה על תשובה ונקודה נוספת על עובדה מעניינת.';
 import {BINGO_THEMES,BINGO_THEME_KEYS} from './bingo.js';
+import {normalizeRejected as normalizeRejectedPacking} from './packing-suggestions.js';
 import {emptyTwentyOne,normalizeTwentyOne} from './twenty-one.js';
 import {emptyStory,normalizeStoryData} from './story.js';
 import {emptyImposter,normalizeImposterData} from './imposter.js';
@@ -76,7 +77,8 @@ export const SYNCED_COLLECTIONS=[
 // list, not a per-record relationship needing individual document identity.
 // 0.9.5: `currencies` ([{code,rate}], one editable rate per non-home currency, `1 CODE = rate ILS`) is trip-level like destinationCountries.
 export const TRIP_NESTED_FIELDS=['name','startDate','endDate','createdAt','destinationCountries','currencies'];
-export const TRIP_TOP_LEVEL_FIELDS=['timelineCursor','packedCollapsed','packingCollapsed','shoppingPurchasedCollapsed'];
+// 0.9.9: rejectedPackingSuggestions ([{text,category,rejectedAt}], the 60 most recent) is trip-level like the collapsed flags: it is what the Smart Packing List must never suggest again
+export const TRIP_TOP_LEVEL_FIELDS=['timelineCursor','packedCollapsed','packingCollapsed','shoppingPurchasedCollapsed','rejectedPackingSuggestions'];
 // Diffs `next` (an array of {id,...}) against `previous` (the same shape, or undefined/null on a
 // first sync) and returns {toCreate:[fullRecord,...], toUpdate:[{id,changedFields,deletedFields},...],
 // toDelete:[id,...]} -- only what actually changed, by id, and at FIELD granularity for a record that
@@ -221,6 +223,7 @@ export function normalizeOperationalState(state){
   // 0.7.7.1 (Test 1, found live): mirrors packedCollapsed exactly -- collapsed by default (hidden),
   // expandable, same pattern the Equipment/Packing list already uses for its own done items.
   state.shoppingPurchasedCollapsed=state.shoppingPurchasedCollapsed!==false;
+  state.rejectedPackingSuggestions=normalizeRejectedPacking(state.rejectedPackingSuggestions);
   state.timelineCursor=state.timelineCursor||state.trip?.startDate||today();
   // 0.7.4: every Trip document synced before this candidate has no destinationCountries field at
   // all -- default it to an empty array here (not just at Trip-creation time in ensureTrip()) so

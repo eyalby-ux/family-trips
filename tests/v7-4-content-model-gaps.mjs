@@ -239,7 +239,8 @@ function test_0_7_4_packing_add_item_replaced_prompt_with_a_real_multi_select_mo
 }
 function test_0_7_4_packing_item_form_still_checks_for_cross_category_duplicate_names(){
   // The old prompt()-based flow's packingDuplicate() safeguard must survive the modal rewrite.
-  assert(app.includes("if(packingDuplicate(state.packing,name,form.dataset.itemId||'')){alert('פריט בשם זה כבר קיים בקטגוריה אחרת.');return}"));
+  // 0.9.9: the check is the same, except that an item being edited with its name unchanged is not a new duplicate (the separate items of one "each" suggestion share a name)
+  assert(app.includes("if(!list.items.some(candidate=>candidate.id===form.dataset.itemId&&candidate.name===name)&&packingDuplicate(state.packing,name,form.dataset.itemId||'')){alert('פריט בשם זה כבר קיים בקטגוריה אחרת.');return}"));
 }
 function test_0_7_4_packRow_shows_assigned_participant_names_and_an_edit_control(){
   const start=app.indexOf('function packRow(list,item){');
