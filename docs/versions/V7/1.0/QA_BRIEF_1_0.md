@@ -18,7 +18,7 @@ On https://qa--familytripz.netlify.app, signed in as the Owner, phone size. Buil
 - [ ] Approve a "one" card: the item shows only in that person's own packing view.
 
 **C. No trip selected**
-- [ ] Settings → הטיולים שלי → "התחלת טיול חדש" is NOT needed; just reload the page with no trip open (or Settings → הטיולים שלי and go back to the list).
+- [ ] Get to the no-trip state: open the qa site in a **private / incognito window** and sign in as the Owner (nothing is remembered there, so the app opens on "הטיולים שלי" with no trip selected).
 - [ ] From the trip list, tap Settings (the gear): you still see "הטיולים שלי" with your trips, never "מתחילים מטיול ריק".
 - [ ] Tap "QA Test Trip": it opens, and Today shows its data.
 
