@@ -10,4 +10,5 @@
 // Beta 0.8 Phase 1.2 (P11-F4): the label is parsed from the title text, so the regex and the title
 // ("Beta __APP_VERSION__" in index.html) change together -- changing only one would make the
 // sign-in screen and header fall back to the bare word.
-export function appVersionLabel(){const match=String(document.title||'').match(/Beta\s+([^\s·]+)/);return match?`Beta ${match[1]}`:'Beta'}
+// Release 1.0: the plain version ("1.0") is shown as it is; a title that still carries "Beta" keeps it.
+export function appVersionLabel(){const match=String(document.title||'').match(/·\s*(Beta\s+)?([^\s·]+)/);return match?`${match[1]?'Beta ':''}${match[2]}`:'Beta'}

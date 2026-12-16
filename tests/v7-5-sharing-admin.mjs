@@ -77,7 +77,8 @@ function test_0_7_5_firestore_rules_invitations_collection_replaces_config_appIn
   // Read is broad (every invited user), write is admin-gated -- matches the read-broad/
   // write-narrow pattern DESIGN_V1.md §2's own comment establishes.
   const invitationsBlock=firestoreRules.slice(firestoreRules.indexOf('match /invitations/{email}'),firestoreRules.indexOf('match /trips/{tripId}'));
-  assert(invitationsBlock.includes('allow read: if request.auth != null;'));
+  // 1.0: read is no longer open to every signed-in account: get = own invitation or an actively invited caller, list = admin only
+  assert(invitationsBlock.includes('allow get: if request.auth != null && (request.auth.token.email.lower() == email || isInvited());')&&invitationsBlock.includes('allow list: if isAdmin();'));
   assert(invitationsBlock.includes('allow write: if isAdmin();'));
 }
 function test_0_7_5_firestore_isInvited_guards_a_nonexistent_invitation_document_explicitly(){

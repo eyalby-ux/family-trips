@@ -87,9 +87,20 @@ test('the same membership test guards Storage, and nothing else in Storage is op
   assert(storage.includes('match /{allPaths=**} { allow read, write: if false; }'));
   assert(storage.includes('request.auth.uid == trip.data.ownerUid || request.auth.token.email in trip.data.editorEmails'));
 });
-test('invitations: only an active admin writes them; (known, reported) any signed-in account can read them -- pinned so a change is a decision',()=>{
+test('invitations: only an active admin writes or lists them; a caller reads their own, an actively invited caller reads one by address; a signed-in stranger reads nothing',()=>{
   const block=rules.slice(rules.indexOf('match /invitations/{email} {'),rules.indexOf('match /trips/{tripId} {'));
-  assert(block.includes('allow write: if isAdmin();')&&block.includes('allow read: if request.auth != null;'));
+  assert(block.includes('allow write: if isAdmin();')&&block.includes('allow list: if isAdmin();'));
+  assert(block.includes('allow get: if request.auth != null && (request.auth.token.email.lower() == email || isInvited());'));
+  assert(!/allow read\b/.test(block),'no blanket read any more');
+  const client=read('../src/cloud-store.js');assert(client.includes('const snapshot=await getDocs(collection(db,\'invitations\'));')&&client.includes('const snapshot=await getDoc(invitationRef(email));'),'the app\'s only reads: the admin list, and one document by address');
+  assert(read('../netlify/functions/_shared/smart-import-auth.mjs').includes('/documents/invitations/${encodeURIComponent(email)}`'),'the functions read one document by address, with the caller\'s own token');
+});
+test('the label: the page title and the "אודות" label read plain "1.0" (no Beta); a title that still has Beta keeps it',async()=>{
+  const html=read('../index.html');assert(html.includes('<title>Family Trips · __APP_VERSION__</title>')&&!/Beta __APP_VERSION__/.test(html));
+  const {appVersionLabel}=await import('../src/app-version.js');
+  const label=title=>{globalThis.document={title};return appVersionLabel()};
+  assert.equal(label('Family Trips · 1.0'),'1.0');assert.equal(label('Family Trips · Beta 0.9.9'),'Beta 0.9.9');assert.equal(label('Family Trips'),'Beta');
+  delete globalThis.document;
 });
 test('the version is 1.0',()=>{
   assert.equal(pkg.version,'1.0');assert(pkg.scripts.test.includes('node tests/release-1-0.mjs'));

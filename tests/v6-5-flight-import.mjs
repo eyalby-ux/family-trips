@@ -695,7 +695,7 @@ function test_V6_F31_landing_banner_synced_to_build_version_and_mentions_flight(
   // the document.title mechanism itself is asserted directly against app-version.js.
   assert.match(app,/import\s*\{\s*appVersionLabel\s*\}\s*from\s*['"]\.\/app-version\.js['"]/,'the banner\'s version label must come from the shared app-version.js module, not a private copy in v5-app.js');
   const versionModule=fs.readFileSync(new URL('../src/app-version.js',import.meta.url),'utf8');
-  assert.match(versionModule,/function appVersionLabel\(\)\{const match=String\(document\.title\|\|''\)\.match\(\/Beta\\s\+/,'the shared version label must be derived from document.title (the same source __APP_VERSION__ resolves into at build time), not a hardcoded literal');
+  assert.match(versionModule,/function appVersionLabel\(\)\{const match=String\(document\.title\|\|''\)\.match\(\/·\\s\*\(Beta\\s\+\)\?/,'the shared version label must be derived from document.title (the same source __APP_VERSION__ resolves into at build time), not a hardcoded literal');
   // Beta 0.8 Phase 2 (P12-F1): the label is wrapped in <bdi>.
   assert.match(app,/<bdi>\$\{appVersionLabel\(\)\}<\/bdi> · Hotel \+ Flight Smart Import/,'the fallback subtitle must use the derived version label and mention Flight support, not just Hotel');
   console.log('PASS: V6-F31 the landing banner\'s version label is derived from the same build-version source as the tab title, and now mentions Flight support');

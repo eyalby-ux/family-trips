@@ -274,9 +274,9 @@ if(process.argv.includes('--child')){
     assert.match(styles,/\.form-actions\{position:sticky;bottom:0/);
   });
   t('P11-F4 the label is Beta everywhere it is generated or parsed, the two together',()=>{
-    assert.match(html,/<title>Family Trips · Beta __APP_VERSION__<\/title>/);
-    assert.match(html,/content="Family Trips Beta __APP_VERSION__"/);
-    assert.match(version,/match\(\/Beta\\s\+\(\[\^\\s·\]\+\)\/\);return match\?`Beta \$\{match\[1\]\}`:'Beta'/);
+    assert.match(html,/<title>Family Trips · __APP_VERSION__<\/title>/); // 1.0: no "Beta" in the title any more
+    assert.match(html,/content="Family Trips __APP_VERSION__"/);
+    assert.match(version,/match\(\/·\\s\*\(Beta\\s\+\)\?\(\[\^\\s·\]\+\)\/\);return match\?`\$\{match\[1\]\?'Beta ':''\}\$\{match\[2\]\}`:'Beta'/);
     assert.ok(!/Alpha/.test(version.replace(/\/\/.*$/gm,'')),'no Alpha left in the parsing code');
   });
 
