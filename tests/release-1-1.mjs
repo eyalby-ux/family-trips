@@ -53,9 +53,9 @@ test('M6: the Tasks filters say "הכול", so they are not cut off',()=>{
 test('M7: a participant is "בטיול" / "לא בטיול" (no masculine "פעיל")',()=>{
   assert(app.includes("inactive?'לא בטיול':'בטיול'")&&!app.includes("inactive?'לא פעיל':'פעיל'"));
 });
-test('M8: a long rules text is folded behind "איך משחקים" in both generic game pages',()=>{
+test('M8: a long rules text is folded behind "איך משחקים" on every game page that prints its rules',()=>{
   assert(app.includes("function gameDescription(game){const text=String(game.instructions||'');return text.length>200?"));
-  assert(app.split('${gameDescription(game)}').length-1===2);
+  assert(app.split('${gameDescription(game)}').length-1===6,'every game page that prints its rules folds a long text');assert(!app.includes('<p class="game-description">${esc(game.instructions)}</p>'));
   const remind=/REMIND_ME_INSTRUCTIONS='([^']*)'/.exec(ops)[1];assert(remind.length>200,'"מזכיר לי" is the long one this answers');
   assert(/\.game-rules>summary\{min-height:44px/.test(css));
 });

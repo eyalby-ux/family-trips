@@ -952,7 +952,7 @@ function triviaView(game){
   const gate=triviaBuildGate(state.trip),built=(game.deck||[]).length>0;
   const facts=`<dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl>`;
   const hint=gate.allowed?'':`<p class="muted small game-hint">${gate.hint}</p>`;
-  if(built)return `<section class="card">${triviaTop(game)}<p class="game-description">${esc(game.instructions)}</p>${facts}${setupEntryRows(game)}<p class="muted small">${game.deck.length} שאלות מוכנות${game.deck.length<clampQuestionCount(game.questionCount)?` · לכל השאלות צריך ${clampQuestionCount(game.questionCount)} — בנו מחדש`:''} · אפשר לשחק גם בלי חיבור לאינטרנט.</p><button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button><button class="btn ghost game-secondary" data-action="trivia-build" data-id="${game.id}"${gate.allowed?'':' disabled'}>בנה טריוויה מחדש</button>${hint}</section>`;
+  if(built)return `<section class="card">${triviaTop(game)}${gameDescription(game)}${facts}${setupEntryRows(game)}<p class="muted small">${game.deck.length} שאלות מוכנות${game.deck.length<clampQuestionCount(game.questionCount)?` · לכל השאלות צריך ${clampQuestionCount(game.questionCount)} — בנו מחדש`:''} · אפשר לשחק גם בלי חיבור לאינטרנט.</p><button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button><button class="btn ghost game-secondary" data-action="trivia-build" data-id="${game.id}"${gate.allowed?'':' disabled'}>בנה טריוויה מחדש</button>${hint}</section>`;
   return `<section class="card">${triviaTop(game)}${emptyState('dice','עדיין לא נבנתה טריוויה לטיול הזה',esc(game.instructions))}${facts}${setupEntryRows(game)}<button class="btn game-primary" data-action="trivia-build" data-id="${game.id}"${gate.allowed?'':' disabled'}>בנה טריוויה</button>${hint}</section>`;
 }
 function triviaPlayView(game){
@@ -1621,7 +1621,7 @@ function pantomimeView(game){
   const facts=`<dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl>`;
   const hint=gate.allowed?'':`<p class="muted small game-hint">${gate.hint}</p>`;
   const roster=pantomimePlayerList(game),rounds=clampRounds(game.roundsPerPlayer),turns=pantomimeTurns(roster.length,rounds),picker=setupEntryRows(game);
-  if(built)return `<section class="card">${triviaTop(game)}<p class="game-description">${esc(game.instructions)}</p>${facts}${picker}<p class="muted small">${game.deck.length} ביטויים מוכנים${game.deck.length<turns?` · לכל הסיבובים צריך ${turns} — בנו מחדש`:''} · אפשר לשחק גם בלי חיבור לאינטרנט.</p><button class="btn game-primary" data-action="game-start" data-id="${game.id}"${playable?'':' disabled'}>${gamePrimaryAction(game)}</button>${playable?'':'<p class="muted small game-hint">פנטומימה צריכה לפחות שני משתתפים — מוסיפים אותם בהגדרות הטיול.</p>'}<button class="btn ghost game-secondary" data-action="pantomime-build" data-id="${game.id}"${gate.allowed?'':' disabled'}>בנה פנטומימה מחדש</button>${hint}</section>`;
+  if(built)return `<section class="card">${triviaTop(game)}${gameDescription(game)}${facts}${picker}<p class="muted small">${game.deck.length} ביטויים מוכנים${game.deck.length<turns?` · לכל הסיבובים צריך ${turns} — בנו מחדש`:''} · אפשר לשחק גם בלי חיבור לאינטרנט.</p><button class="btn game-primary" data-action="game-start" data-id="${game.id}"${playable?'':' disabled'}>${gamePrimaryAction(game)}</button>${playable?'':'<p class="muted small game-hint">פנטומימה צריכה לפחות שני משתתפים — מוסיפים אותם בהגדרות הטיול.</p>'}<button class="btn ghost game-secondary" data-action="pantomime-build" data-id="${game.id}"${gate.allowed?'':' disabled'}>בנה פנטומימה מחדש</button>${hint}</section>`;
   return `<section class="card">${triviaTop(game)}${emptyState('dice','עדיין לא נבנה פנטומימה לטיול הזה',esc(game.instructions))}${facts}${picker}<button class="btn game-primary" data-action="pantomime-build" data-id="${game.id}"${gate.allowed?'':' disabled'}>בנה פנטומימה</button>${hint}</section>`;
 }
 function pantomimePlayView(game){
@@ -1700,7 +1700,7 @@ function gmHomeView(game){
   const fresh=`<button class="btn ${session?'ghost game-secondary':'game-primary'}" data-action="gm-new"${enough?'':' disabled'}>משחק חדש</button>`;
   const history=past?`<button class="btn ghost game-secondary" data-action="gm-history">משחקים קודמים (${past})</button>`:'';
   const hint=enough?'':'<p class="muted small game-hint">ניחוש הרגעים צריך לפחות ארבעה משתתפים — מוסיפים אותם בהגדרות הטיול.</p>';
-  return `<section class="card">${gmTop(game)}<p class="game-description">${esc(game.instructions)}</p><dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl>${setupEntryRows(game)}${resume}${fresh}${history}${hint}</section>`;
+  return `<section class="card">${gmTop(game)}${gameDescription(game)}<dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl>${setupEntryRows(game)}${resume}${fresh}${history}${hint}</section>`;
 }
 // ---- Stage 2: the "who's got the phone?" picker, writing, reviewing / editing one's own sentences ----
 function gmWritingView(game,session){
@@ -1837,7 +1837,7 @@ function remindMeCard(game){
 }
 function remindMeView(game){
   const fact=(label,value)=>value?`<div class="fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
-  return `<section class="card">${triviaTop(game)}<p class="game-description">${esc(game.instructions)}</p><dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl>${remindMeCard(game)}<button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button></section>`;
+  return `<section class="card">${triviaTop(game)}${gameDescription(game)}<dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl>${remindMeCard(game)}<button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button></section>`;
 }
 // One suggestion for one mode. A failure changes nothing (the old suggestion stays); a success writes only that mode's field and history.
 async function remindMeGenerate(mode){
