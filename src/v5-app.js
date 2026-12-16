@@ -2947,7 +2947,7 @@ function expensesView(){
     const maxBalance=Math.max(0,...people.map(person=>Math.abs(rowOf(person).balance)));
     const rows=people.map(person=>{
       const bal=rowOf(person),share=maxBalance>0?Math.min(1,Math.abs(bal.balance)/maxBalance):0,kind=bal.settled?'zero':bal.balance<0?'neg':'pos';
-      const words=bal.settled?`מסודר <bdi dir="ltr">${formatAmount(0,HOME_CURRENCY)}</bdi>`:bal.balance<0?`יש להעביר <bdi dir="ltr">−${formatAmount(-bal.balance,HOME_CURRENCY)}</bdi>`:`יש לקבל <bdi dir="ltr">+${formatAmount(bal.balance,HOME_CURRENCY)}</bdi>`;
+      const words=bal.settled?`אין יתרה פתוחה <bdi dir="ltr">${formatAmount(0,HOME_CURRENCY)}</bdi>`:bal.balance<0?`יש להעביר <bdi dir="ltr">−${formatAmount(-bal.balance,HOME_CURRENCY)}</bdi>`:`יש לקבל <bdi dir="ltr">+${formatAmount(bal.balance,HOME_CURRENCY)}</bdi>`;
       return `<div class="exp-group"><button class="exp-row exp-person exp-bal" type="button" data-action="expense-person" data-id="${esc(person.id)}" aria-label="${esc(person.name)}${person.active?'':', לא פעיל'}. שולם ${formatAmount(person.paid,HOME_CURRENCY)}, עבור ${formatAmount(person.for,HOME_CURRENCY)}. יתרה: ${balanceWords(bal)}"><span class="exp-line"><b class="exp-name-b">${esc(person.name)}${person.active?'':' · לא פעיל'}</b><b class="exp-paid">${money(person.paid)}</b></span><span class="bal-bar" aria-hidden="true">${share>0?`<span class="bal-bar-fill ${kind}" style="width:${(share*50).toFixed(1)}%"></span>`:''}<span class="bal-bar-mid"></span></span><small class="exp-sub"><span>שולם ${money(person.paid)} · עבור ${money(person.for)}${missing(person.unconverted)}</span><b class="bal-words ${kind}">${words}</b></small></button></div>`;
     }).join('');
     const none=noPayer.entries.length?`<div class="exp-group exp-nopayer"><button class="exp-row exp-bal" type="button" data-action="expense-person" data-id="none"><span class="exp-line"><b class="exp-name-b muted">ללא משלם · מחירי פריטים</b><b class="exp-paid muted"><bdi dir="ltr">≈ ${formatAmount(noPayer.total,HOME_CURRENCY)}</bdi></b></span><small class="exp-sub"><span>לא נכלל ביתרות${missing(noPayer.unconverted)}</span></small></button></div>`:'';
@@ -2999,13 +2999,13 @@ function itemCostsCard(item){
 // the app shows who owes whom (src/expenses.js: balances()) and lets people RECORD a transfer (the `transfers` collection); a transfer is never an expense.
 const homeMoney=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`;
 const personName=id=>state.participants.find(person=>person.id===id)?.name||'';
-const balanceWords=row=>row.settled?'מסודר':row.balance<0?`יש להעביר ${formatAmount(-row.balance,HOME_CURRENCY)}`:`יש לקבל ${formatAmount(row.balance,HOME_CURRENCY)}`;
+const balanceWords=row=>row.settled?'אין יתרה פתוחה':row.balance<0?`יש להעביר ${formatAmount(-row.balance,HOME_CURRENCY)}`:`יש לקבל ${formatAmount(row.balance,HOME_CURRENCY)}`;
 // The card at the top of a person's page: the balance, the working, the suggested transfers (each with its "mark as done" button) and what is left out.
 function balanceBlock(person){
   const {people,suggestions}=balances(costEntries(state),state.transfers,state.participants,state.trip),row=people.find(candidate=>candidate.id===person.id);
   if(!row)return '';
   const kind=row.settled?'settled':row.balance<0?'debt':'credit',amount=Math.abs(row.balance);
-  const tag={settled:['check','מסודר'],debt:['arrowup','להעביר'],credit:['arrowdown','לקבל']}[kind];
+  const tag={settled:['check','אין יתרה פתוחה'],debt:['arrowup','להעביר'],credit:['arrowdown','לקבל']}[kind];
   const figure=row.settled?formatAmount(0,HOME_CURRENCY):`${kind==='debt'?'−':'+'}${formatAmount(amount,HOME_CURRENCY)}`;
   const sentence=kind==='debt'?`על ${esc(row.name)} להעביר ${homeMoney(amount)} לאחרים`:kind==='credit'?`ל${esc(row.name)} מגיעים ${homeMoney(amount)} מאחרים`:'אין יתרה פתוחה';
   const terms=[['שולם',row.paid,1],['חלק בהוצאות',row.share,-1],['הועבר',row.sent,1],['התקבל',row.received,-1]].filter(([,value])=>value>=0.05);
