@@ -29,7 +29,7 @@
 - Editor's own token against Firestore: delete trip 403, change `ownerUid` 403, change `editorEmails` 403, ordinary field 200, one item created and deleted 200.
 - Production sign-in by an invited family account: signed in, sees only its own trips.
 - **Run on Production after the promotion (Product Owner, 2026-12-16): Smart Import as an Editor — pass** (an invited family account used it on a trip it can edit).
-- **Not yet run, on Production:** a Google account that is not invited being turned away.
+- **Not run (Product Owner could not test it on 2026-12-16; open for later):** a Google account that is not invited being turned away on Production. Unchanged by 1.0 in the app; the `invitations` read rule now also lets such an account read only its own (non-existent) invitation.
 
 ## Rollback command, if needed
 ```
