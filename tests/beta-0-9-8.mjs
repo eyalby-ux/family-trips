@@ -271,7 +271,7 @@ test('the wiring: the participants screen needs 3, a game in progress is not aba
 });
 test('styles exist for every screen, and the version and the suite are registered',()=>{
   for(const selector of ['.im-page','.im-pass','.im-private','.im-secret','.im-note','.im-round','.im-order','.im-picks','.im-reveal','.im-facts','.im-yesno','.im-result','.im-exhausted','.im-laps'])assert(css.includes(selector),selector);
-  assert.match(pkg.version,/^(0\.9\.[89]|1\.[01])$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-8.mjs'));
+  assert.match(pkg.version,/^(0\.9\.[89]|1\.[012])$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-8.mjs'));
   for(const file of ['src/imposter.js','src/imposter-view.js','netlify/functions/_shared/imposter-pairs.mjs'])assert(pkg.scripts.check.includes(`node --check ${file}`),file);
 });
 

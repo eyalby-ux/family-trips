@@ -671,6 +671,7 @@ const SMART_IMPORT_ERROR_MESSAGES={
   // 0.7.5: updated wording -- an Editor may now trigger Smart Import too (DESIGN_V1.md §7), so
   // this code now also covers "not an Editor either", not just "not the Owner".
   trip_not_owned:'לחשבון הפעיל אין הרשאת בעלים או עריכה לטיול זה.',
+  trip_not_found:'הטיול לא נמצא בשרת. פתחו אותו פעם אחת עם חיבור לאינטרנט כדי שיישמר, ונסו שוב.',
   trip_check_unavailable:'לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע.',
   daily_quota_exceeded:'מכסת הניתוח היומית הסתיימה.',
   unsupported_source:'סוג המקור אינו נתמך.',

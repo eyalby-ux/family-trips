@@ -42,18 +42,10 @@ export async function registerOrVerifyTrip(tripId,user){
     return;
   }
   if(firestoreResult.status==='forbidden')throw httpError(403,'trip_not_owned','The active account is neither the Owner nor an Editor on this Trip.');
-  // REVIEW.md #3: only a Trip Firestore says does not exist may use the legacy Blobs record below. An error or a missing token fails
-  // closed -- otherwise a Firestore outage would let any invited account claim an existing Trip's id in Blobs (first writer wins).
-  if(firestoreResult.status!=='not_found')throw httpError(503,'trip_check_unavailable','Could not verify access to this Trip. Please try again.');
-  // status is 'not_found' (genuinely not yet migrated) -- falls back to the legacy Blobs check,
-  // matching this function's pre-0.7.2 behavior for every caller who hasn't touched the new
-  // datastore at all yet. A pre-migration Trip has no concept of Editors at
-  // all (Blobs' own first-writer-wins record predates 0.7.2's Owner/Editor model entirely), so this
-  // fallback path stays Owner-only, unchanged -- Editor access here is exclusively a Firestore-Trip
-  // concern, matching firestore.rules' own scope.
-  const key=`trip/${hash(tripId)}`;const existing=await store().get(key,{type:'json'});
-  if(existing&&existing.ownerUid!==user.uid)throw httpError(403,'trip_not_owned','The active account does not own this Trip.');
-  if(!existing)await store().setJSON(key,{ownerUid:user.uid,ownerEmailHash:user.emailHash,createdAt:new Date().toISOString()});
+  // Release 1.2: Firestore is the only record. The pre-0.7.2 Netlify Blobs "first writer wins" fallback is gone (PO confirmed no unmigrated
+  // trips remain), so a Trip Firestore says does not exist is refused, and any error or missing token fails closed.
+  if(firestoreResult.status==='not_found')throw httpError(404,'trip_not_found','This Trip was not found. Open it once with a connection so it is saved, then try again.');
+  throw httpError(503,'trip_check_unavailable','Could not verify access to this Trip. Please try again.');
 }
 // CR-003 (Pre-Beta Code Health & Security Review V1): the old read-check-write was three separate
 // steps, not atomic -- two requests from the same account arriving near-simultaneously could both

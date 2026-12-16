@@ -447,8 +447,10 @@ function test_0_7_2_ownership_reconciliation_reads_firestore_via_the_callers_own
   assert(!/firebase-admin/.test(authShared));
 }
 function test_0_7_2_ownership_check_falls_back_to_legacy_blobs_record_for_a_not_yet_migrated_trip(){
+  // Release 1.2: the Blobs fallback was removed on purpose; a trip Firestore does not have is refused (404 trip_not_found).
   assert(quotaShared.includes("return {status:'not_found'}"));
-  assert(quotaShared.includes('const key=`trip/${hash(tripId)}`'));
+  assert(!quotaShared.includes('const key=`trip/${hash(tripId)}`'));
+  assert(quotaShared.includes("'trip_not_found'"));
 }
 function test_0_7_2_ownership_check_never_falls_back_for_a_trip_that_exists_in_firestore(){
   const body=quotaShared.slice(quotaShared.indexOf('export async function registerOrVerifyTrip'));

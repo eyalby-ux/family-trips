@@ -73,8 +73,13 @@ test('M10: the "מסודר" label is "אין יתרה פתוחה" in the balance
 test('security handoff: the 503 code has a Hebrew message',()=>{
   assert(ops.includes("trip_check_unavailable:'לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע.'"));
 });
-test('the version is 1.1',()=>{
-  assert.equal(pkg.version,'1.1');assert(pkg.scripts.test.includes('node tests/release-1-1.mjs'));
+test('1.2: a trip Firestore does not have is refused; the Blobs fallback is gone; the Hebrew message exists',()=>{
+  const q=read('../netlify/functions/_shared/smart-import-quota.mjs');
+  assert(q.includes("httpError(404,'trip_not_found'")&&!q.includes('setJSON(key,{ownerUid')&&!q.includes('trip/${hash(tripId)}'));
+  assert(ops.includes('trip_not_found:'));
+});
+test('the version is 1.1 or 1.2',()=>{
+  assert.match(pkg.version,/^1\.[12]$/);assert(pkg.scripts.test.includes('node tests/release-1-1.mjs'));
 });
 
 let failed=0;

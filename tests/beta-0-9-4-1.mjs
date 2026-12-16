@@ -364,7 +364,7 @@ test('motion and colour rules: icons move only on hover / focus and for today an
   assert(contrast([255,255,255],rgb('#216B50'))>=4.5,'white on the today green');
 });
 
-test('the version is 0.9.4.1 or later in the 0.9 line',()=>{assert.match(pkg.version,/^(0.9.(4.1|5|6|7|8|9)|1.[01])/)});
+test('the version is 0.9.4.1 or later in the 0.9 line',()=>{assert.match(pkg.version,/^(0.9.(4.1|5|6|7|8|9)|1.[012])/)});
 
 let failed=0;
 for(const [name,run] of tests){try{await run();console.log(`PASS: ${name}`)}catch(error){failed++;console.error(`FAIL: ${name}\n  ${String(error.message).split('\n').slice(0,8).join('\n  ')}`)}}

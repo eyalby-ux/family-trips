@@ -259,7 +259,7 @@ test('the shared winner animation fires on Bingo completions (and only the first
   assert(choose.includes('if(fresh.keys.length)fireWinner('),'only when a line or the board is newly complete');
   assert(!/line-sweep|highlight-sweep|row-win|bingo-sweep/.test(css+app),'the superseded highlight-sweep design was not built');
   assert(app.includes("import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,BOARD_CELLS,SAVED_BOARDS_PER_PLACE,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,findSavedBoard,foundCount,freshCompletions,locationOfPath,pendingPhotos,pruneCelebrated,removeSavedBoard,saveAndDealNew,savedBoardsOf,syncPendingPhotos} from './bingo.js';"));
-  assert(pkg.scripts.test.includes('tests/beta-0-9-2.mjs'));assert(pkg.version.startsWith('0.9.')||/^1\.[01]$/.test(pkg.version));
+  assert(pkg.scripts.test.includes('tests/beta-0-9-2.mjs'));assert(pkg.version.startsWith('0.9.')||/^1\.[012]$/.test(pkg.version));
   const fired=[];
   // the exact data the firing receives, from the pure layer: who + which caption + how big
   const board={layout:Array.from({length:16},(_,i)=>`z${i}`),found:{z0:{},z1:{},z2:{},z3:{}}};
