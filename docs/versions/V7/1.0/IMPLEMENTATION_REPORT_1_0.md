@@ -11,7 +11,7 @@ Branch `version/V7`. **Not pushed. Not promoted.** Site and functions on `qa` on
 - **Label:** the Product Owner chose plain **"1.0"**: the page title, the meta description and the "אודות" row now read `1.0` (no "Beta"). `appVersionLabel()` still shows "Beta x" for a title that carries it, and "Beta" for none, so older builds behave as before. Four older tests that pinned the "Beta" literal were updated deliberately; one new test pins the new behaviour. Checked live on qa: tab title "Family Trips · 1.0", "אודות" = `1.0`.
 
 ## 1. Permissions (kickoff §1)
-**Method.** There is no Firestore emulator here (it needs Java; installing one was not possible in this environment), and the Editor's own token needs the Editor to sign in. So: (a) the **published** rules were read in the Firebase console and compared with the repository: identical (comments aside), last published 2026-09-28 (that is `0.7.9.1`); (b) the console's **Rules Playground** (it evaluates the published rules against the real documents, changing nothing) was run for QA Test Trip; (c) the rule lines are pinned as text in `tests/release-1-0.mjs`; (d) the live check with the Editor's real token: `EDITOR_RULES_LIVE_CHECK.js` (it takes the signed-in user's token through `window.__ft`, which exists on qa only); status in the table below and in the QA brief, check 1.
+**Method.** There is no Firestore emulator here (it needs Java; installing one was not possible in this environment), and the Editor's own token needs the Editor to sign in. So: (a) the **published** rules were read in the Firebase console and compared with the repository: identical (comments aside), last published 2026-09-28 (that is `0.7.9.1`); (b) the console's **Rules Playground** (it evaluates the published rules against the real documents, changing nothing) was run for QA Test Trip; (c) the rule lines are pinned as text in `tests/release-1-0.mjs`; (d) the live check with the Editor's real token (**done, all six results as expected**): `EDITOR_RULES_LIVE_CHECK.js` (it takes the signed-in user's token through `window.__ft`, which exists on qa only); status in the table below and in the QA brief, check 1.
 
 | Question | Result |
 |---|---|
@@ -22,7 +22,7 @@ Branch `version/V7`. **Not pushed. Not promoted.** Site and functions on `qa` on
 | Editor changes `ownerUid` (Playground *update*, same trip, same caller) | **Denied** |
 | Editor changes `editorEmails` | Denied by the rule text (`… && (editorEmails unchanged \|\| isOwner)`); **not run in the Playground** (array field) — covered by the live script |
 | Rule text vs. repository (before 1.0's one change) | identical |
-| **Live, the Editor's own token, throwaway trip `QA rules check (delete me)`** | see the QA brief, check 1: **pending the Editor's sign-in** |
+| **Live, the Editor's own token** (QA Editor signed in on qa in a separate browser; direct Firestore REST calls, throwaway trip `QA rules check (delete me)`, published rules incl. the narrowed `invitations` rule), run by the Product Owner 2026-12-16 | **delete trip 403 · change `ownerUid` 403 · change `editorEmails` 403 · ordinary field 200 · create one item 200 · delete that one item 200 — exactly as expected.** This also shows an actively invited, non-admin account still signs in and works under the narrowed `invitations` rule. |
 
 **The app side:** `isTripOwner()` blocks both erase and delete in `resetCurrentTrip()` and the Settings buttons for anyone but the Owner (`0.9.3.1`); nothing changed.
 
