@@ -28,7 +28,8 @@
 - Pre-promotion phone checklist A–D: all pass (`QA_RESULTS_1_0_PHONE_CHECKLIST.md`).
 - Editor's own token against Firestore: delete trip 403, change `ownerUid` 403, change `editorEmails` 403, ordinary field 200, one item created and deleted 200.
 - Production sign-in by an invited family account: signed in, sees only its own trips.
-- **Not yet run, on Production:** Smart Import as an Editor; a Google account that is not invited being turned away.
+- **Run on Production after the promotion (Product Owner, 2026-12-16): Smart Import as an Editor — pass** (an invited family account used it on a trip it can edit).
+- **Not yet run, on Production:** a Google account that is not invited being turned away.
 
 ## Rollback command, if needed
 ```
