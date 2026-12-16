@@ -2,6 +2,35 @@
 
 Build `1.0-a0e1432d` on https://qa--familytripz.netlify.app (phone size). Not in Production. The site and the `game-content` function changed; **one Firestore rule changed and is already published to the shared project** (the `invitations` read rule: a caller reads their own invitation or, if actively invited, one by address; only an admin lists them). Backups were also switched on in Google Cloud (see the report).
 
+## Pre-promotion phone checklist (about 15 minutes)
+On https://qa--familytripz.netlify.app, signed in as the Owner, phone size. Build must read `1.0-a0e1432d` (Settings → אודות). Tick each line; write what you saw for anything that fails.
+
+**A. Bingo "מטוס"**
+- [ ] Games → בינגו לפי מקום → מטוס → start a board (new boards until all three appear, or open an existing one).
+- [ ] You can find: "סלפי מצחיק עם נוסע לא מהמשפחה שהסכים", "כפיל שלי", "שלט השירותים פנוי/תפוס".
+- [ ] You can NOT find: "כרית צוואר", "מתחת לכיסא", "כוס עם שתייה".
+- [ ] A board that already existed shows the new text in the same cell (and a photo already taken for it is still there).
+
+**B. Packing, a "one" card** (uses one of the day's 10 AI calls per tap)
+- [ ] QA Test Trip → Packing → "הצעות ציוד מבוססות AI" → generate.
+- [ ] A card the model marks for one person shows that person selected in "משתתף:", not "משותף". (Not every batch has one: the model marks a card "one" only for someone whose role reads as a child, here עפרי, "בת 4". Generate again, up to 2 more times.)
+- [ ] Change "משתתף:" to "משותף" and to another person: both work.
+- [ ] Approve a "one" card: the item shows only in that person's own packing view.
+
+**C. No trip selected**
+- [ ] Settings → הטיולים שלי → "התחלת טיול חדש" is NOT needed; just reload the page with no trip open (or Settings → הטיולים שלי and go back to the list).
+- [ ] From the trip list, tap Settings (the gear): you still see "הטיולים שלי" with your trips, never "מתחילים מטיול ריק".
+- [ ] Tap "QA Test Trip": it opens, and Today shows its data.
+
+**D. Quick walk-through**
+- [ ] Today, Timeline, Packing, Games, Settings each open without an error message.
+- [ ] Settings → אודות shows `1.0` (no "Beta") and build `1.0-a0e1432d`; the browser tab reads "Family Trips · 1.0".
+- [ ] Settings → ניהול מערכת lists the invited addresses (admin); Settings → שיתוף הטיול opens.
+
+**Result:** all four pass → the Product Owner may say "promote 1.0 to production". Any fail → report the line and what you saw; do not promote.
+
+**After promotion, on Production:** one Editor account runs Smart Import with one small document (then discard it), and a Google account that is not invited is turned away (checks 5 below).
+
 ## What you need
 - **The Editor account** (`familytriptzs@gmail.com`, already an Editor of QA Test Trip) on a second browser or device.
 - **One invited family account** on **Production** (the Product Owner invites it in the app first: "הזמנת משתמש חדש לפי אימייל"). The address is not in this repository.
