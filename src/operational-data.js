@@ -349,6 +349,11 @@ export function shoppingOwnerLabel(owner,participants){
   if(!name||name==='shared')return '';
   return (participants||[]).some(participant=>participant.name===name)?name.split(/\s+/)[0]:name;
 }
+// Security review (REVIEW.md #1): a link the page may render. esc() stops HTML injection but not a `javascript:` address, and item
+// fields (website, details.canonicalPlace.googleMapsUri, task.link, source.url) can be written straight to Firestore by any trip member,
+// or come from an import. Relative links resolve against the page and stay allowed; blob: is the app's own receipts and photos.
+const SAFE_HREF_PROTOCOLS=['http:','https:','tel:','mailto:','blob:'];
+export function isSafeHref(raw,base='https://app.invalid/'){try{return SAFE_HREF_PROTOCOLS.includes(new URL(String(raw??''),base).protocol)}catch{return false}}
 // Beta 0.8 Phase 3.1 (P3-F4): the optional link on a task. Empty is fine; a bare "example.com/x" gets https://; only http(s)
 // with a real host is accepted. Returns {ok,value} -- value is the address to store ('' when empty).
 export function normalizeTaskLink(raw){

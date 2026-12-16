@@ -42,10 +42,12 @@ export async function registerOrVerifyTrip(tripId,user){
     return;
   }
   if(firestoreResult.status==='forbidden')throw httpError(403,'trip_not_owned','The active account is neither the Owner nor an Editor on this Trip.');
-  // status is 'not_found' (genuinely not yet migrated) or 'unavailable'/'error' (Firestore
-  // unreachable/misconfigured) -- both fall back to the legacy Blobs check rather than blocking
-  // Smart Import outright, matching this function's pre-0.7.2 behavior for every caller who
-  // hasn't touched the new datastore at all yet. A pre-migration Trip has no concept of Editors at
+  // REVIEW.md #3: only a Trip Firestore says does not exist may use the legacy Blobs record below. An error or a missing token fails
+  // closed -- otherwise a Firestore outage would let any invited account claim an existing Trip's id in Blobs (first writer wins).
+  if(firestoreResult.status!=='not_found')throw httpError(503,'trip_check_unavailable','Could not verify access to this Trip. Please try again.');
+  // status is 'not_found' (genuinely not yet migrated) -- falls back to the legacy Blobs check,
+  // matching this function's pre-0.7.2 behavior for every caller who hasn't touched the new
+  // datastore at all yet. A pre-migration Trip has no concept of Editors at
   // all (Blobs' own first-writer-wins record predates 0.7.2's Owner/Editor model entirely), so this
   // fallback path stays Owner-only, unchanged -- Editor access here is exclusively a Firestore-Trip
   // concern, matching firestore.rules' own scope.
@@ -118,3 +120,7 @@ export async function consumeCounterIn(blobStore,key,limit,code,message){
 }
 export const readTripCounter=(prefix,tripId)=>readCounterIn(store(),tripCounterKey(prefix,tripId));
 export const consumeTripCounter=(prefix,tripId,limit,code,message)=>consumeCounterIn(store(),tripCounterKey(prefix,tripId),limit,code,message);
+// REVIEW.md #2: the same counters per ACCOUNT -- a made-up tripId gets fresh per-trip counters (the legacy Blobs path registers it), so a per-trip
+// ceiling alone never stops one account. Keyed by the email hash, the same identity consumeDailyQuota uses.
+export const readAccountCounter=(prefix,user)=>readCounterIn(store(),tripCounterKey(`${prefix}-user`,user.emailHash));
+export const consumeAccountCounter=(prefix,user,limit,code,message)=>consumeCounterIn(store(),tripCounterKey(`${prefix}-user`,user.emailHash),limit,code,message);

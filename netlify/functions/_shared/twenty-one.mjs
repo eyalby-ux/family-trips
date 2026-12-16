@@ -6,6 +6,18 @@ import {normalizeForMatch} from './game-content.mjs';
 export const TWENTY_ONE_OPERATIONS=['twentyone_pick_secret','twentyone_answer','twentyone_check_guess'];
 export const GAME_DAILY_LIMIT_DEFAULT=10;         // games (= secrets picked) per trip per day (PO, 2026-12-12: was 5)
 export const ANSWER_CALLS_PER_DAY=600;             // a server-side ceiling on answers + guess checks per trip per day (10 games x 21 questions + guesses, with room)
+// REVIEW.md #2: one account may use this many trips' worth of games and calls a day, across all its trips -- caps the cost a made-up tripId used to leave open.
+// ponytail: a fixed factor, not a setting; make it an env var if a family really plays on more than three trips in one day.
+export const ACCOUNT_TRIPS_PER_DAY=3;
+// wraps a per-trip allowance with the same counters per account: used() reports the trip as spent once the ACCOUNT is, so the pick step stops BEFORE its model call
+export function withAccountCeiling(trip,account,limit){
+  return {
+    limit,
+    used:async()=>(await account.usedGames())>=limit*ACCOUNT_TRIPS_PER_DAY?limit:trip.used(),
+    consumeGame:async()=>{const counter=await trip.consumeGame();await account.consumeGame(limit*ACCOUNT_TRIPS_PER_DAY);return counter},
+    consumeCall:async()=>{await trip.consumeCall();await account.consumeCall(ANSWER_CALLS_PER_DAY*ACCOUNT_TRIPS_PER_DAY)},
+  };
+}
 export const MAX_HISTORY=30,MAX_QUESTION=200,MAX_SECRET=80,MAX_CATEGORY=60,MAX_RECENT=30;
 export const VERDICTS=['yes','no','sometimes','unknown','not_yes_no'];
 

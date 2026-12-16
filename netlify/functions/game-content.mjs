@@ -5,8 +5,8 @@
 import crypto from 'node:crypto';
 import OpenAI from 'openai';
 import {authorize,httpError} from './_shared/smart-import-auth.mjs';
-import {consumeDailyQuota,consumeTripCounter,readTripCounter,refundDailyQuota,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
-import {ANSWER_CALLS_PER_DAY,TWENTY_ONE_OPERATIONS,gameDailyLimit,runTwentyOne} from './_shared/twenty-one.mjs';
+import {consumeAccountCounter,consumeDailyQuota,consumeTripCounter,readAccountCounter,readTripCounter,refundDailyQuota,registerOrVerifyTrip,writeAudit} from './_shared/smart-import-quota.mjs';
+import {ANSWER_CALLS_PER_DAY,TWENTY_ONE_OPERATIONS,gameDailyLimit,runTwentyOne,withAccountCeiling} from './_shared/twenty-one.mjs';
 import {STORY_WORDS_OPERATION,runStoryWords,storyWordsSchema,storyWordsSystemPrompt} from './_shared/story-words.mjs';
 import {IMPOSTER_PAIRS_OPERATION,imposterPairsSchema,imposterPairsSystemPrompt,runImposterPairs} from './_shared/imposter-pairs.mjs';
 import {PACKING_OPERATION,packingSchema,packingSystemPrompt,runPackingSuggestions} from './_shared/packing-suggestions.mjs';
@@ -67,7 +67,10 @@ async function twentyOne(body,user,tripId,audit,started){
     usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
     return JSON.parse(response.output_text);
   };
-  const allowance={limit,used:()=>readTripCounter('gamequota',tripId),consumeGame:()=>consumeTripCounter('gamequota',tripId,limit,'game_allowance_exceeded','The trip has used its games for today.'),consumeCall:()=>consumeTripCounter('gamecalls',tripId,ANSWER_CALLS_PER_DAY,'game_calls_exceeded','Too many game calls today.')};
+  const tripAllowance={used:()=>readTripCounter('gamequota',tripId),consumeGame:()=>consumeTripCounter('gamequota',tripId,limit,'game_allowance_exceeded','The trip has used its games for today.'),consumeCall:()=>consumeTripCounter('gamecalls',tripId,ANSWER_CALLS_PER_DAY,'game_calls_exceeded','Too many game calls today.')};
+  // REVIEW.md #2: the same allowance, also counted per account
+  const accountAllowance={usedGames:()=>readAccountCounter('gamequota',user),consumeGame:max=>consumeAccountCounter('gamequota',user,max,'game_allowance_exceeded','The trip has used its games for today.'),consumeCall:max=>consumeAccountCounter('gamecalls',user,max,'game_calls_exceeded','Too many game calls today.')};
+  const allowance=withAccountCeiling(tripAllowance,accountAllowance,limit);
   const payload=await runTwentyOne({body,callModel,allowance});
   const latencyMs=Date.now()-started;
   await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
