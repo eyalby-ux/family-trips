@@ -1,6 +1,8 @@
 # Planning summary — Release 1.0 (for the planning assistant)
 
-**State:** built, full gate green, on `qa` as `1.0-e6007504` (commits `0f0189b` docs, `73ef86d` code, `1c50545` docs, `e600750` code). Not pushed, not promoted. **One rules change, published to the shared Firebase project at the Product Owner's decision** (the `invitations` read rule); label now plain "1.0"; backups switched on.
+**State:** built, full gate green, on `qa` as `1.0-a0e1432d` (commits `0f0189b`, `73ef86d`, `1c50545`, `e600750` and later docs; last code commit `a0e1432`). Not pushed, not promoted. **One rules change, published to the shared Firebase project at the Product Owner's decision** (the `invitations` read rule); label now plain "1.0"; backups switched on.
+
+**Also fixed (found by the Product Owner on Production): Settings did nothing when trips exist but none is selected** — now shows the trip list.
 
 **Done:** Bingo "מטוס" `plane-7/8/14` relabelled (ids kept); packing "one" card — the pre-selection already worked (verified live with a real batch); the only gap was a loosely written reference from the model, now accepted; architecture document brought to V17; `tests/release-1-0.mjs` (10 tests).
 
