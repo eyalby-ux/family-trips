@@ -97,6 +97,20 @@ Counts: **3 High, 16 Medium (10 small, 6 larger), 10 Low.**
 - Trivia question screen: one question, one button, nothing else. Pantomime and Trivia setups show the primary button on the first screen. This is the pattern to copy for the other games.
 - Today, Trip Center, Settings and the Documents header are clear (one heading, one primary action).
 
+### 2b. Findings from a second reviewer (reported by the Product Owner, 2026-12-16)
+
+A separate agent walked the main screens of "טיול דמו · תאילנד" on a 375 px phone and reported the five points below. **I have not reproduced them; my pass was at 390 px on "QA Test Trip".** My triage:
+
+| # | Reported | My read | Proposed handling |
+|---|---|---|---|
+| 1 | Add (+) sheet doesn't cover the bottom navigation, the round "+" button sits inside the form; "הוצאה" alone on a second row | The "הוצאה" orphan is my **M2** (confirmed at 390). At 390 the sheet did cover the bottom navigation in my screenshots (`10-add-document`), and the first frame I took during the opening animation showed the page behind it, so the overlap may be an animation or 375 px effect. **Needs a repro at 375 px.** | Join M2 (S). Check the overlap at 375 px before fixing. |
+| 2 | Trip-list buttons and Trip Center tiles have no accessible name | Not confirmed and probably a false alarm: those buttons take their name from their visible text (e.g. "טיסות", "2 פריטים"), which is valid, and the accessibility-tree dump I use only prints names for elements with an explicit `aria-label`. The tiles that really are icon-only (back, close, edit, reject, game filters) do have labels. | Re-test with a screen reader or the browser's accessibility inspector before changing anything. |
+| 3 | Flight page shows only "מיקום: TLV", no landing airport | Likely the demo trip's data (only the departure was entered). | Not a UI fix. Check how a flight with both airports renders. |
+| 4 | At 375 px: the year is cut in the dates header ("1 בדצמ׳ 26…"); "4 לילות" is cut in the lodging bar; "2026" wraps to its own line in the month heading | Plausible: I measured no overflow at 390 px, and these are width-sensitive. Same family as my **L2** (small, tight text in the timeline overview). | Proposed as one small fix (S): allow those labels to wrap or shorten the date format. Repro at 375 px first. |
+| 5 | Ended trip: "היום" still shows "תאילנד · 16 בדצמ׳" and overdue tasks | I saw the same on "QA Test Trip" (pill "הסתיים", overdue tasks). A behaviour decision rather than a bug. | **For you to decide:** for an ended trip, should "היום" show a "the trip has ended" summary instead? Not in the before-the-trip list. |
+
+Items 1 and 4 would be added to the "before the trip" list as one **S** each once reproduced at 375 px.
+
 ## 3. Proposed fix lists
 
 ### Before the trip (proposed): 3 High + 10 small Medium
