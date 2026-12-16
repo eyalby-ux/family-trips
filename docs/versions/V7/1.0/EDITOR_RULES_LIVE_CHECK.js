@@ -3,22 +3,18 @@
 // HOW: sign in to https://qa--familytripz.netlify.app as the EDITOR account, open the browser console on that page, paste this file, and call
 //        await editorRulesCheck('<tripId of the throwaway trip>')
 // The throwaway trip: the Owner creates a trip "QA rules check" in the app and adds the Editor's email under sharing. NEVER use a real trip here.
-// The script reads the token the app already holds in this browser (it prints nothing secret) and sends plain Firestore REST calls.
+// The script takes the signed-in user's token from this browser (qa only, via window.__ft; it prints nothing secret) and sends plain Firestore REST calls.
 //
 // EXPECTED:  delete trip -> 403 | change ownerUid -> 403 | change editorEmails -> 403 | write an ordinary field -> 200 | create then delete ONE item -> 200 / 200
 // (If "delete trip" ever answers 200 the throwaway trip document is gone; that is the finding, and nothing else was touched.)
 async function editorRulesCheck(tripId) {
   const PROJECT = 'family-trips-9aef4';
   const base = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-  const stored = await new Promise((resolve) => {
-    const open = indexedDB.open('firebaseLocalStorageDb');
-    open.onsuccess = () => {
-      const all = open.result.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll();
-      all.onsuccess = () => resolve(all.result.find((row) => String(row.fbase_key).startsWith('firebase:authUser:'))?.value);
-    };
-  });
-  const token = stored?.stsTokenManager?.accessToken;
-  if (!token) throw new Error('no signed-in user found in this browser');
+  // qa only: the app exposes its Firebase auth as window.__ft (src/firebase.js); the token is read in this browser and never printed.
+  const user = window.__ft && window.__ft.auth.currentUser;
+  if (!user) throw new Error('not signed in on the qa site');
+  const token = await user.getIdToken();
+  const stored = { email: user.email, uid: user.uid };
   const who = stored.email;
   const call = async (label, method, path, body, mask) => {
     const url = `${base}/${path}${mask ? '?' + mask.map((m) => 'updateMask.fieldPaths=' + m).join('&') : ''}`;
