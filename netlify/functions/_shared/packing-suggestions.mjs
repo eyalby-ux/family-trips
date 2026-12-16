@@ -71,14 +71,23 @@ export const packingInstruction=({destinations,items,days,month,participants,liv
 
 // What the model returned, made safe: trimmed and short, a known scope, references only to the people we listed, nothing that matches (normalized) an item on the list, an earlier rejection or an earlier suggestion of this batch.
 // Whatever is left is shipped -- there is no retry loop; an empty array is a real answer ("nothing new").
+// 1.0: the model sometimes writes the reference loosely ("P5", "5", or the person's name) -- all of these still mean the person we listed, so a "one" card does not fall back to "משותף" for a spelling.
+export function resolvePersonRef(value,participants=[]){
+  const raw=String(value??'').trim();if(!raw)return '';
+  const refs=participants.map(person=>person.ref),lower=raw.toLowerCase();
+  if(refs.includes(raw))return raw;
+  const loose=/^p?\s*(\d{1,2})$/.exec(lower);if(loose&&refs.includes(`p${Number(loose[1])}`))return `p${Number(loose[1])}`;
+  const key=normalizeForMatch(raw),named=participants.filter(person=>key&&(normalizeForMatch(person.name)===key||normalizeForMatch(String(person.name).split(' ')[0])===key));
+  return named.length===1?named[0].ref:'';
+}
 export function extractPackingSuggestions(raw,{live=[],rejected=[],participants=[]}={}){
-  const banned=new Set([...live,...rejected].map(normalizePackingText).filter(Boolean)),refs=new Set(participants.map(person=>person.ref)),out=[];
+  const banned=new Set([...live,...rejected].map(normalizePackingText).filter(Boolean)),out=[];
   for(const entry of Array.isArray(raw?.suggestions)?raw.suggestions:[]){
     const text=clip(entry?.text,MAX_TEXT),category=clip(entry?.category,MAX_CATEGORY),key=normalizePackingText(text);
     if(!text||!category||!key||banned.has(key))continue;
     banned.add(key);
     const scope=SCOPES.includes(entry?.scope)?entry.scope:'shared';
-    const ids=scope==='one'?[...new Set((Array.isArray(entry?.suggestedParticipantIds)?entry.suggestedParticipantIds:[]).map(String).filter(id=>refs.has(id)))].slice(0,1):[];
+    const ids=scope==='one'?[...new Set((Array.isArray(entry?.suggestedParticipantIds)?entry.suggestedParticipantIds:[]).map(id=>resolvePersonRef(id,participants)).filter(Boolean))].slice(0,1):[];
     const reason=clip(entry?.reason,MAX_REASON);
     out.push({text,category,scope,...(scope==='one'?{suggestedParticipantIds:ids}:{}),...(reason?{reason}:{})});
     if(out.length>=PACKING_SUGGESTION_COUNT)break;

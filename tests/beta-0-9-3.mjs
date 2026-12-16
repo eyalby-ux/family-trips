@@ -222,7 +222,8 @@ test('(A) P93-P7 rebuild path: a deck smaller than the chosen number is offered 
 test('(0.9.3.3) Bingo: the place is chosen on the intro page in a 3 x 3 grid, the game page keeps only the place label and "איפוס הלוח", and a ninth place "במטוס" is added',()=>{
   assert.equal(BINGO_THEME_KEYS.length,9,'nine places = a 3 x 3 grid');
   const plane=BINGO_THEMES.plane;assert(plane&&plane.label==='מטוס'&&plane.inLabel==='במטוס'&&plane.icon==='cloud'&&plane.spots.length===48&&new Set(plane.spots.map(s=>s.label)).size===48&&plane.spots[0].id==='plane-1','forty-eight distinct spots (0.9.7), ids from key + position');
-  assert(!plane.spots.some(s=>/(אדם|אנשי|נוסע|ילד|תינוק)/.test(s.label)),'no spot asks for a photo of a person (the PO\'s rule for every pool)');
+  // 1.0: plane-7 ("סלפי מצחיק עם נוסע לא מהמשפחה שהסכים") shows a person on the Product Owner's own choice (addendum 2026-12-16), like the kept "סלפי עם דייל/ת"; every other plane spot still follows the rule
+  assert(!plane.spots.filter(s=>s.id!=='plane-7').some(s=>/(אדם|אנשי|נוסע|ילד|תינוק)/.test(s.label)),'no spot asks for a photo of a person (the PO\'s rule for every pool; plane-7 is the PO\'s own exception)');
   assert(/\n  cloud:'/.test(app.slice(app.indexOf('const TABLER={'),app.indexOf('const tabler=name=>'))),'the cloud icon exists');
   const view=fn('bingoView');
   assert(view.includes('const theme=BINGO_THEMES[game.activeTheme];')&&view.indexOf('const theme=')<view.indexOf('if(gamePlaying!==game.id||!theme){'),'the intro page shows whenever the game is not being played or no place is chosen');
