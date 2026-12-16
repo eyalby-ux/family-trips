@@ -10,7 +10,7 @@ const manifest=fs.readFileSync(new URL('../public/manifest.webmanifest',import.m
 // Beta 0.8 Phase 2.2 (P21-F8): QR and JSON are gone from the dialog -- three options (+ the Task button) remain.
 assert(app.includes("choices=[['manual','pencil','ידני'],['document','file','מסמך'],['link','link','קישור']]"));
 assert(app.includes('ניתוח והצעת פריט'));
-assert(app.includes('שמירת המקור בלבד — ללא AI'));
+assert(app.includes('בלי סימון: המסמך רק נשמר, בלי ניתוח AI.')); // Release 1.1 (HMI M4): the consent sentence was reworded
 assert(app.includes('function smartIngest()'));
 assert(app.includes('function attachIngest(itemId)'));
 assert(app.includes('המקור המקורי נשמר ולא נוצר פריט'));

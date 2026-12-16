@@ -1,0 +1,80 @@
+// Release 1.1 -- the fixes approved after the HMI check (docs/versions/V7/1.1/HMI_CRITIQUE_1_1.md): ids H1-H3, M1-M10.
+// The screens are rendered with the real view/helper modules where those are importable in plain Node (v5-app.js needs a browser,
+// so its markup is checked as source text, in the same way the older release tests do); the CSS is checked as text.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {loadingScreen} from '../src/packing-suggestions-view.js';
+import {largePalm} from '../src/import-status.js';
+
+const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
+const app=read('../src/v5-app.js'),css=read('../src/release-1-1.css'),pkg=JSON.parse(read('../package.json')),ops=read('../src/operational-data.js');
+const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+const rule=(selector)=>{const i=css.indexOf(selector+'{');assert(i>=0,`rule ${selector} exists`);return css.slice(i,css.indexOf('}',i)+1)};
+
+test('H1: the tick box is a 44 x 44px target (a drawn box on a 44px hit area), and the stylesheet is loaded after v4.css',()=>{
+  const r=rule('.task-compact input[type="checkbox"]');
+  assert(/width:44px/.test(r)&&/height:44px/.test(r)&&/appearance:none/.test(r)&&/margin:0/.test(r));
+  assert(/\.task-compact input\[type="checkbox"\]::before\{[^}]*inset:11px/.test(css),'the visible box stays 22px (44 - 2 x 11)');
+  assert(/:checked::after/.test(css)&&/:focus-visible/.test(css),'a check mark and a focus ring');
+  assert(app.indexOf("import './release-1-1.css'")>app.indexOf("import './v4.css'"),'loaded after v4.css so it wins');
+});
+test('H2a: the evidence panel is closed by default; H2b: the review actions are sticky above the bottom navigation',()=>{
+  assert(app.includes('<details class="evidence-panel"><summary>')&&!app.includes('<details class="evidence-panel" open>'));
+  const r=rule('#suggestion-form .actions');
+  assert(/position:sticky/.test(r)&&/bottom:calc\(87px \+ env\(safe-area-inset-bottom\)\)/.test(r));
+  assert(app.includes('<form id="suggestion-form" data-id="${suggestion.id}">')&&app.includes('<div class="actions"><button class="btn" name="decision" value="approve"'),'the sticky rule targets the real review form');
+});
+test('H3: English text in a Hebrew block gets dir="auto" (item notes, the review values, the evidence lines) and the night line is isolated',()=>{
+  assert(app.includes('<p class="preserve-lines" dir="auto">${esc(item.notes)}</p>'));
+  assert(app.includes('<p dir="auto">${esc(field.rawValue)}</p><small dir="auto">${esc(field.evidence)}'));
+  assert(app.includes('<p dir="auto">${esc(note.text)}</p><small dir="auto">${esc(note.evidence)}'));
+  assert(app.includes('· <bdi>לילה ${night.night} מ־${night.nights}</bdi></span>'));
+});
+test('M1: long document names wrap; M2: the Add tiles share one row for any count',()=>{
+  const r=rule('.doc-name,.doc-name bdi');assert(/white-space:normal/.test(r)&&/overflow-wrap:anywhere/.test(r)&&!/text-overflow:ellipsis/.test(r));
+  const t=rule('.source-tiles');assert(/grid-auto-flow:column/.test(t)&&/grid-auto-columns:minmax\(0,1fr\)/.test(t)&&/grid-template-columns:none/.test(t));
+});
+test('M3: the packing loading screen speaks about the trip, not about reading a document',()=>{
+  const html=loadingScreen({tabler:()=>'',top:()=>'',palm:largePalm});
+  assert(html.includes('בוחרים לפי היעד והתאריכים')&&html.includes('מתאימים למשתתפים')&&html.includes('מכינים טיוטה'));
+  assert(!html.includes('קורא את המסמך')&&!html.includes('מזהה פרטים'));
+  assert(html.includes('מכינים הצעות ציוד…'));
+});
+test('M4: the consent sentence reads clearly',()=>{
+  assert(app.includes('בלי סימון: המסמך רק נשמר, בלי ניתוח AI.')&&!app.includes('ללא סימון — שמירת המקור בלבד'));
+});
+test('M5: a harmless review note is neutral, and its actions are 44px targets',()=>{
+  assert(/\.warning-list\{background:var\(--bg\)/.test(css));
+  const r=rule('.warning-row .link-button');assert(/min-height:44px/.test(r)&&/min-width:44px/.test(r));
+});
+test('M6: the Tasks filters say "הכול", so they are not cut off',()=>{
+  assert(app.includes("['all','הכול']")&&!app.includes("['all','כל העדיפויות']")&&!app.includes("['all','כל התאריכים']"));
+});
+test('M7: a participant is "בטיול" / "לא בטיול" (no masculine "פעיל")',()=>{
+  assert(app.includes("inactive?'לא בטיול':'בטיול'")&&!app.includes("inactive?'לא פעיל':'פעיל'"));
+});
+test('M8: a long rules text is folded behind "איך משחקים" in both generic game pages',()=>{
+  assert(app.includes("function gameDescription(game){const text=String(game.instructions||'');return text.length>200?"));
+  assert(app.split('${gameDescription(game)}').length-1===2);
+  const remind=/REMIND_ME_INSTRUCTIONS='([^']*)'/.exec(ops)[1];assert(remind.length>200,'"מזכיר לי" is the long one this answers');
+  assert(/\.game-rules>summary\{min-height:44px/.test(css));
+});
+test('M9: the icon-only game filters get a one-line legend',()=>{
+  assert(app.includes('<p class="muted small game-filter-legend">${GAME_FILTERS.filter(([value])=>GAME_FILTER_ICONS[value]).map(([,label])=>label).join(\' · \')}</p>'));
+  assert(app.includes('aria-label="${label}" title="${label}"'),'the icons and their accessible names stay (0.9.1 design)');
+});
+test('M10: "ללא שער" says how to fix it, and the older wording is still there',()=>{
+  assert(app.includes('במטבע ללא שער. אפשר להוסיף שער ב־הגדרות › מטבעות ושערי חליפין.'));
+  assert(app.includes('ללא שער. אפשר להוסיף שער ב־הגדרות › מטבעות ושערי חליפין.</p>'));
+});
+test('security handoff: the 503 code has a Hebrew message',()=>{
+  assert(ops.includes("trip_check_unavailable:'לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע.'"));
+});
+test('the version is 1.1',()=>{
+  assert.equal(pkg.version,'1.1');assert(pkg.scripts.test.includes('node tests/release-1-1.mjs'));
+});
+
+let failed=0;
+for(const [name,fn] of tests){try{await fn();console.log('PASS:',name)}catch(error){failed++;console.error('FAIL:',name,'\n',error.message)}}
+if(failed){console.error(`${failed} failed`);process.exit(1)}
+console.log(`release-1-1: ${tests.length} tests passed`);

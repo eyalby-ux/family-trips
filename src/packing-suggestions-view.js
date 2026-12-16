@@ -27,7 +27,7 @@ export function suggestEntry(c){
 // frame D: the app's own loading indicator (the swaying palm), not a new component
 export function loadingScreen(c){
   const {tabler,top,palm}=c;
-  return `<section class="card pk-screen pk-loading">${top(SCREEN_TITLE,'pk-leave')}${palm({label:'מכינים הצעות ציוד…',note:'מתבסס על היעד, התאריכים, המשתתפים והפעילויות בתוכנית הטיול. זה יכול לקחת כמה שניות.'})}</section>`;
+  return `<section class="card pk-screen pk-loading">${top(SCREEN_TITLE,'pk-leave')}${palm({phrases:['בוחרים לפי היעד והתאריכים','מתאימים למשתתפים','מכינים טיוטה'],label:'מכינים הצעות ציוד…',note:'מתבסס על היעד, התאריכים, המשתתפים והפעילויות בתוכנית הטיול. זה יכול לקחת כמה שניות.'})}</section>`;
 }
 
 // the controls of a card by scope: shared has none; one is a single choice (cleared = shared); each is the participant checkboxes, all pre-ticked

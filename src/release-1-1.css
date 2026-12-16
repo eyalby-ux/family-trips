@@ -1,0 +1,35 @@
+/* Release 1.1 -- fixes from the HMI check (docs/versions/V7/1.1/HMI_CRITIQUE_1_1.md). Loaded after v4.css, so it wins on equal specificity.
+   Every rule names the finding it answers. */
+
+/* H1: the tick box keeps its 22px look but is a 44 x 44px target (Today, Tasks, Shopping, Packing). The old rules
+   (styles.css) stay as they were; this block replaces the native control with a drawn one on a 44px hit area. */
+.task-compact input[type="checkbox"]{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+.task-compact input[type="checkbox"]::before{content:"";position:absolute;inset:11px;box-sizing:border-box;border:2px solid var(--muted);border-radius:7px;background:var(--surface)}
+.task-compact input[type="checkbox"]:checked::before{background:var(--ink);border-color:var(--ink)}
+.task-compact input[type="checkbox"]:checked::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(-50%,-62%) rotate(45deg)}
+.task-compact input[type="checkbox"]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:12px}
+.task-compact input[type="checkbox"]:disabled{opacity:.5;cursor:default}
+
+/* H2b: on the Smart Import review screen the approve / save / later / reject row stays in view above the bottom navigation (nav = 87px). */
+#suggestion-form .actions{position:sticky;bottom:calc(87px + env(safe-area-inset-bottom));z-index:5;margin:12px -4px 0;padding:10px 4px;background:var(--surface);border-top:1px solid var(--border);gap:6px}
+#suggestion-form .actions .btn{flex:1 1 auto;min-height:44px;padding:8px 10px;font-size:14px}
+
+/* M1: a long file name wraps instead of being cut without an ellipsis. */
+.doc-name,.doc-name bdi{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.doc-name bdi{display:block}
+
+/* M2: the Add sheet's tiles share one row whatever their number (five now: ידני, מסמך, קישור, משימה, הוצאה). */
+.source-tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.source-tiles button{padding:8px 2px;font-size:13px}
+
+/* M5: a harmless note on the review screen is neutral, not a red alert; "התעלמות" and the other link actions are 44px targets. */
+.warning-list{background:var(--bg);border:1px solid var(--border)}
+.warning-row{align-items:center}
+.warning-row .link-button{min-width:44px;min-height:44px;padding:0 8px;color:var(--ink);font-size:.9rem}
+
+/* M8: the folded rules text. */
+.game-rules{margin:0 0 12px}
+.game-rules>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+
+/* M9: the one-line legend under the icon-only game filters. */
+.game-filter-legend{margin:6px 0 10px}

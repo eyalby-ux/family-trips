@@ -109,8 +109,8 @@ test('the label: the page title and the "אודות" label read plain "1.0" (no 
   assert.equal(label('Family Trips · 1.0'),'1.0');assert.equal(label('Family Trips · Beta 0.9.9'),'Beta 0.9.9');assert.equal(label('Family Trips'),'Beta');
   delete globalThis.document;
 });
-test('the version is 1.0',()=>{
-  assert.equal(pkg.version,'1.0');assert(pkg.scripts.test.includes('node tests/release-1-0.mjs'));
+test('the version is 1.0 or 1.1',()=>{
+  assert.match(pkg.version,/^1\.[01]$/);assert(pkg.scripts.test.includes('node tests/release-1-0.mjs'));
 });
 
 let failed=0;
