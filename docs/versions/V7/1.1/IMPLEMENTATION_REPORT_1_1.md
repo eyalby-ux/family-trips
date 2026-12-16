@@ -1,0 +1,43 @@
+# Implementation report — Release 1.1
+
+Version `1.1`, build id `1.1-defcf425` (HEAD `defcf42` on `version/V7`). Deployed to **qa only**. Not promoted to Production, not pushed.
+
+## What 1.1 is
+No new features. The 14 fixes you approved from the HMI check (§6 of `HMI_CRITIQUE_1_1.md` has the before/after and every Hebrew string), plus the security commit `2d4fcbc` (made by another agent; see `SECURITY_FIXES_HANDOFF.md`), plus the one Hebrew message that commit still needed.
+
+## Commits on `version/V7` since 1.0 (oldest first)
+| Commit | What |
+|---|---|
+| `8d36740` | 1.1 kickoff files and the plan |
+| `da347df`, `5540b73` | HMI critique, screenshots, second-reviewer section |
+| `2d4fcbc` | Security: unsafe-link filter, per-account ceiling for "21 שאלות", trip check fails closed |
+| `7702696` | HMI fixes H1, H2a, H2b, H3, M1–M7, M9, M10 (notes), version 1.1, `trip_check_unavailable` message, tests |
+| `575dfaa` | M8: long game rules folded behind "איך משחקים" on every game page |
+| `defcf42` | M10: "מסודר" → "אין יתרה פתוחה" |
+| (docs commit after this report) | This report, QA brief, checklist, HMI §6, security handoff |
+
+## Files touched
+- `src/release-1-1.css` (new, loaded after `v4.css`): H1, H2b, M1, M2, M5, M8, M9. The pinned rules in `styles.css` (`.task-compact input{margin:8px}`) are untouched; the new block overrides them.
+- `src/v5-app.js`: H2a, H3, M4, M6, M7, M8 (`gameDescription()`), M9 legend, M10 copy.
+- `src/packing-suggestions-view.js`: M3 phrases. `src/operational-data.js`: Hebrew text for `trip_check_unavailable`.
+- `package.json`: version 1.1; `tests/release-1-1.mjs` added to `npm test`.
+- Older tests: 13 version pins widened from `1.0` to `1.[01]`; `release-1-0.mjs` accepts 1.0 or 1.1; two string pins updated on purpose (`v5-intake-reset.mjs` for the reworded consent sentence, `beta-0-9-5-4.mjs` for "אין יתרה פתוחה").
+
+## Quality gate
+`npm run check` (syntax checks, the whole test suite, production build): exit 0 on the final code. New file `tests/release-1-1.mjs`: 15 tests. Live verification on qa with `verify-site.mjs`: 11/11 files identical to the build, functions answer 401 when unsigned. Signed-in checks in the browser pane at 390 px (and 375 px for the header): see HMI report §6.
+
+## What I could not check, and why
+- **The real Smart Import review screen** (H2a/H2b/M5): I checked a throwaway copy of its markup in the live page. A real one costs an AI call from the shared pool and leaves a pending proposal to clean up.
+- **M3 loader** was checked by rendering the real module, not live (an AI call).
+- **PDF viewer, in-play game screens, offline and quota-failure states**: the pane cannot show a PDF, play games offline, or cut the network on purpose. They are on the phone checklist.
+- **Tick boxes on Tasks and Packing**: same CSS class as Today and Shopping (both measured 44 × 44); not measured on those two screens.
+- **Firestore rules emulator**: still not available (no Java), unchanged from 1.0.
+- **Security commit**: I reviewed its handoff and re-ran the full suite; I did not re-read every line of its diff myself.
+
+## Left for after the trip
+M11–M16 and L1–L10 from the HMI report (not approved). Security items 4–9 of the other agent's review (CSP / frame-ancestors, save-time URL validation in `normalizeUrlInput()`, TIFF size check, Storage rules limits) are not fixed. Open question for you: are any legacy, unmigrated trips left? If none, the Netlify Blobs fallback can be removed, which closes the root of the "21 שאלות" ceiling gap.
+
+## Decisions waiting for you
+1. What should "היום" show for a trip that has ended (second reviewer's item 5)?
+2. Push 1.1's commits? (I will not until you say "push it".)
+3. Production stays on `1.0-a0e1432d`. 1.1 must not be promoted until the phone checklist is run and you say so.

@@ -152,6 +152,45 @@ M11, M12, M13, M14, M15, M16, and all Low items (L1–L10). L1 (the Arabic comma
 
 `01-today` · `02-timeline-trip` · `03-timeline-day-strip` · `04-timeline-calendar` · `05-timeline-day-list` · `06-item-hotel` · `07-item-notes-bidi` · `08-trip-center` · `09-documents` · `10-add-document` · `11-smart-import-analysing` · `12-smart-import-review-top` · `13-smart-import-review-evidence` · `14-expenses-domain` · `15-expenses-quick-add` · `16-expenses-participants` · `17-expenses-participant-page` · `18-packing` · `19-packing-suggestions-loading` · `20-packing-suggestions-review` · `21-tasks` · `22-shopping` · `23-settings` · `24-settings-participants` · `26-settings-about` · `27-games-list` · `28-game-imposter-setup` · `29-game-21-questions` · `30-game-bingo` · `31-game-guess-the-moments` · `32-game-pantomime` · `33-game-remind-me` · `34-game-serial-story` · `35-game-trivia-setup` · `36-game-trivia-play` — all in `hmi-screenshots/`.
 
-## 6. After the fixes (filled in at step A3)
+## 6. After the fixes (step A3, builds `1.1-575dfaa8` to `1.1-defcf425` on qa)
 
-*Not started. To be completed after approval, with before and after screenshots for every fixed item.*
+Scope: the 14 items you approved ("approve the before-the-trip list"). Nothing from the after-the-trip list (M11–M16, L1–L10) was touched. All checks below were made on qa at 390 px, signed in as the Owner, on the QA Test Trip; the Smart Import review screen was checked on a throwaway copy of its markup (no AI call, nothing saved) because opening a real one costs a call from the shared daily pool.
+
+**A correction to §2 H1.** The form tick boxes (`pkPeople`, `docParticipant`, `priceBy`, `participantIds`) sit inside `.checkbox-field` labels that are already 44 px high, so their tap area was fine. The real defect was only the `.task-compact` rows: Today quick tasks, Tasks, Shopping and Packing rows. That is what is fixed. `.pack-row-wrapper .check-row` (one use) and the suggestion-review person ticks were left alone.
+
+| # | What changed | Checked live |
+|---|---|---|
+| **H1** | `.task-compact` tick boxes are a 44 × 44 px target; the visible box is still 22 px (a drawn box on a larger hit area), with a check mark and a focus ring. | Today and Shopping measured 44 × 44. A tap 16 px beside the box centre toggled the item (then undone, data restored). Tasks and Packing use the same class; not measured separately. Before/after: `01-today` → `after/01-today-tickboxes-after`, `22-shopping` → `after/22-shopping-tickboxes-after`. |
+| **H2a** | The evidence panel is closed by default. | Markup test; the panel appears only when a Smart Import proposal exists. |
+| **H2b** | The approve / save / later / reject row is sticky, just above the bottom navigation (87 px). | On the throwaway copy: bar sits flush above the nav (gap 0), all four buttons 44 px high. `12-smart-import-review-top` → `after/12-review-actions-sticky-after` (a mock form, not a real proposal). |
+| **H3** | `dir="auto"` on item notes, on the review's raw values and on the evidence lines; the "לילה 1 מ־2" part of the day-view night line is isolated in `<bdi>`. | Markup tests. English text inside a Hebrew note now aligns by its own direction. Not re-photographed. |
+| **M1** | Long document names wrap to as many lines as needed (anywhere-break) instead of being cut without an ellipsis. | CSS test; not re-photographed. |
+| **M2** | The five Add tiles (ידני, מסמך, קישור, משימה, הוצאה) share one row. | `10-add-document` → `after/10-add-sheet-five-tiles-after`. |
+| **M3** | The packing loader says "בוחרים לפי היעד והתאריכים / מתאימים למשתתפים / מכינים טיוטה" instead of the document-reading phrases. | Render test (real module). Not run live: it costs an AI call. |
+| **M4** | Consent sentence reworded (see the strings below). | Source test. |
+| **M5** | The warning box on the review screen is neutral (page colour with a 1 px border) and "התעלמות" is a 44 px target. | On the throwaway copy: neutral background, link target 72 × 44. |
+| **M6** | Tasks filters read "הכול" in the two that were clipped. | `21-tasks`: nothing clipped. |
+| **M7** | A participant is "בטיול" / "לא בטיול". | Settings › Participants: "בטיול" ×5, "לא בטיול" ×1. |
+| **M8** | A rules text longer than 200 characters is folded behind "איך משחקים" on every game page that prints its rules. | "מזכיר לי": fold present and closed; its start button moved from 1091 px to 901 px. It is still below the fold of a 844 px screen because the facts table and the "התחלה חכמה" card sit between (see §4 below). |
+| **M9** | A one-line legend under the icon-only game filters: "מועדפים · 10 דקות · בנסיעה · לכולם". The icons stay (0.9.1 design). | Games list. |
+| **M10** | "No exchange rate" notes say how to fix it, and "מסודר" reads "אין יתרה פתוחה" (see the strings below). | Source test; no unconverted amount in the QA trip to see it live. |
+
+**Every Hebrew string that changed**
+
+| Where | Before | After |
+|---|---|---|
+| Smart Import consent note (M4) | ללא סימון — שמירת המקור בלבד — ללא AI. | בלי סימון: המסמך רק נשמר, בלי ניתוח AI. |
+| Packing loader phrases (M3) | קורא את המסמך / מזהה פרטים / מכין טיוטה | בוחרים לפי היעד והתאריכים / מתאימים למשתתפים / מכינים טיוטה |
+| Tasks filter "all" (M6) | כל העדיפויות · כל התאריכים | הכול · הכול |
+| Participant status (M7) | פעיל / לא פעיל | בטיול / לא בטיול |
+| Long game rules (M8) | the whole text always shown | a closed "איך משחקים" row, text inside |
+| Games legend (M9) | (none) | מועדפים · 10 דקות · בנסיעה · לכולם |
+| Totals note (M10) | לא כולל סכום אחד במטבע ללא שער | the same, plus: אפשר להוסיף שער ב־הגדרות › מטבעות ושערי חליפין. |
+| Balance label (M10) | מסודר (balance line, accessible name, tag) | אין יתרה פתוחה |
+| Balances note (M10) | לא כולל סכום אחד ללא שער. | the same, plus the same sentence |
+| New error message (security) | (none; the app showed a generic failure) | לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע. |
+
+### Second reviewer's items (§2b)
+- Item 4 (clipped year / "4 לילות" at 375 px): **not reproduced** at 375 px on the QA Test Trip (no horizontal overflow, no clipped header). It was seen on "טיול דמו · תאילנד", which has longer dates; to be re-checked there by the second reviewer. Not fixed.
+- Item 1 (add-sheet overlap with the nav): not reproduced at 375 px or 390 px; the sheet's own bottom button is a deliberate sticky "יצירת פריט". Not fixed.
+- Items 2, 3: unchanged from §2b (names come from text; the flight "TLV" is demo data). Item 5 (what "היום" shows for an ended trip) is still your decision.
