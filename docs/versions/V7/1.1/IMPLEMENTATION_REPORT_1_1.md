@@ -41,3 +41,11 @@ M11–M16 and L1–L10 from the HMI report (not approved). Security items 4–9 
 1. What should "היום" show for a trip that has ended (second reviewer's item 5)?
 2. Push 1.1's commits? (I will not until you say "push it".)
 3. Production stays on `1.0-a0e1432d`. 1.1 must not be promoted until the phone checklist is run and you say so.
+
+## Addendum — Release 1.2 (code change: legacy Blobs fallback removed)
+Commit `7b8b62d`, build `1.2-7b8b62d5` on qa, pushed to `version/V7`. Not promoted; Production is still `1.0-a0e1432d`.
+- `registerOrVerifyTrip` (`smart-import-quota.mjs`): Firestore is now the only record. A trip Firestore does not have is refused with 404 `trip_not_found`; an error or missing token still fails closed with 503 `trip_check_unavailable`. The old Netlify Blobs first-writer-wins registration is gone. This closes the root of the "21 שאלות" ceiling gap. Done on the PO's confirmation that no unmigrated trips remain.
+- New Hebrew message (`src/operational-data.js`): הטיול לא נמצא בשרת. פתחו אותו פעם אחת עם חיבור לאינטרנט כדי שיישמר, ונסו שוב.
+- Version 1.2; eight older version-pin tests widened to accept 1.2; the 0.7.2 test that required the fallback now asserts it is gone; one new test in `tests/release-1-1.mjs`.
+- Gate: `npm run check` exit 0; qa files 11/11 identical, functions 401 unsigned.
+- **Not tested signed in:** the 404 path needs a trip that exists locally but not in Firestore. A trip created offline and never synced will now fail Smart Import and games with the new message. Open the Thailand trip once with a connection before travelling.

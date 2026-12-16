@@ -68,3 +68,8 @@ What you **can** do on the phone: start "הצעות ציוד", switch to airplan
 
 ## Housekeeping
 The throwaway trip "QA rules check (delete me)" was already deleted during 1.0; nothing to remove for 1.1. If you create a test item for 6.1, delete it afterwards.
+
+## 11. Added in 1.2 (build `1.2-`)
+| 11.1 | With a connection, open the real trip and run one Smart Import (or any AI game) | Works, no "הטיול לא נמצא בשרת" message |
+| 11.2 | Create a new trip with a connection, wait a few seconds, then use Smart Import in it | Works |
+| 11.3 | Create a trip in airplane mode, reconnect, wait for sync, then use Smart Import | Works once synced; if you try before it syncs you may see "הטיול לא נמצא בשרת" (expected) |
