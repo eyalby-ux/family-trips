@@ -18,7 +18,9 @@ Branch `version/V7`. **Not pushed. Not promoted.** Site and functions on `qa` on
 | Editor deletes the **trip document** (QA Test Trip, Editor = the QA Editor's email) | **Denied** (Playground) |
 | Editor deletes **one task** of that trip | **Allowed** (Playground) |
 | Owner deletes the trip (control, simulated only) | Allowed (Playground) |
-| Editor changes `ownerUid` / `editorEmails` | Denied by the rule text (`allow update … ownerUid == resource.ownerUid && (editorEmails unchanged \|\| isOwner)`); **not run in the Playground** (it needs a request body) — covered by the live script |
+| Editor writes an ordinary field of the throwaway trip (control, Playground *update*, published rules) | **Allowed** |
+| Editor changes `ownerUid` (Playground *update*, same trip, same caller) | **Denied** |
+| Editor changes `editorEmails` | Denied by the rule text (`… && (editorEmails unchanged \|\| isOwner)`); **not run in the Playground** (array field) — covered by the live script |
 | Rule text vs. repository (before 1.0's one change) | identical |
 | **Live, the Editor's own token, throwaway trip `QA rules check (delete me)`** | see the QA brief, check 1: **pending the Editor's sign-in** |
 
