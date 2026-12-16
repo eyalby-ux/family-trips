@@ -95,6 +95,13 @@ test('invitations: only an active admin writes or lists them; a caller reads the
   const client=read('../src/cloud-store.js');assert(client.includes('const snapshot=await getDocs(collection(db,\'invitations\'));')&&client.includes('const snapshot=await getDoc(invitationRef(email));'),'the app\'s only reads: the admin list, and one document by address');
   assert(read('../netlify/functions/_shared/smart-import-auth.mjs').includes('/documents/invitations/${encodeURIComponent(email)}`'),'the functions read one document by address, with the caller\'s own token');
 });
+test('no trip selected but trips exist: every screen shows the trip list (Settings used to be a dead end showing the empty-trip page); zero trips still shows onboarding/empty',()=>{
+  const app=read('../src/v5-app.js');
+  assert(app.includes("!state.trip&&!['trips','admin'].includes(state.view)?(myTrips.length?tripsView:empty):(views[state.view]||todayView))();"));
+  assert(app.includes('function empty(){if(showsOnboarding({trip:state.trip,myTripCount:myTrips.length}))return onboardingScreen();'),'zero trips still goes to onboarding');
+  assert(app.includes('function tripsView(){')&&app.includes('data-action="switch-trip"'),'the list can open a trip');
+});
+
 test('the label: the page title and the "אודות" label read plain "1.0" (no Beta); a title that still has Beta keeps it',async()=>{
   const html=read('../index.html');assert(html.includes('<title>Family Trips · __APP_VERSION__</title>')&&!/Beta __APP_VERSION__/.test(html));
   const {appVersionLabel}=await import('../src/app-version.js');

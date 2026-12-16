@@ -285,7 +285,7 @@ function test_0_7_2_render_passes_a_function_reference_to_its_view_dispatch_not_
   // string changed, but the invariant this test guards (empty passed as a bare reference, never
   // called here) is unchanged and still the point of this test.
   assert(!app.includes("!['trips','admin'].includes(state.view)?empty():"));
-  assert(app.includes("!['trips','admin'].includes(state.view)?empty:"));
+  assert(app.includes("!['trips','admin'].includes(state.view)?(myTrips.length?tripsView:empty):")); // 1.0: with trips but none selected, the list, not the empty page
 }
 // A second real production bug, caught by the Product Owner in the same qa round: a brand-new
 // Trip's very first attachment upload got a live 403 from Firebase Storage. Root cause:
