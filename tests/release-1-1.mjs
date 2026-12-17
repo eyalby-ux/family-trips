@@ -70,6 +70,10 @@ test('M10: "ללא שער" says how to fix it, and the older wording is still th
 test('M10: the "מסודר" label is "אין יתרה פתוחה" in the balance words, the accessible name and the tag',()=>{
   assert(!app.includes('מסודר'));assert(app.includes("settled:['check','אין יתרה פתוחה']")&&app.includes("row.settled?'אין יתרה פתוחה':"));
 });
+test('1.2 follow-up: processing-choice rows are 44px, and the participant form checkbox reads "בטיול"',()=>{
+  assert(/\.processing-choice label\{min-height:44px/.test(css)&&/\.processing-choice input\{[^}]*width:22px/.test(css));
+  assert(app.includes("name=\"active\" ${participant.active!==false?'checked':''}> בטיול</label>"));
+});
 test('security handoff: the 503 code has a Hebrew message',()=>{
   assert(ops.includes("trip_check_unavailable:'לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע.'"));
 });

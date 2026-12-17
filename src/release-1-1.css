@@ -33,3 +33,8 @@
 
 /* M9: the one-line legend under the icon-only game filters. */
 .game-filter-legend{margin:6px 0 10px}
+
+/* Release 1.2 (HMI H1, the groups the first pass missed): every row of a "processing-choice" group (document intake choices, "קישור לפריטים
+   נוספים" on an insurance item) is a 44px-high row, with a 22px control, so the whole row is the tap target. */
+.processing-choice label{min-height:44px;align-items:center}
+.processing-choice input{flex:0 0 22px;width:22px;height:22px;margin:0}
