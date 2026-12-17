@@ -619,7 +619,7 @@ function todayView(){
   const upNextBlock=!upNext?'':nothingLeft?`<div class="today-section-label">הבא בתור</div>${upNextLine(upNext,{labelled:false})}`:upNextLine(upNext);
   const emptyNote=nothingLeft&&!upNext?'<p class="muted today-empty">אין תכניות להיום.</p>':'';
   const doneBlock=split.done.length?`<details class="done-today" ${doneTodayOpen?'open':''}><summary>הסתיימו היום (${split.done.length})</summary><div class="done-list">${split.done.map(doneRow).join('')}</div></details>`:'';
-  const destinationLabel=(state.trip.destinationCountries||[]).join('، ');
+  const destinationLabel=(state.trip.destinationCountries||[]).join(', ');
   return `<section class="card hero"><h2>היום</h2><p class="today-status">${destinationLabel?`${esc(destinationLabel)} · `:''}${fmt(today(),false)}</p>${outOfRangeNote}${leading?dayItemCard(leading,{leading:true}):''}${planBlock}${upNextBlock}${emptyNote}${doneBlock}${suggestedGame?`<div class="game-row suggested-game"><button class="game-open" data-route="game" data-id="${suggestedGame.id}"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>${esc(suggestedGame.title)}</b><small class="muted">הצעת משחק ליום פנוי</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-open" data-route="games"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>כל המשחקים</b></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button></div>`:''}</section><section class="card"><div class="section-head quick-head"><h3>גישה מהירה</h3>${quickLinks}</div>${quickContent}</section>${pending.length?`<section class="card"><div class="section-head"><h3>הצעות לבדיקה</h3><span class="badge warn">${pending.length}</span></div><div class="list">${pending.map(suggestionRow).join('')}</div></section>`:''}`;
 }
 
@@ -810,7 +810,7 @@ function documentRow({source,stateName,flags}){
   const label=`<bdi class="doc-name" dir="ltr">${esc(source.name||source.url)}</bdi>`;
   // 0.8.1: which item(s) this document belongs to -- every linked item's name (its type too when another item shares the name), or an explicit "not linked".
   const linked=linkageLabels(source,state.items,type=>ITEM_TYPES[type]?.label||type);
-  const linkLine=linked.length?`<span class="doc-link">${tabler('link')}<span>מקושר ל־${linked.map(name=>`<bdi>${esc(name)}</bdi>`).join('، ')}</span></span>`:'<span class="doc-link none">לא מקושר לפריט</span>';
+  const linkLine=linked.length?`<span class="doc-link">${tabler('link')}<span>מקושר ל־${linked.map(name=>`<bdi>${esc(name)}</bdi>`).join(', ')}</span></span>`:'<span class="doc-link none">לא מקושר לפריט</span>';
   const body=`${label}<span class="doc-meta">${chip}${notes}</span>${linkLine}`;
   const main=source.kind==='link'?`<a class="doc-main" href="${esc(source.url)}" target="_blank" rel="noopener">${body}</a>`:available?`<button class="doc-main" type="button" data-action="open-source" data-id="${source.id}">${body}</button>`:`<div class="doc-main">${body}</div>`;
   const open=source.kind==='link'?`<a class="t-menu-item" href="${esc(source.url)}" target="_blank" rel="noopener">פתיחה</a>`:available?menuButton('open-source',source,'פתיחה'):'';
@@ -894,7 +894,7 @@ function sourceRow(source,itemId){
 // that opens the game, and the favourite star (44x44, 8px away from the row's own tap zone).
 function gameRow(game){
   const meta=[game.participants,game.duration].filter(Boolean).map(esc).join(' · ');
-  return `<div class="game-row"><button class="game-open" data-route="game" data-id="${game.id}"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>${esc(game.title)}</b><small class="muted">${meta}</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-star ${game.favorite?'on':''}" data-action="game-favorite" data-id="${game.id}" aria-pressed="${Boolean(game.favorite)}" aria-label="${game.favorite?'הסרה מהמועדפים':'הוספה למועדפים'}: ${esc(game.title)}">${tabler('star')}</button></div>`;
+  return `<div class="game-row"><button class="game-open" data-route="game" data-id="${game.id}"><span class="game-icon">${tabler(GAME_ICON_NAMES[game.id]||'dice')}</span><span class="row-main"><b>${esc(game.title)}</b><small class="muted">${meta}</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-star ${game.favorite?'on':''}" data-action="game-favorite" data-id="${game.id}" aria-pressed="${Boolean(game.favorite)}" aria-label="${game.favorite?'הסרה מהמועדפים':'הוספה למועדפים'}: ${esc(game.title)}">${tabler('star')}</button></div>`;
 }
 // 0.9.1 (P91-F1, PO-approved design): the catalog's filters are icons -- favourites a star, "10 דקות" a clock with a bold 10, "בנסיעה" a side-view car,
 // "לכולם" a group of three people. Each keeps its text as the accessible name and tooltip; "הכול" stays a word.
@@ -914,6 +914,8 @@ function gamesView(){
   return `<section class="card"><div class="page-head"><h2>משחקים ופעילויות</h2></div><p class="muted small">ההוראות נשמרות מקומית וזמינות גם ללא אינטרנט.</p><div class="chip-filters game-filters" role="group" aria-label="סינון משחקים">${chips}</div><p class="muted small game-filter-legend">${GAME_FILTERS.filter(([value])=>GAME_FILTER_ICONS[value]).map(([,label])=>label).join(' · ')}</p>${body}</section>`;
 }
 // A uniform page for every game: name, description, who it suits, duration, one primary action.
+// Release 1.3 (HMI L9): one icon per game, all from the icon set the app already has (an unknown game keeps the dice).
+const GAME_ICON_NAMES={'game-road-story':'book','game-20-questions':'info','game-airport-bingo':'checklist','game-thailand-trivia':'world','game-pantomime':'users','game-remind-me':'music','game-guess-moments':'camera','game-imposter':'eye'};
 function gameView(){
   const game=state.games.find(candidate=>candidate.id===state.itemId);
   if(!game)return `<section class="card">${backRow('games')}${emptyState('dice','המשחק לא נמצא','ייתכן שהוסר.','')}</section>`;
@@ -945,7 +947,7 @@ function triviaView(game){
   if(triviaBuilding===game.id){
     const first=state.items.find(item=>['hotel','activity'].includes(item.type)&&item.title);
     const phrases=['אוספים שאלות על מקומות ותרבות ביעד…','מתאימים את השאלות לילדים…',first?`מוסיפים שאלה על <bdi>${esc(first.title.length>24?first.title.slice(0,24).trim():first.title)}</bdi>…`:'מערבבים שאלות על חיי היומיום…'];
-    return `<section class="card">${triviaTop(game)}${largePalm({phrases,label:'בונים טריוויה…',note:'זה יכול לקחת כמה שניות. אין צורך לסגור את המסך.'})}</section>`;
+    return `<section class="card">${triviaTop(game)}${largePalm({phrases,label:'בונים טריוויה…',note:'זה יכול לקחת כמה שניות. אפשר להמתין כאן.'})}</section>`;
   }
   if(gamePlaying===game.id&&(game.deck||[]).length)return triviaPlayView(game);
   const fact=(label,value)=>value?`<div class="fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
@@ -1612,7 +1614,7 @@ const pantomimePlayerIds=game=>pantomimePlayerList(game).map(person=>person.id);
 function pantomimeView(game){
   if(pantomimeBuilding===game.id){
     const phrases=['אוספים ביטויים על מקומות ותרבות ביעד…','בוחרים ביטויים שאפשר לחקות בלי מילים…','מתאימים את הביטויים לילדים…'];
-    return `<section class="card">${triviaTop(game)}${largePalm({phrases,label:'בונים פנטומימה…',note:'זה יכול לקחת כמה שניות. אין צורך לסגור את המסך.'})}</section>`;
+    return `<section class="card">${triviaTop(game)}${largePalm({phrases,label:'בונים פנטומימה…',note:'זה יכול לקחת כמה שניות. אפשר להמתין כאן.'})}</section>`;
   }
   if(gameSetup===game.id)return gameSetupView(game);
   if(gamePlaying===game.id&&(game.deck||[]).length)return pantomimePlayView(game);
@@ -2263,7 +2265,7 @@ function additionalDetailsBlock(item){
   // 0.9.5.5 (Phase 2): every other type shows just its price too; a hotel adds "≈ … ללילה" under it (decision 21: the price is the total for the stay), and who paid is listed when named.
   const nights=item.type==='hotel'&&item.startAt&&item.endAt?daysBetween(dayOf(item.startAt),dayOf(item.endAt)):0,priceEntry=costEntries(state).find(entry=>entry.source==='item'&&entry.itemId===item.id);
   const payerNames=(item.details?.paidBy||[]).map(participantName).filter(Boolean);
-  const rows=additionalDetails(item.details).filter(row=>item.type==='activity'||row.key==='price').flatMap(row=>row.key!=='price'?[row]:[{...row,nightly:nights>=2&&priceEntry?`≈ ${formatAmount(priceEntry.amount/nights,priceEntry.currency)} ללילה`:''},...(payerNames.length?[{key:'paidBy',label:'שולם ע״י',value:payerNames.join('، ')}]:[])]);
+  const rows=additionalDetails(item.details).filter(row=>item.type==='activity'||row.key==='price').flatMap(row=>row.key!=='price'?[row]:[{...row,nightly:nights>=2&&priceEntry?`≈ ${formatAmount(priceEntry.amount/nights,priceEntry.currency)} ללילה`:''},...(payerNames.length?[{key:'paidBy',label:'שולם ע״י',value:payerNames.join(', ')}]:[])]);
   if(!rows.length)return '';
   const open=extraOpenFor===item.id,count=rows.length===1?'פרט אחד':`${rows.length} פרטים`;
   const body=open?`<dl class="extra-facts">${rows.map(row=>`<div class="fact"><dt>${row.label}</dt><dd>${row.map?`<a class="fact-link fact-underline" href="${esc(mapsUrl(row.value))}" target="_blank" rel="noopener">${tabler('pin')} <bdi>${esc(row.value)}</bdi></a>`:`<bdi>${esc(row.value)}</bdi>`}${row.notIncluded?`<div class="muted small">לא כלול: ${esc(row.notIncluded)}</div>`:''}${row.nightly?`<div class="muted small"><bdi dir="ltr">${esc(row.nightly)}</bdi></div>`:''}</dd></div>`).join('')}</dl>`:'';
@@ -2662,12 +2664,12 @@ function settingsHome(){
   const active=state.participants.filter(participant=>participant.active!==false).length,inactive=state.participants.length-active;
   const people=`${active===1?'פעיל אחד':`${active} פעילים`}${inactive?` · ${inactive===1?'1 לא פעיל':`${inactive} לא פעילים`}`:''}`;
   const isOwner=state.trip.ownerUid===currentUid(),editors=(state.trip.editorEmails||[]).length;
-  const destinations=(state.trip.destinationCountries||[]).map(esc).join('، ');
+  const destinations=(state.trip.destinationCountries||[]).map(esc).join(', ');
   const trip=[settingsRow('פרטי הטיול ויעדים',`שם, תאריכים${destinations?` · ${destinations}`:''}`,{page:'trip'}),settingsRow('משתתפים',people,{page:'participants'}),settingsRow('מטבעות ושערי חליפין',(state.trip.currencies||[]).length?`₪ · ${state.trip.currencies.map(entry=>esc(entry.code)).join(' · ')}`:'מטבע הבית ₪',{page:'currencies'})];
   if(isOwner)trip.push(settingsRow('שיתוף הטיול',editors===0?'אין משתמשים נוספים':editors===1?'משתמש אחד עם גישה':`${editors} משתמשים עם גישה`,{page:'sharing'}));
   const account=[settingsRow('הטיולים שלי','מעבר בין טיולים · טיול חדש',{page:'trips'})];
   if(myInvitation?.isAdmin)account.push(settingsRow('ניהול מערכת','הרשאות גישה · למנהלים בלבד',{route:'admin'}));
-  const general=[settingsRow('אודות',`<bdi dir="ltr">${esc(appVersionLabel())}</bdi>`,{page:'about'}),settingsRow('מחיקה','',{page:'delete',danger:true})];
+  const general=[settingsRow('אודות',`<bdi dir="ltr">${esc(appVersionLabel())}</bdi>`,{page:'about'}),settingsRow('מחיקת הטיול','',{page:'delete',danger:true})];
   return `<div class="settings-page"><h2 class="screen-title">הגדרות</h2>${settingsGroup('הטיול הנוכחי',trip)}${settingsGroup('חשבון',account)}${settingsGroup('כללי',general)}</div>`;
 }
 const tripDetailsSection=()=>`<section class="card"><h2>הגדרות הטיול</h2><form id="trip-form"><p class="required-note"><span class="required" aria-hidden="true">*</span> שדה חובה</p><div class="field"><label>${requiredLabel('שם הטיול')}</label><input name="name" required aria-required="true" value="${esc(state.trip.name)}"></div><div class="grid two"><div class="field"><label>תאריך התחלה</label><input type="date" name="startDate" value="${esc(state.trip.startDate)}"></div><div class="field"><label>תאריך סיום</label><input type="date" name="endDate" value="${esc(state.trip.endDate)}"></div></div><button class="btn">שמירה</button></form></section>`;
@@ -2765,7 +2767,7 @@ function intakeModal(){if(ingestBusy)return analyzingModal('הוספה · מסמ
 // Beta 0.8 Phase 2.2 (P21-F10): while a document is analyzed the dialog's own content is REPLACED -- the large palm centred on the
 // screen with "מנתח…", the rotating status line, the hairline and a reassurance line, and the greyed "המשך" at the bottom (the
 // interaction rule: never tappable mid-analysis, never a false "no document selected").
-function analyzingModal(title){return `<div class="modal-bg"><section class="modal analyzing"><div class="modal-head"><h2>${esc(title)}</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><div class="analyzing-body">${largePalm({label:'מנתח…',note:'הניתוח יכול לקחת מספר שניות. אין צורך לסגור את המסך.'})}</div><button class="btn" type="button" disabled aria-disabled="true">המשך</button></section></div>`}
+function analyzingModal(title){return `<div class="modal-bg"><section class="modal analyzing"><div class="modal-head"><h2>${esc(title)}</h2><button class="close" data-action="close" aria-label="סגירה">${tabler('x')}</button></div><div class="analyzing-body">${largePalm({label:'מנתח…',note:'הניתוח יכול לקחת מספר שניות. אפשר להמתין כאן.'})}</div></section></div>`}
 // V6-F fix pass: removed the manual Hotel/Flight picker -- the server now classifies from
 // content the same way it already determines VOID vs. real segments (see analyze_source in
 // smart-import.mjs). Document also replaces the separate PDF/Picture options: one broad-accept
@@ -2935,7 +2937,7 @@ const EXPENSE_GROUPS=[['domain','תחום'],['participant','משתתף'],['day',
 function expenseEntryRow(entry,mode,participants){
   const names=ids=>ids.map(id=>participants.find(person=>person.id===id)?.name).filter(Boolean);
   const shortDate=entry.date?`${Number(entry.date.slice(8))}.${Number(entry.date.slice(5,7))}`:'';
-  const sub=[mode!=='domain'?esc(entry.domain):'',mode!=='day'&&shortDate?`<bdi dir="ltr">${shortDate}</bdi>`:'',entry.payerIds.length?`שולם ע״י ${esc(names(entry.payerIds).join('، '))}`:'',entry.note?esc(entry.note):'',entry.source==='expense'&&entry.linked?'מקושר לפריט':''].filter(Boolean).join(' · ');
+  const sub=[mode!=='domain'?esc(entry.domain):'',mode!=='day'&&shortDate?`<bdi dir="ltr">${shortDate}</bdi>`:'',entry.payerIds.length?`שולם ע״י ${esc(names(entry.payerIds).join(', '))}`:'',entry.note?esc(entry.note):'',entry.source==='expense'&&entry.linked?'מקושר לפריט':''].filter(Boolean).join(' · ');
   const original=`<bdi dir="ltr">${formatAmount(entry.amount,entry.currency)}</bdi>`;
   const home=entry.currency===HOME_CURRENCY?'':entry.homeAmount===null?'<small class="muted">ללא שער</small>':`<small class="muted">≈ <bdi dir="ltr">${formatAmount(entry.homeAmount,HOME_CURRENCY)}</bdi></small>`;
   const attrs=entry.source==='expense'?`data-action="expense-edit" data-id="${entry.expenseId}"`:`data-route="detail" data-id="${entry.itemId}"`;
@@ -2978,7 +2980,7 @@ function expensePersonEntry({entry,count},kind,person){
   const top=share.home!==null?`${foreign?'≈ ':''}${formatAmount(share.home,HOME_CURRENCY)}`:formatAmount(share.original,entry.currency);
   const full=(count>1?`מתוך ${formatAmount(entry.amount,entry.currency)}`:foreign||share.home===null?formatAmount(entry.amount,entry.currency):'')+(share.home===null?' · ללא שער':'');
   const others=kind==='paid'?names(entry.payerIds.filter(id=>id!==person?.id)):[];
-  const sub=[esc(entry.domain),shortDay(entry.date)?`<bdi dir="ltr">${shortDay(entry.date)}</bdi>`:'',others.length?`יחד עם ${esc(others.join('، '))}`:'',entry.source==='item'?'מחיר הפריט':'',kind!=='paid'&&count>1?`משותף ל־${count}`:''].filter(Boolean).join(' · ');
+  const sub=[esc(entry.domain),shortDay(entry.date)?`<bdi dir="ltr">${shortDay(entry.date)}</bdi>`:'',others.length?`יחד עם ${esc(others.join(', '))}`:'',entry.source==='item'?'מחיר הפריט':'',kind!=='paid'&&count>1?`משותף ל־${count}`:''].filter(Boolean).join(' · ');
   const attrs=entry.source==='expense'?`data-action="expense-edit" data-id="${entry.expenseId}"`:`data-route="detail" data-id="${entry.itemId}"`;
   return `<button class="exp-entry" type="button" ${attrs}><span class="exp-entry-main"><b>${esc(entry.label)}${receiptMark(entry)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount"><bdi dir="ltr">${top}</bdi>${full?`<small class="muted"><bdi dir="ltr">${full}</bdi></small>`:''}</span></button>`;
 }
@@ -2986,7 +2988,7 @@ function expensePersonView(){
   if(!state.trip)return empty();
   const {people,noPayer}=personFigures(costEntries(state),state.participants),none=expensePersonId==='none',person=none?null:people.find(row=>row.id===expensePersonId);
   if(!none&&!person)return expensesView();
-  const money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`,list=(items,kind)=>items.length?`<div class="exp-list exp-person-list">${items.map(item=>expensePersonEntry(item,kind,person)).join('')}</div>`:'<p class="muted small">אין הוצאות.</p>';
+  const money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`,list=(items,kind)=>items.length?`<div class="exp-list exp-person-list">${items.map(item=>expensePersonEntry(item,kind,person)).join('')}</div>`:'<p class="muted small">אין הוצאות עדיין. כדי להוסיף: כפתור ההוספה (+) בתחתית המסך, ואז "הוצאה".</p>';
   const body=none
     ?`<div class="exp-stats"><div class="exp-stat"><small>מחירי פריטים</small><b>${money(noPayer.total)}</b></div></div><h3>מחירי פריטים</h3>${list(noPayer.entries.map(entry=>({entry,count:1})),'item')}`
     :`${balanceBlock(person)}${transfersSection(person)}<h3>שולם</h3>${list(person.paidEntries,'paid')}<h3>עבור</h3>${list(person.forEntries,'for')}`;
@@ -2998,7 +3000,7 @@ function itemCostsCard(item){
   if(['link','participant'].includes(item.type))return '';
   const entries=costEntries(state).filter(entry=>entry.itemId===item.id),price=entries.find(entry=>entry.source==='item'),linked=entries.filter(entry=>entry.source==='expense');
   const money=entry=>`<bdi dir="ltr">${formatAmount(entry.amount,entry.currency)}</bdi>`,names=ids=>ids.map(id=>state.participants.find(candidate=>candidate.id===id)?.name).filter(Boolean);
-  const rows=linked.map(entry=>{const sub=[shortDay(entry.date)?`<bdi dir="ltr">${shortDay(entry.date)}</bdi>`:'',entry.payerIds.length?`שולם ע״י ${esc(names(entry.payerIds).join('، '))}`:''].filter(Boolean).join(' · ');return `<button class="exp-entry" type="button" data-action="expense-edit" data-id="${entry.expenseId}"><span class="exp-entry-main"><b>${esc(entry.label)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount">${money(entry)}</span></button>`}).join('');
+  const rows=linked.map(entry=>{const sub=[shortDay(entry.date)?`<bdi dir="ltr">${shortDay(entry.date)}</bdi>`:'',entry.payerIds.length?`שולם ע״י ${esc(names(entry.payerIds).join(', '))}`:''].filter(Boolean).join(' · ');return `<button class="exp-entry" type="button" data-action="expense-edit" data-id="${entry.expenseId}"><span class="exp-entry-main"><b>${esc(entry.label)}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><span class="exp-entry-amount">${money(entry)}</span></button>`}).join('');
   const sums={};for(const entry of entries)sums[entry.currency]=(sums[entry.currency]||0)+entry.amount;
   const total=Object.entries(sums).map(([code,amount])=>formatAmount(amount,code)).join(' · ');
   return `<section class="card nested item-costs"><h3>עלויות</h3>${price?`<div class="ic-row"><span>מחיר הפריט</span><b>${money(price)}</b></div>`:''}${linked.length?`<h4 class="ic-sub">הוצאות מקושרות</h4><div class="exp-entries">${rows}</div>`:''}${linked.length>0?`<div class="ic-row ic-total"><b>סה״כ לפריט</b><b><bdi dir="ltr">${total}</bdi></b></div>`:''}<button class="btn ghost" type="button" data-action="expense-add-for-item" data-id="${item.id}">+ הוסיפו הוצאה לפריט</button></section>`;
@@ -3029,7 +3031,7 @@ function balanceBlock(person){
 function transfersSection(person){
   const list=state.transfers.filter(item=>transferNames(item,person.id)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
   const rows=list.map(item=>`<button class="exp-entry" type="button" data-action="transfer-edit" data-id="${esc(item.id)}"><span class="exp-entry-main"><b>${item.fromId===person.id?`ל${esc(personName(item.toId))}`:`מ${esc(personName(item.fromId))}`}</b><small class="muted"><bdi dir="ltr">${shortDay(item.date)}</bdi> · הקישו לעריכה או למחיקה</small></span><span class="exp-entry-amount"><bdi dir="ltr">${formatAmount(item.amount,item.currency)}</bdi></span></button>`).join('');
-  return `<h3>העברות</h3>${list.length?`<div class="exp-list exp-person-list">${rows}</div>`:'<p class="muted small">עדיין לא סומנו העברות.</p>'}`;
+  return `<h3>העברות</h3>${list.length?`<div class="exp-list exp-person-list">${rows}</div>`:'<p class="muted small">עדיין לא סומנו העברות. כשמעבירים כסף, אפשר לסמן כאן שההעברה בוצעה.</p>'}`;
 }
 // "≈ ₪55" under the amount when the currency is not the home one (at the settings' rate; changing the currency never converts the typed number).
 function transferHomeLine(amountText,currency){
