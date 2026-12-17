@@ -95,6 +95,8 @@ export function isDeletionEligible(invitation,nowIso=new Date().toISOString()){
   return now-revokedAt>=QUARANTINE_DELETION_ELIGIBLE_DAYS*24*60*60*1000;
 }
 
+// Release 1.3 (review finding 9): one plain address (letters, digits, . _ % + - in the name; a dotted domain); no slash, space or second @, so it can never become a path in invitations/{email}.
+export const ADDRESS_PATTERN=/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 export default async function handler(request){
   if(request.method!=='POST')return json({error:'method_not_allowed'},405);
   try{
@@ -114,6 +116,7 @@ export default async function handler(request){
     // Explicit naming, per the frozen requirement's literal wording ("a separate, explicit Product
     // Owner confirmation naming the specific account and scope") -- confirm:true alone, with no
     // targetEmail, or the reverse, is refused; there is no implicit "the currently revoked one".
+    if(!ADDRESS_PATTERN.test(targetEmail)||targetEmail.length>254)throw httpError(400,'invalid_request','targetEmail must be a valid email address.');
     if(!targetEmail||body.confirm!==true)throw httpError(400,'invalid_request','targetEmail and confirm:true are both required.');
     if(targetEmail===user.email)throw httpError(400,'invalid_request','An administrator cannot delete their own account through this action.');
 
@@ -157,7 +160,7 @@ export default async function handler(request){
     return json({deleted:true,targetEmail,deletedTripIds},200);
   }catch(error){
     console.error('FamilyTrips admin account deletion failed',{code:error?.code||'',message:String(error?.message||error)});
-    return json({error:error?.code||'admin_delete_failed',message:String(error?.message||'Account deletion failed.')},Number(error?.status)||500);
+    const status=Number(error?.status)||500;return json({error:error?.code||'admin_delete_failed',message:status>=500?'Account deletion could not be completed.':String(error?.message||'Account deletion failed.')},status);
   }
 }
 export const config={path:'/api/familytrips-admin-delete-account',method:'POST'};
