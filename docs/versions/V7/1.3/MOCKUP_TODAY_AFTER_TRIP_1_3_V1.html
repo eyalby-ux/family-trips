@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 1.3 — Today after the trip</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EEE9E3;font-family:'Heebo',Arial,sans-serif;color:#123F42}
+header{max-width:760px;margin:0 auto;padding:24px 16px 8px;direction:ltr}
+header h1{font-size:20px;margin:0 0 8px}
+header p,header li{font-size:14px;line-height:1.5;margin:4px 0}
+.frame{display:flex;justify-content:center;padding:16px 16px 40px}
+.frame>div{box-shadow:0 2px 14px rgba(0,0,0,.12);border-radius:24px}
+a{color:#123F42}
+</style>
+</head>
+<body>
+<header>
+<h1>1.3 — Today after the trip (frame "נבחר")</h1>
+<p>Static mockup for the Development Agent, exported from the Product Owner's design canvas "היום · אחרי שהטיול נגמר" (frame "נבחר · א + ב, עם הצעה לטיול הבא"), decided 2026-12-16. Decisions: <code>FAMILY_TRIPS_TODAY_AFTER_TRIP_SCOPE_V1.md</code>; build rules: <code>PROMPT_FOR_CLAUDE_CODE_1_3_TODAY_AFTER_TRIP_AND_FIXES_KICKOFF_V1.md</code>.</p>
+<ul>
+<li>Names, amounts, dates and counts are examples (the trip's end date is not known).</li>
+<li>From the top: the header; "נשארו N דברים לסגור" (each row one tap away; one line "הכול סגור" when nothing is left); "מבט לאחור"; the next-trip card (only when another trip hasn't ended).</li>
+<li>Use the app's own components, colours and icons, not this file's inline styles.</li>
+</ul>
+</header>
+<div class="frame">
+<div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#FCFAF7;font-family:'Heebo',Arial,sans-serif;color:#123F42;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:16px 18px 6px;display:flex;flex-direction:column;gap:2px">
+    <h1 style="margin:0;font-size:24px;font-weight:700">היום</h1>
+    <span style="font-size:14px;color:#5F5853">תאילנד · יום שני, 2 בפברואר</span>
+  </div>
+  <div style="flex:1;overflow:auto;padding:6px 18px 12px;display:flex;flex-direction:column;gap:10px">
+    <section style="border-radius:18px;background:#123F42;color:#FFFFFF;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:13px;color:#BFD9D5">הטיול הסתיים לפני 5 ימים</span>
+      <b style="font-size:22px;font-weight:800;line-height:1.2">ברוכים השבים מתאילנד</b>
+      <span style="font-size:13.5px;color:#DDEBE8">7 בינואר – 28 בינואר · 22 ימים · 4 משתתפים</span>
+    </section>
+    <section aria-labelledby="left" style="display:flex;flex-direction:column;gap:6px">
+      <h2 id="left" style="margin:0;font-size:15px;font-weight:700">נשארו 3 דברים לסגור</h2>
+      <a href="#" style="border:1px solid #E7E1DA;border-radius:14px;background:#FFFFFF;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:#123F42"><span style="display:flex;flex-direction:column;gap:1px"><b style="font-size:14.5px">להתחשבן</b><span style="font-size:12.5px;color:#5F5853">יוסי ← נועה ₪840 · מיכל ← נועה ₪400</span></span><span style="font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:#F9ECE7;color:#8A3F22;flex:none">₪1,240</span></a>
+      <a href="#" style="border:1px solid #E7E1DA;border-radius:14px;background:#FFFFFF;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:#123F42"><b style="font-size:14.5px">הוצאות בלי קבלה</b><span style="font-size:12.5px;padding:3px 9px;border-radius:999px;background:#F1ECE6">5</span></a>
+      <a href="#" style="border:1px solid #E7E1DA;border-radius:14px;background:#FFFFFF;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:#123F42"><b style="font-size:14.5px">משימות פתוחות</b><span style="font-size:12.5px;padding:3px 9px;border-radius:999px;background:#F1ECE6">1</span></a>
+    </section>
+    <section aria-labelledby="look" style="display:flex;flex-direction:column;gap:6px">
+      <h2 id="look" style="margin:0;font-size:15px;font-weight:700">מבט לאחור</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+        <div style="border:1px solid #E7E1DA;border-radius:12px;background:#FFFFFF;padding:8px;text-align:center"><b style="font-size:19px">6</b><br><span style="font-size:12px;color:#5F5853">מלונות</span></div>
+        <div style="border:1px solid #E7E1DA;border-radius:12px;background:#FFFFFF;padding:8px;text-align:center"><b style="font-size:19px">5</b><br><span style="font-size:12px;color:#5F5853">טיסות</span></div>
+        <div style="border:1px solid #E7E1DA;border-radius:12px;background:#FFFFFF;padding:8px;text-align:center"><b style="font-size:19px">₪48,350</b><br><span style="font-size:12px;color:#5F5853">הוצאות</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+        <a href="#" style="border:1px solid #E7E1DA;border-radius:12px;background:#FFFFFF;padding:9px 12px;text-decoration:none;color:#123F42;font-size:13.5px;display:flex;flex-direction:column;gap:1px"><b>לוחות בינגו</b><span style="font-size:12px;color:#5F5853">9 לוחות · 3 בינגו!</span></a>
+        <a href="#" style="border:1px solid #E7E1DA;border-radius:12px;background:#FFFFFF;padding:9px 12px;text-decoration:none;color:#123F42;font-size:13.5px;display:flex;flex-direction:column;gap:1px"><b>סיפורים שכתבנו</b><span style="font-size:12px;color:#5F5853">4 סיפורים</span></a>
+      </div>
+    </section>
+    <a href="#" style="border:1px dashed #9FB8B4;border-radius:14px;background:#F5FAF9;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:#123F42"><span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:12.5px;color:#5F5853">הטיול הבא · בעוד 46 ימים</span><b style="font-size:14.5px">פסח ביוון</b></span><span style="font-size:13px;font-weight:700">מעבר לטיול</span></a>
+  </div>
+  <nav aria-label="ניווט ראשי" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E7E1DA;background:#FFFFFF;padding:8px 6px 14px;font-size:11.5px;text-align:center;color:#5F5853">
+    <span style="color:#123F42;font-weight:700">היום</span><span>ציר זמן</span><span>הוצאות</span><span>אריזה</span><span>עוד</span>
+  </nav>
+</div>
+</div>
+</body>
+</html>
