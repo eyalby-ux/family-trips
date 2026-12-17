@@ -6,8 +6,7 @@
 - **Gate:** `npm run check` exit 0; `verify-site.mjs` on qa 12/12.
 - **Open / waiting for the PO:**
   1. **Part A:** #4, #5, #9, #6a, #6b built (approved list) and on qa; #6c, #7, #8 left for after the trip. Item 8 later needs a console step by the PO.
-  2. **L9:** the eight game icons (committed locally ahead of the "show first" rule; easy to change).
-  3. **L10:** approve / change / drop the proposal (open Timeline on the current day while the trip is in progress). Screenshots not produced.
+  2. **L9:** icons approved by the PO (2026-12-17). **L10:** dropped by the PO.
   4. **Part D tap on "הוצאות בלי קבלה"** opens the unfiltered Expenses list (the list has no receipt filter). Add a filter in a later release?
   5. Push ("push it") and promotion are the PO's call. Deadline: Production by 31 December 2026.
   6. Phone QA: `QA_PHONE_CHECKLIST_1_3.md`.
