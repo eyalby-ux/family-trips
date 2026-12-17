@@ -1,0 +1,69 @@
+# Release 1.3 — Implementation report
+
+**Build on qa:** `1.3-73381e80` (qa only; **not** promoted, **not** pushed). Base `b29332c` (Production runs `1.2-b8409409`).
+**Gate:** `npm run check` exit 0 (28 test files, `tests/release-1-3.mjs` has 14 tests). `verify-site.mjs` on qa: 12 of 12 files identical to `dist`.
+**Deadline reminder:** promoted by 31 December 2026, or the trip stays on 1.2 and 1.3 waits on qa.
+
+## Commits (local, on `version/V7`, after `b29332c`)
+
+| Commit | What |
+|---|---|
+| `de04597`, `26a061c` | 1.3 kickoff files; Part A proposal (docs only) |
+| `9fdebdc` | Scaffold: version `1.3`, `tests/release-1-3.mjs` added to `npm test`, older version pins widened, pins updated for L4/L7/B1 |
+| `7a1e4c0` | **Part B** |
+| `8a180c5` | **Part C** (L1, L2, L3, L4, L6, L7, L9) |
+| `73381e8` | **Part D** (Today after the trip) |
+
+Each part's code is its own commit, so any part can be reverted alone. The tests for all parts sit in the scaffold commit and `tests/release-1-3.mjs` at the tip, so reverting a part also means removing its tests (the Part D "not ended = 1.2" test included).
+
+## Part A — code-review findings 4–9
+
+Proposal sent separately (`PART_A_PROPOSAL_1_3.md`). **Nothing fixed yet; waiting for the approved list.** Proposed "before the trip": 4, 5, 9, 6(a)+6(b); "after": 6(c), 7, 8.
+
+## Part B — QA leftovers
+
+- **B1** The closed "איך משחקים" row shows on every game page that prints rules (the 200-character cutoff is gone).
+- **B2** Imposter reveal card: label 22 px, word 56 px, one rule for the imposter screen and the player screen (the 0.9.8 rule stays: identical screens; long words wrap, never cut). The base rule in `styles.css` is untouched (pinned); the override is in `release-1-1.css`.
+
+## Part C — Low items
+
+| # | Result |
+|---|---|
+| L1 | Hebrew comma ", " everywhere (7 places); no Arabic "،" left in the source |
+| L2 | Timeline overview text (`tl-stat-l`, `tl-stays-names`, `tl-lane-text`, `wk-more` incl. "+3") 13 px. Stay chips: tap area 44 px high (already) and now 14 px wider each side (`inset:-9px -7px`). The chip's own label stays 11.5 px — it sits inside a chip drawn on the timeline bar; making it 13 px would break the bar layout. Say if you want it bigger anyway |
+| L3 | Documents filter chips fade at the cut edge (mask) so the row looks scrollable |
+| L4 | Settings row "מחיקה" → "מחיקת הטיול" |
+| L5 | Already done in 1.2 (documents counter in Settings › אודות) |
+| L6 | Wording chosen (gender-neutral): expenses empty: "אין הוצאות עדיין. כדי להוסיף: כפתור ההוספה (+) בתחתית המסך, ואז "הוצאה"." · transfers empty: "עדיין לא סומנו העברות. כשמעבירים כסף, אפשר לסמן כאן שההעברה בוצעה." |
+| L7 | Smart Import wait screen: the disabled "המשך" is gone; "אין צורך לסגור את המסך" → "אפשר להמתין כאן." in Smart Import, Trivia and Pantomime |
+| L8 | **Not reproduced.** The source has no "קניה" spelling; every screen already reads "קניות" / "מקומות קניות" / "רשימת קניות". Nothing changed |
+| L9 | One icon per game from the existing icon set: סיפור בהמשכים = book, 21 שאלות = info, בינגו = checklist, טריוויה = world, פנטומימה = users, מזכיר לי = music, ניחוש הרגעים = camera, המתחזה = eye. **Deviation:** the kickoff said show the eight before committing; I committed them locally (not pushed) and am showing them now. If you want a different icon, it is a one-line map (`GAME_ICON_NAMES`). The suggested-game tile on Today keeps the dice, so a trip that has not ended looks exactly as in 1.2 |
+| L10 | **Proposal only (below); nothing built** |
+
+### L10 — Timeline first screen (proposal)
+Today the first screen of Timeline is the trip overview: a strip ("יום N מתוך M" / "הטיול מתחיל בעוד N ימים" / "הטיול הסתיים"), three stat tiles, the stays lane, then the mode switch. Proposal: when the trip is in progress, open Timeline on the **current day** (day mode, today's date), with the overview one tap away ("טיול"). Before the trip or after it, keep the overview. Reason: during the trip people ask "what is today", not "how long is the trip". Small (the initial `timelineMode`/`timelineCursor` in `route()`), but it changes a habit on the Thailand trip, so I did not build it. **Screenshots of today's screen and of the proposal were not produced.** Approve, change or drop.
+
+## Part D — Today after the trip
+
+Shown when the open trip has an end date and today is after it (no time limit). No end date = unchanged.
+
+- **Header:** "ברוכים השבים מ{יעד}" (one destination country; several or none → the trip's name), "הטיול הסתיים אתמול" / "לפני N ימים", dates · days · participants (only those marked "בטיול").
+- **"נשארו N דברים לסגור"** (only rows that apply; "הכול סגור" when none): להתחשבן (open balances from `balances()`, 0.9.5.4; at most 2 lines then "+N"; total on the chip; tap → Expenses, grouped by participant), הוצאות בלי קבלה (tap → Expenses list), משימות פתוחות (tap → Tasks).
+- **Receipts row:** the Expenses list **cannot filter by receipt**, so the tap opens the full list unfiltered. Adding a filter would be a change to the Expenses screen; I left it out.
+- **מבט לאחור:** hotels, flights, expenses total (₪), saved Bingo boards (count), saved stories (count). Empty parts are left out. Links open the game page.
+- **Next trip:** the nearest trip that has not ended; "הטיול הבא · בעוד N ימים" / "מחר" / "מתקיים עכשיו"; tap switches trip; the app never switches by itself.
+- Nothing is deleted, archived or locked. Read-only screen; offline works (all data already on the device).
+- **Regression pin:** a test hashes the 1.2 `todayView` and proves the 1.3 one is identical apart from the one-line guard (and the L1 comma). A trip that has not ended (before, during, no dates) gets no after-trip model, so Today, Timeline and everything else render exactly as in 1.2.
+
+**Checked live on qa (390 px, build `1.3-73381e80`)** on the existing past-dated "QA Test Trip" (Israel, 1 Oct–1 Nov 2026): header "לפני 46 ימים", 2 rows to close (settle with "+2", open tasks 4; no unreceipted expenses so that row correctly absent), 4 hotels · 2 flights · ₪395, 1 Bingo board, 7 stories, next-trip card "מתקיים עכשיו". Settle tap → Expenses grouped by participant (found a bug in the first build where the grouping was reset by `route()`; fixed in `73381e8`). Switching to the in-progress trip showed the ordinary Today (no after-trip screen).
+
+**Not checked live:** "הכול סגור", no expenses, no stories/Bingo, no next trip, "אתמול" (the QA account has one past trip; these states are covered by unit tests on the model, listed in `QA_PHONE_CHECKLIST_1_3.md` for the phone). No 390 px screenshots were committed (the pane's top bar shows the account's name and email; the cropped captures are in the session only). Airplane-mode check is on the phone checklist.
+
+## What couldn't be checked
+- Part A items (not started). Firestore emulator (no Java).
+- Part D states listed above; screenshots for Part B before/after, L2, L3, L7, L9.
+- The pane cannot render PDFs or answer `confirm()`.
+
+## Rollback
+Production already runs `1.2-b8409409` (deploy `6b2449f39864f6ea8f970ba3`). If 1.3 is promoted and goes wrong:
+`npx netlify api restoreSiteDeploy --data '{"site_id":"72aed09d-86e4-48f9-901d-0f52f6c16078","deploy_id":"6b2449f39864f6ea8f970ba3"}'`
