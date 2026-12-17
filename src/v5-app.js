@@ -3225,6 +3225,7 @@ async function storeOriginal(source,file){
   // ahead of the Firestore Trip document that Storage's own rules require to exist first.
   await ensureTripDocSynced(state.trip.id,state.trip);
   source.storagePath=await uploadAttachment(state.trip.id,source.id,file);
+  putLocalPhoto(source.storagePath,file); // Release 1.2: the original is also kept on this device, so it opens offline
   source.storedOffline=true;
 }
 async function openSource(id){const source=sourceById(id);if(!source)return;if(source.kind==='link'){open(source.url,'_blank','noopener');return}try{
@@ -3234,7 +3235,13 @@ async function openSource(id){const source=sourceById(id);if(!source)return;if(s
   // missing storagePath here means the source itself was never successfully uploaded, not a
   // per-device availability gap.
   if(!source.storagePath){notify('קובץ המקור אינו זמין — ייתכן שהוא לא הועלה בהצלחה');return}
-  const blob=await downloadAttachment(source.storagePath,source.type),record={blob,name:source.name,type:source.type};
+  // Release 1.2 (QA 5.2/5.3): the device copy first, else Storage -- and keep what came down, so the PDF or photo opens offline next time (the same pattern receipts and Bingo photos already use).
+  let blob=await getLocalPhoto(source.storagePath);
+  if(!blob){
+    if(!navigator.onLine){notify('הקובץ עדיין לא נשמר במכשיר — פתחו אותו פעם אחת עם חיבור לאינטרנט');return}
+    blob=await downloadAttachment(source.storagePath,source.type);putLocalPhoto(source.storagePath,blob);
+  }
+  const record={blob,name:source.name,type:source.type};
   // V6-F87 (0.6.7.3 attempt): unlike PDF/PNG/JPEG/WebP -- every one of which every browser already
   // renders inline from a blob: URL opened this way -- no browser renders TIFF natively, so opening
   // one identically silently downloads it instead, with no explanation, inconsistent with every

@@ -116,7 +116,35 @@ async function renderApplication(user = null) {
   if (!appLoaded) { appLoaded = true; await import('./v5-app.js'); }
 }
 
+// Release 1.2 (QA 8.1): an account that is not on the invitation list is turned away with a clear screen, instead of opening an empty app. The data was
+// already protected by firestore.rules, storage.rules and the functions; this only says so. It refuses ONLY on a positive "no active invitation" answer:
+// offline, or if the read itself fails, the app opens as before (the rules still decide what that account can reach).
+function renderNotInvited() {
+  currentUser = null;
+  accountBar.hidden = true;
+  appRoot.innerHTML = '';
+  authRoot.innerHTML = `
+    <main class="auth-page">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <img class="auth-logo" src="/assets/icons/icon-192.png" alt="">
+        <p class="auth-kicker"><bdi>${appVersionLabel()}</bdi></p>
+        <h1 id="auth-title">Family Trips</h1>
+        <p class="auth-error" role="alert">החשבון הזה אינו ברשימת המוזמנים, ולכן אין גישה לאפליקציה.</p>
+        <p>אפשר להתחבר עם חשבון Google אחר, או לבקש הזמנה ממי שמנהל את הטיול.</p>
+        <button class="btn auth-button" id="not-invited-sign-out" type="button">יציאה והתחברות עם חשבון אחר</button>
+      </section>
+    </main>`;
+  document.querySelector('#not-invited-sign-out')?.addEventListener('click', async () => { await signOut(auth); location.reload(); });
+}
+
 async function renderSignedIn(user) {
+  if (navigator.onLine) {
+    try {
+      const { getInvitation } = await import('./cloud-store.js');
+      const invitation = await getInvitation(user.email);
+      if (!invitation || invitation.state !== 'active') { renderNotInvited(); return; }
+    } catch (error) { console.error('Invitation check failed', error); }
+  }
   await renderApplication(user);
 }
 

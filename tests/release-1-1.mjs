@@ -74,6 +74,18 @@ test('1.2 follow-up: processing-choice rows are 44px, and the participant form c
   assert(/\.processing-choice label\{min-height:44px/.test(css)&&/\.processing-choice input\{[^}]*width:22px/.test(css));
   assert(app.includes("name=\"active\" ${participant.active!==false?'checked':''}> בטיול</label>"));
 });
+test('1.2 QA 5.2/5.3: a document opens from the device copy first, is kept after a download, and is kept when it is uploaded',()=>{
+  const i=app.indexOf('async function openSource');const body=app.slice(i,app.indexOf("}catch(error){console.error(error);notify('פתיחת המקור נכשלה')}}",i));
+  assert(body.indexOf('getLocalPhoto(source.storagePath)')>0&&body.indexOf('getLocalPhoto(source.storagePath)')<body.indexOf('downloadAttachment(source.storagePath'));
+  assert(body.includes('putLocalPhoto(source.storagePath,blob)')&&body.includes('הקובץ עדיין לא נשמר במכשיר'));
+  assert(app.includes('putLocalPhoto(source.storagePath,file)'));
+});
+test('1.2 QA 8.1: an account with no active invitation gets a refusal screen; only a positive answer refuses',()=>{
+  const main=read('../src/main.js');
+  assert(main.includes('function renderNotInvited()')&&main.includes('החשבון הזה אינו ברשימת המוזמנים'));
+  assert(main.includes("if (!invitation || invitation.state !== 'active') { renderNotInvited(); return; }"));
+  assert(main.includes('if (navigator.onLine) {')&&main.includes("console.error('Invitation check failed', error)"),'offline or an unreadable answer opens the app as before');
+});
 test('security handoff: the 503 code has a Hebrew message',()=>{
   assert(ops.includes("trip_check_unavailable:'לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע.'"));
 });

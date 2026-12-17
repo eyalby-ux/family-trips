@@ -346,7 +346,7 @@ function test_0_7_2_attachments_use_firebase_storage_not_indexeddb(){
   // downloadAttachment now takes the caller's known content type as a second argument (Test 7 fix,
   // see test_0_7_2_downloadAttachment_avoids_cors_via_getBytes below) -- both real call sites pass
   // source.type, not a bare storagePath-only call.
-  assert(app.includes('downloadAttachment(source.storagePath,source.type)'));
+  assert(app.includes('downloadAttachment(source.storagePath,source.type)')); // Release 1.2: still the Storage path, now behind the device copy
   const storeOriginalStart=app.indexOf('async function storeOriginal(');
   const storeOriginalBody=app.slice(storeOriginalStart,app.indexOf('async function openSource(',storeOriginalStart));
   assert(!/indexedDB/.test(storeOriginalBody));
