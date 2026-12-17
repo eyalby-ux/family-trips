@@ -1,6 +1,6 @@
 # Implementation report — Release 1.1
 
-Version `1.1`, build id `1.1-defcf425` (HEAD `defcf42` on `version/V7`). Deployed to **qa only**. Not promoted to Production, not pushed.
+Version `1.1`, build id `1.1-defcf425` (HEAD `defcf42` on `version/V7`) at the time of writing; deployed to qa only. **Update:** 1.1 was never promoted on its own. Its changes shipped inside Release 1.2 (`1.2-b8409409`), which was promoted to Production on 2026-12-17 and pushed. See the addenda and "Promotion to Production" at the end of this report.
 
 ## What 1.1 is
 No new features. The 14 fixes you approved from the HMI check (§6 of `HMI_CRITIQUE_1_1.md` has the before/after and every Hebrew string), plus the security commit `2d4fcbc` (made by another agent; see `SECURITY_FIXES_HANDOFF.md`), plus the one Hebrew message that commit still needed.
