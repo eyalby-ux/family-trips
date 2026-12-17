@@ -143,7 +143,7 @@ test('interaction rule: wired into the review screen, its submit handler and the
   assert(app.includes("else if(form.id==='suggestion-form'){const suggestion=suggestionById(form.dataset.id);if(!suggestion||isConfirmBlocked("),'a submit that slips through (Enter key) is ignored silently, never a false "no document selected"');
   const busy=app.slice(app.indexOf('function analyzingModal('),app.indexOf('function analyzingModal(')+700);
   // Beta 0.8 Phase 2.1 (P2-F1): the busy modal shows the LARGE palm; the disabled המשך rule is unchanged.
-  assert(busy.includes('largePalm(')&&busy.includes('disabled aria-disabled="true">המשך</button>'),'the busy modal keeps a visibly disabled המשך');
+  assert(busy.includes('largePalm(')&&!busy.includes('>המשך</button>'),'Release 1.3 (L7): the busy modal shows the large palm and no disabled המשך');
   assert(app.includes('async function smartIngest(){\n  if(ingestBusy)return;')&&app.includes('async function attachIngest(itemId){\n  if(ingestBusy)return;'));
   assert.match(css,/\.btn\[disabled\],\.btn\[aria-disabled="true"\]\{background:var\(--bg\);color:var\(--muted\)/,'visibly muted');
 });

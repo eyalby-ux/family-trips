@@ -11,12 +11,12 @@ test('P31-F1: Settings is a home list of rows in three labelled groups; every ro
   const home=fn('settingsHome');
   const order=['הטיול הנוכחי','חשבון','כללי'].map(label=>home.indexOf(`settingsGroup('${label}'`));
   assert(order.every(index=>index>0)&&order[0]<order[1]&&order[1]<order[2],'groups in order');
-  const rows=['פרטי הטיול ויעדים','משתתפים','שיתוף הטיול','הטיולים שלי','ניהול מערכת','אודות','מחיקה'].map(title=>home.indexOf(`settingsRow('${title}'`));
+  const rows=['פרטי הטיול ויעדים','משתתפים','שיתוף הטיול','הטיולים שלי','ניהול מערכת','אודות','מחיקת הטיול'].map(title=>home.indexOf(`settingsRow('${title}'`));
   assert(rows.every(index=>index>0)&&rows.every((index,i)=>i===0||index>rows[i-1]),'rows in the board\'s order');
   assert(home.includes("if(isOwner)trip.push(settingsRow('שיתוף הטיול'"),'sharing is for the trip\'s owner');
   assert(home.includes("if(myInvitation?.isAdmin)account.push(settingsRow('ניהול מערכת','הרשאות גישה · למנהלים בלבד',{route:'admin'}))"),'managers only');
   assert(home.includes('<bdi dir="ltr">${esc(appVersionLabel())}</bdi>'),'the version value is an LTR isolate');
-  assert(home.includes("settingsRow('מחיקה','',{page:'delete',danger:true})"),'a red delete row at the end (under כללי, as on the board)');
+  assert(home.includes("settingsRow('מחיקת הטיול','',{page:'delete',danger:true})"),'a red delete row at the end (under כללי, as on the board)');
   assert(home.includes('${active===1?\'פעיל אחד\':`${active} פעילים`}')&&home.includes("'1 לא פעיל'"),'participants subtitle "N פעילים · N לא פעיל"');
   const row=app.slice(app.indexOf('const settingsRow='),app.indexOf('const settingsGroup='));
   assert(row.includes('<button class="srow')&&row.includes('data-route="${route}"')&&row.includes("tabler('chevron').replace('class=\"ti\"','class=\"ti icon-directional\"')"),'a real button, a mirrored chevron');

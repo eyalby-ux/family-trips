@@ -110,7 +110,7 @@ test('the label: the page title and the "אודות" label read plain "1.0" (no 
   delete globalThis.document;
 });
 test('the version is 1.0 or 1.1',()=>{
-  assert.match(pkg.version,/^1\.[012]$/);assert(pkg.scripts.test.includes('node tests/release-1-0.mjs'));
+  assert.match(pkg.version,/^1\.[0123]$/);assert(pkg.scripts.test.includes('node tests/release-1-0.mjs'));
 });
 
 let failed=0;

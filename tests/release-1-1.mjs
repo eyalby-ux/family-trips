@@ -54,7 +54,7 @@ test('M7: a participant is "בטיול" / "לא בטיול" (no masculine "פע�
   assert(app.includes("inactive?'לא בטיול':'בטיול'")&&!app.includes("inactive?'לא פעיל':'פעיל'"));
 });
 test('M8: a long rules text is folded behind "איך משחקים" on every game page that prints its rules',()=>{
-  assert(app.includes("function gameDescription(game){const text=String(game.instructions||'');return text.length>200?"));
+  assert(app.includes("function gameDescription(game){const text=String(game.instructions||'');return text?`<details class=\"game-rules\">")); // 1.3: the 200-character cutoff is gone
   assert(app.split('${gameDescription(game)}').length-1===6,'every game page that prints its rules folds a long text');assert(!app.includes('<p class="game-description">${esc(game.instructions)}</p>'));
   const remind=/REMIND_ME_INSTRUCTIONS='([^']*)'/.exec(ops)[1];assert(remind.length>200,'"מזכיר לי" is the long one this answers');
   assert(/\.game-rules>summary\{min-height:44px/.test(css));
@@ -107,7 +107,7 @@ test('1.2: a trip Firestore does not have is refused; the Blobs fallback is gone
   assert(ops.includes('trip_not_found:'));
 });
 test('the version is 1.1 or 1.2',()=>{
-  assert.match(pkg.version,/^1\.[12]$/);assert(pkg.scripts.test.includes('node tests/release-1-1.mjs'));
+  assert.match(pkg.version,/^1\.[123]$/);assert(pkg.scripts.test.includes('node tests/release-1-1.mjs'));
 });
 
 let failed=0;

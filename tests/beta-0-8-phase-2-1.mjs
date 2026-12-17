@@ -40,8 +40,8 @@ test('P2-F2: every full-screen wait uses the large palm and no hourglass / spinn
   assert(app.includes("function loading(){return `<div class=\"palm-screen\">${largePalm({phrases:['טוען…']})}</div>`}"),'app start / refresh');
   assert(main.includes("largePalm({ phrases: [phrase] })")&&main.includes("renderPalm('מתחבר…')")&&main.includes("renderPalm('טוען…')"),'sign-in and the very first paint');
   assert(!main.includes("button.textContent = 'מתחבר…'"));
-  assert(app.includes("<div class=\"modal-bg\"><section class=\"modal analyzing\">")&&app.includes('${largePalm({label:')&&app.includes('disabled aria-disabled="true">המשך</button>'),'Smart Import analysis (Beta 0.8 Phase 2.2: the full-screen analyzingModal)');
-  assert(app.includes('disabled aria-disabled="true">המשך</button>'),'המשך stays disabled throughout');
+  assert(app.includes("<div class=\"modal-bg\"><section class=\"modal analyzing\">")&&app.includes('${largePalm({label:'),'Smart Import analysis (Beta 0.8 Phase 2.2: the full-screen analyzingModal)');
+  assert(!app.includes('disabled aria-disabled="true">המשך</button>'),'Release 1.3 (L7): no disabled המשך while waiting');
   assert(!app.includes('⏳')&&!main.includes('⏳'));
   assert(!/<span class="spinner"/.test(app+main),'no spinner element is rendered anywhere');
   assert(app.includes("importStatusPill(stateName,{actions:failedActions})")||true);

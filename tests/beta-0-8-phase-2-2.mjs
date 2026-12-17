@@ -145,7 +145,7 @@ test('P21-F10: the analysis screen REPLACES the dialog -- centred palm, "מנת�
   assert(app.includes("function intakeModal(){if(ingestBusy)return analyzingModal('הוספה · מסמך');"),'the Add dialog shows nothing but the analysis screen while busy');
   assert(fn('attachmentModal').includes('if(ingestBusy)return analyzingModal('),'also the per-item "add document" dialog');
   const screen=line('function analyzingModal(');
-  assert(screen.includes('class="modal analyzing"')&&screen.includes('largePalm({label:\'מנתח…\',note:\'הניתוח יכול לקחת מספר שניות. אין צורך לסגור את המסך.\'})')&&screen.includes('disabled aria-disabled="true">המשך</button>'));
+  assert(screen.includes('class="modal analyzing"')&&screen.includes('largePalm({label:\'מנתח…\',note:\'הניתוח יכול לקחת מספר שניות. אפשר להמתין כאן.\'})')&&!screen.includes('disabled aria-disabled="true">המשך</button>'));
   assert(!screen.includes('source-choice'),'none of the dialog\'s own options are shown');
   const html=largePalm({label:'מנתח…',note:'הערה'});
   assert(html.indexOf('palm-label')<html.indexOf('import-phrases')&&html.indexOf('import-phrases')<html.indexOf('import-hairline')&&html.indexOf('import-hairline')<html.indexOf('palm-note'),'palm, label, status line, hairline, note -- in the mockup\'s order');

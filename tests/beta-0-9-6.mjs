@@ -369,7 +369,7 @@ test('every new Hebrew string of the screens is listed once for the report (no E
   const english=[...source.matchAll(/>([A-Za-z][A-Za-z ]+)</g)].map(entry=>entry[1]);assert.deepEqual(english,[],'no English text in the markup');
 });
 test('the version is 0.9.6 or later in the line and the suite is registered; no rules change',()=>{
-  assert.match(pkg.version,/^(0\.9\.[6789]|1\.[012])$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-6.mjs'));
+  assert.match(pkg.version,/^(0\.9\.[6789]|1\.[0123])$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-6.mjs'));
   assert(pkg.scripts.check.includes('node --check src/twenty-one.js')&&pkg.scripts.check.includes('node --check netlify/functions/_shared/twenty-one.mjs'));
   assert(!read('../firestore.rules').includes('twentyOne')&&!read('../storage.rules').includes('twentyOne'),'the game record is an ordinary field of the games document');
 });

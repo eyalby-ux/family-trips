@@ -33,7 +33,7 @@ test('documents list: which item(s) a document is linked to -- names, type when 
   assert.deepEqual(linkedItemsOf({id:'a'},items).map(item=>item.id),['h','t1']);
   const row=fn('documentRow');
   assert(row.includes('linkageLabels(source,state.items,type=>ITEM_TYPES[type]?.label||type)'));
-  assert(row.includes("מקושר ל־${linked.map(name=>`<bdi>${esc(name)}</bdi>`).join('، ')}")&&row.includes('<span class="doc-link none">לא מקושר לפריט</span>'));
+  assert(row.includes("מקושר ל־${linked.map(name=>`<bdi>${esc(name)}</bdi>`).join(', ')}")&&row.includes('<span class="doc-link none">לא מקושר לפריט</span>'));
   assert(row.includes('<span class="doc-meta">${chip}${notes}</span>${linkLine}'),'on every row, Failed and link rows included');
   assert.match(css,/\.doc-link\{[^}]*overflow-wrap:anywhere/,'several names wrap instead of being cut');
 });
