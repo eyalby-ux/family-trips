@@ -58,3 +58,12 @@ Measured on qa at 390 px: Packing, Tasks, review participant ticks and the ticke
 - **5.2 / 5.3** Documents and photos kept no copy on the device. `openSource` now opens the device copy first, keeps a download, and keeps an upload; a file never opened online gets "הקובץ עדיין לא נשמר במכשיר — פתחו אותו פעם אחת עם חיבור לאינטרנט". Checked on qa with a simulated offline state; real airplane mode on a phone is still to do.
 - **Background download** (`prefetchSources`): the trip's documents are downloaded one at a time after render, online only, not on cellular or data saver (iPhone Safari cannot report this, so it may download on cellular there), max 25 MB each, stored on disk only. On qa the store grew from 2 to 17 files in 35 seconds. Open the real trip once on Wi-Fi before travelling.
 - Not touched: ניחוש הרגעים has no "איך משחקים" row (its text is under the 200-character cutoff), and the המתחזה reveal card text is still small. Both go to 1.3.
+- **Documents counter:** Settings › אודות shows "N מתוך M מסמכים שמורים במכשיר" (only documents that uploaded are counted; a failed upload has no file to save).
+
+## Promotion to Production — 2026-12-17
+Release **1.2** (build `1.2-b8409409`, commit `b840940` on `version/V7`, pushed) was promoted to Production on the PO's explicit instruction, by deploying the same `dist` that qa had served.
+- Production deploy ID: `6b2449f39864f6ea8f970ba3` (unique URL `https://6b2449f39864f6ea8f970ba3--familytripz.netlify.app`).
+- Verified after promotion: 12/12 files on `https://familytripz.netlify.app` identical to the build; the three functions answer 401 when unsigned.
+- Previous Production: `1.0-a0e1432d`, deploy ID `6b22621f92509d4198565ac7`. Rollback: `npx netlify api restoreSiteDeploy --data '{"site_id":"72aed09d-86e4-48f9-901d-0f52f6c16078","deploy_id":"6b22621f92509d4198565ac7"}'`
+- Not yet run on Production: Smart Import as an Editor, and the refusal screen with a non-invited account (seen working on qa). The first phone round for 13.2 (unopened PDF offline) is to be re-run with the counter.
+- Before travelling: every family phone opens the app once online (to update), and the Thailand trip is opened once on Wi-Fi until Settings › אודות shows all documents saved.
