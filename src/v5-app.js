@@ -905,7 +905,7 @@ const GAME_FILTER_ICONS={
   everyone:()=>'<svg class="ti" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="2.8"></circle><path d="M6.5 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h2a4.5 4.5 0 0 1 4.5 4.5V20"></path><circle cx="5.5" cy="9.5" r="2.2"></circle><path d="M1.5 18.5v-1a3 3 0 0 1 3-3h.5"></path><circle cx="18.5" cy="9.5" r="2.2"></circle><path d="M22.5 18.5v-1a3 3 0 0 0-3-3h-.5"></path></svg>',
 };
 // Release 1.1 (HMI M8): a long rules text ("מזכיר לי", "ניחוש הרגעים" run to 7-10 lines) is folded behind "איך משחקים", so the start button is not pushed off the first screen.
-function gameDescription(game){const text=String(game.instructions||'');return text.length>200?`<details class="game-rules"><summary>איך משחקים</summary><p class="game-description">${esc(text)}</p></details>`:`<p class="game-description">${esc(text)}</p>`}
+function gameDescription(game){const text=String(game.instructions||'');return text?`<details class="game-rules"><summary>איך משחקים</summary><p class="game-description">${esc(text)}</p></details>`:''} // Release 1.3: no length cutoff, every game page has the closed row
 function gamesView(){
   const filter=state.gameFilter||'all',games=filterGames(state.games,filter);
   const chips=GAME_FILTERS.map(([value,label])=>`<button class="filter-chip ${GAME_FILTER_ICONS[value]?'icon-chip ':''}${value==='favorites'?'star ':''}${filter===value?'active':''}" data-action="game-filter" data-filter="${value}" aria-pressed="${filter===value}"${GAME_FILTER_ICONS[value]?` aria-label="${label}" title="${label}"`:''}>${GAME_FILTER_ICONS[value]?GAME_FILTER_ICONS[value]():label}</button>`).join('');

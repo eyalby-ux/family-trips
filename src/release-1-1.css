@@ -38,3 +38,8 @@
    נוספים" on an insurance item) is a 44px-high row, with a 22px control, so the whole row is the tap target. */
 .processing-choice label{min-height:44px;align-items:center}
 .processing-choice input{flex:0 0 22px;width:22px;height:22px;margin:0}
+
+/* Release 1.3 (QA leftover): the Imposter secret card is bigger on a phone. ONE rule for the imposter and the players (the 0.9.8 rule: the two screens look
+   identical from across the table); a long word or hint wraps and is never cut. */
+.im-secret small{font-size:22px}
+.im-secret b{font-size:56px;line-height:1.1}
