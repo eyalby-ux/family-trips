@@ -49,3 +49,6 @@ Commit `7b8b62d`, build `1.2-7b8b62d5` on qa, pushed to `version/V7`. Not promot
 - Version 1.2; eight older version-pin tests widened to accept 1.2; the 0.7.2 test that required the fallback now asserts it is gone; one new test in `tests/release-1-1.mjs`.
 - Gate: `npm run check` exit 0; qa files 11/11 identical, functions 401 unsigned.
 - **Not tested signed in:** the 404 path needs a trip that exists locally but not in Firestore. A trip created offline and never synced will now fail Smart Import and games with the new message. Open the Thailand trip once with a connection before travelling.
+
+### 1.2 follow-up: tick boxes the first pass missed (commit `d555648`, build `1.2-d555648d`)
+Measured on qa at 390 px: Packing, Tasks, review participant ticks and the ticket "נוצל" tick were already 44 px. Rows in `.processing-choice` groups (document intake choices, "קישור לפריטים נוספים" on an insurance item) were 13 px controls in 24 px rows; they are now 44 px-high rows with a 22 px control (`src/release-1-1.css`). The participant form checkbox "פעיל" now reads "בטיול" (M7 had missed it). Checked on a probe of the same markup, not on a real insurance item or the intake flow; both are on the phone checklist (10.11, 10.12).

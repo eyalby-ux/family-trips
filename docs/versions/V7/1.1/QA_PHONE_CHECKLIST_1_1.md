@@ -73,3 +73,8 @@ The throwaway trip "QA rules check (delete me)" was already deleted during 1.0; 
 | 11.1 | With a connection, open the real trip and run one Smart Import (or any AI game) | Works, no "הטיול לא נמצא בשרת" message |
 | 11.2 | Create a new trip with a connection, wait a few seconds, then use Smart Import in it | Works |
 | 11.3 | Create a trip in airplane mode, reconnect, wait for sync, then use Smart Import | Works once synced; if you try before it syncs you may see "הטיול לא נמצא בשרת" (expected) |
+
+## 12. Added with build `1.2-d555648d`
+| 10.11 | Open an insurance item that offers "קישור לפריטים נוספים"; tap beside a tick | The row toggles; nothing else opens |
+| 10.12 | Add a document and tap the processing choices | Each row is easy to hit with a thumb |
+| 10.13 | Edit a participant | The checkbox reads "בטיול" |
