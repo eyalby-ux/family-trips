@@ -2671,11 +2671,20 @@ function settingsHome(){
   return `<div class="settings-page"><h2 class="screen-title">הגדרות</h2>${settingsGroup('הטיול הנוכחי',trip)}${settingsGroup('חשבון',account)}${settingsGroup('כללי',general)}</div>`;
 }
 const tripDetailsSection=()=>`<section class="card"><h2>הגדרות הטיול</h2><form id="trip-form"><p class="required-note"><span class="required" aria-hidden="true">*</span> שדה חובה</p><div class="field"><label>${requiredLabel('שם הטיול')}</label><input name="name" required aria-required="true" value="${esc(state.trip.name)}"></div><div class="grid two"><div class="field"><label>תאריך התחלה</label><input type="date" name="startDate" value="${esc(state.trip.startDate)}"></div><div class="field"><label>תאריך סיום</label><input type="date" name="endDate" value="${esc(state.trip.endDate)}"></div></div><button class="btn">שמירה</button></form></section>`;
+// Release 1.2: how many of the trip's documents are kept on this device (so you can see the background download is done before you travel). Counted when the page opens and again as each file arrives.
+let offlineDocs=null;
+async function refreshOfflineDocs(){
+  const sources=(state.sources||[]).filter(source=>source.storagePath&&source.kind!=='link');
+  let saved=0;for(const source of sources)if(await hasLocalPhoto(source.storagePath))saved++;
+  const next={saved,total:sources.length};
+  if(!offlineDocs||offlineDocs.saved!==next.saved||offlineDocs.total!==next.total){offlineDocs=next;if(state.view==='settings'&&state.settingsPage==='about')render()}
+}
+const offlineDocsSection=()=>{refreshOfflineDocs();const d=offlineDocs;return `<section class="card"><h2>מסמכים במכשיר</h2><p id="offline-docs-count">${d?`${d.saved} מתוך ${d.total} מסמכים שמורים במכשיר`:'בודק…'}</p><p class="muted small">מסמך שמור במכשיר נפתח גם בלי אינטרנט. ההורדה מתבצעת ברקע, בחיבור לאינטרנט.${navigator.onLine?'':' אין חיבור כרגע.'}</p></section>`};
 const aboutSection=()=>`<section class="card"><h2>אודות</h2><p class="muted small"><bdi>${esc(appVersionLabel())}</bdi>${buildVersionLabel()?` · בנייה <bdi>${esc(buildVersionLabel())}</bdi>`:''}</p></section>`;
 const isTripOwner=()=>state.trip?.ownerUid===currentUid();
 const deleteSection=()=>`<section class="card danger-zone"><p class="muted">הפעולות חלות רק על הטיול הנוכחי: <b>${esc(state.trip.name)}</b>.</p><div class="danger-option"><div><h3>מחיקת נתוני הטיול</h3>${isTripOwner()?'<p class="muted">מוחקת פריטים, מסמכים, משימות, קניות, אריזה, מיקומים ומשתתפים; שם הטיול והתאריכים נשארים.</p></div><button class="btn warn" data-action="reset-trip-data">מחיקת נתוני הטיול</button>':'<p class="muted">רק בעל הטיול יכול למחוק את נתוני הטיול. הטיול הזה שותף איתך.</p></div>'}</div><div class="danger-option"><div><h3>מחיקת הטיול הנוכחי</h3>${isTripOwner()?'<p class="muted">מוחקת את הטיול ואת כל הנתונים המקומיים המשויכים אליו.</p></div><button class="btn danger" data-action="delete-current-trip">מחיקת הטיול</button>':'<p class="muted">רק בעל הטיול יכול למחוק אותו. הטיול הזה שותף איתך.</p></div>'}</div></section>`;
 function settingsPage(page){
-  const body={trip:()=>tripDetailsSection()+destinationsSection(),participants:participantsSection,currencies:currenciesSection,sharing:()=>sharingSection()||'<section class="card"><p class="muted">שיתוף הטיול זמין לבעל הטיול בלבד.</p></section>',trips:tripsSection,about:aboutSection,delete:deleteSection}[page];
+  const body={trip:()=>tripDetailsSection()+destinationsSection(),participants:participantsSection,currencies:currenciesSection,sharing:()=>sharingSection()||'<section class="card"><p class="muted">שיתוף הטיול זמין לבעל הטיול בלבד.</p></section>',trips:tripsSection,about:()=>aboutSection()+offlineDocsSection(),delete:deleteSection}[page];
   return `<div class="settings-page settings-sub settings-${page}">${backRow('settings','','',esc(SETTINGS_TITLES[page]))}${body()}</div>`;
 }
 function settingsView(){if(!state.trip)return empty();return SETTINGS_TITLES[state.settingsPage]?settingsPage(state.settingsPage):settingsHome()}
@@ -3206,7 +3215,7 @@ async function prefetchSources(){
       if(!path||source.kind==='link'||prefetchTried.has(path)||Number(source.size||0)>PREFETCH_MAX_BYTES)continue;
       prefetchTried.add(path);
       if(await hasLocalPhoto(path))continue;
-      try{await putLocalPhoto(path,await downloadAttachment(path,source.type),{keepInMemory:false})}catch(error){console.warn('Prefetch failed',path,error)}
+      try{await putLocalPhoto(path,await downloadAttachment(path,source.type),{keepInMemory:false});refreshOfflineDocs()}catch(error){console.warn('Prefetch failed',path,error)}
     }
   }finally{prefetchRunning=false}
 }

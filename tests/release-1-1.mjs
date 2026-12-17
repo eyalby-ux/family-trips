@@ -93,6 +93,11 @@ test('1.2: the trip documents are downloaded in the background, gently',()=>{
   assert(app.includes('syncReceipts();prefetchSources();'),'started from render, like the other syncs');
   const lp=read('../src/local-photos.js');assert(lp.includes('export async function hasLocalPhoto')&&lp.includes('keepInMemory=true'));
 });
+test('1.2: Settings > About shows how many documents are saved on the device',()=>{
+  assert(app.includes('about:()=>aboutSection()+offlineDocsSection()'));
+  assert(app.includes('\u0024{d.saved} מתוך \u0024{d.total} מסמכים שמורים במכשיר')&&app.includes('async function refreshOfflineDocs'));
+  assert(app.includes('hasLocalPhoto(source.storagePath)')&&app.includes("refreshOfflineDocs()}catch(error){console.warn('Prefetch failed'"));
+});
 test('security handoff: the 503 code has a Hebrew message',()=>{
   assert(ops.includes("trip_check_unavailable:'לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע.'"));
 });
