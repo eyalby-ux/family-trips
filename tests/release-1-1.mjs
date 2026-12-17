@@ -86,6 +86,13 @@ test('1.2 QA 8.1: an account with no active invitation gets a refusal screen; on
   assert(main.includes("if (!invitation || invitation.state !== 'active') { renderNotInvited(); return; }"));
   assert(main.includes('if (navigator.onLine) {')&&main.includes("console.error('Invitation check failed', error)"),'offline or an unreadable answer opens the app as before');
 });
+test('1.2: the trip documents are downloaded in the background, gently',()=>{
+  const i=app.indexOf('async function prefetchSources');const body=app.slice(i,app.indexOf("addEventListener('online',()=>{prefetchTried.clear()",i));
+  assert(body.includes('!navigator.onLine')&&body.includes('connection?.saveData||connection?.type===\'cellular\'')&&body.includes('PREFETCH_MAX_BYTES'));
+  assert(body.includes('hasLocalPhoto(path)')&&body.includes('{keepInMemory:false}')&&body.includes('prefetchRunning'));
+  assert(app.includes('syncReceipts();prefetchSources();'),'started from render, like the other syncs');
+  const lp=read('../src/local-photos.js');assert(lp.includes('export async function hasLocalPhoto')&&lp.includes('keepInMemory=true'));
+});
 test('security handoff: the 503 code has a Hebrew message',()=>{
   assert(ops.includes("trip_check_unavailable:'לא הצלחנו לאמת את הטיול כרגע. נסו שוב בעוד רגע.'"));
 });

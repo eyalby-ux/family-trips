@@ -18,7 +18,7 @@ import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTE
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {savedBoardHtml,savedListHtml,shortDate} from './bingo-view.js';
 import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,BOARD_CELLS,SAVED_BOARDS_PER_PLACE,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,findSavedBoard,foundCount,freshCompletions,locationOfPath,pendingPhotos,pruneCelebrated,removeSavedBoard,saveAndDealNew,savedBoardsOf,syncPendingPhotos} from './bingo.js';
-import {deleteLocalPhoto,getLocalPhoto,putLocalPhoto} from './local-photos.js';
+import {deleteLocalPhoto,getLocalPhoto,hasLocalPhoto,putLocalPhoto} from './local-photos.js';
 import {shrinkImage} from './image-utils.js';
 import {onboardingTripFrom,showsOnboarding} from './onboarding.js';
 import {syncStripText,cloudFailureMessage} from './ui-states.js';
@@ -3189,8 +3189,28 @@ document.querySelector('#app').innerHTML=`<div class="shell">${syncBanner()}${he
   for(const anchor of document.querySelectorAll('#app a[href]'))if(!isSafeHref(anchor.getAttribute('href'),location.href))anchor.removeAttribute('href');
   const chipRow=document.querySelector('.doc-filters,.game-filters');if(chipRow&&keepChipScroll!==undefined)chipRow.scrollLeft=keepChipScroll;
   const tqListNow=document.querySelector('#tq-list');if(tqListNow)tqListNow.scrollTop=tqListKeep&&!tqListKeep.atEnd?tqListKeep.top:tqListNow.scrollHeight;
-  fitActionRows();hydrateBingoPhotos();hydrateReceipts();syncReceipts();
+  fitActionRows();hydrateBingoPhotos();hydrateReceipts();syncReceipts();prefetchSources();
 }
+// Release 1.2: the trip's documents are kept on this device in the background, so they open offline without having been opened once first. One at a time,
+// only online, never on a metered or "data saver" connection, no file over 25 MB; a failure is not retried until the phone comes back online.
+const PREFETCH_MAX_BYTES=25*1024*1024;
+const prefetchTried=new Set();let prefetchRunning=false;
+async function prefetchSources(){
+  if(prefetchRunning||!state.trip||!navigator.onLine)return;
+  const connection=navigator.connection;if(connection?.saveData||connection?.type==='cellular')return;
+  prefetchRunning=true;
+  try{
+    for(const source of state.sources.slice()){
+      if(!navigator.onLine)break;
+      const path=source.storagePath;
+      if(!path||source.kind==='link'||prefetchTried.has(path)||Number(source.size||0)>PREFETCH_MAX_BYTES)continue;
+      prefetchTried.add(path);
+      if(await hasLocalPhoto(path))continue;
+      try{await putLocalPhoto(path,await downloadAttachment(path,source.type),{keepInMemory:false})}catch(error){console.warn('Prefetch failed',path,error)}
+    }
+  }finally{prefetchRunning=false}
+}
+addEventListener('online',()=>{prefetchTried.clear();prefetchSources()});
 
 // 0.7.2: source bytes now go to Firebase Storage (trips/{tripId}/sources/{sourceId}/...), not the
 // old per-device IndexedDB store -- see cloud-store.js's uploadAttachment/downloadAttachment and
