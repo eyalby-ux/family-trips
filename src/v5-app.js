@@ -19,6 +19,8 @@ import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {savedBoardHtml,savedListHtml,shortDate} from './bingo-view.js';
 import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,BOARD_CELLS,SAVED_BOARDS_PER_PLACE,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,findSavedBoard,foundCount,freshCompletions,locationOfPath,pendingPhotos,pruneCelebrated,removeSavedBoard,saveAndDealNew,savedBoardsOf,syncPendingPhotos} from './bingo.js';
 import {deleteLocalPhoto,getLocalPhoto,hasLocalPhoto,putLocalPhoto} from './local-photos.js';
+import {afterTripModel} from './today-after-trip.js';
+import {totalSavedBoards} from './bingo.js';
 import {shrinkImage} from './image-utils.js';
 import {onboardingTripFrom,showsOnboarding} from './onboarding.js';
 import {syncStripText,cloudFailureMessage} from './ui-states.js';
@@ -583,8 +585,24 @@ function upNextLine(item,{labelled=true}={}){
   return `<button class="up-next" data-route="detail" data-id="${item.id}"><span class="up-next-when"><bdi>${esc(shortDayLabel(item.startAt))}</bdi><bdi>${esc(timeOnly(item.startAt))}</bdi></span><span class="up-next-body">${labelled?'<small class="muted">הבא בתור</small>':''}<b>${esc(item.title)}</b></span></button>`;
 }
 let doneTodayOpen=false;
+// Release 1.3 (Part D): Today after the trip. Nothing is deleted or locked, and the app never switches trips by itself.
+function afterTripToday(){
+  const entries=costEntries(state),money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`;
+  const model=afterTripModel({trip:state.trip,todayKey:today(),participants:state.participants,items:state.items,expenses:state.expenses,tasks:state.tasks,
+    totalHome:totalsOf(entries).home,hasEntries:entries.length>0,suggestions:balances(entries,state.transfers,state.participants,state.trip).suggestions,money,
+    bingoBoards:totalSavedBoards(bingoGame()),stories:(stData(stGame()).stories||[]).length,trips:myTrips,rangeText:(from,to)=>`${fmt(from,false)} – ${fmt(to,false)}`});
+  if(!model)return '';
+  const rowTarget={settle:'data-action="after-trip-balances"',receipts:'data-route="expenses"',tasks:'data-route="tasks"'};
+  const rows=model.rows.map(row=>`<button class="ta-row" type="button" ${rowTarget[row.key]}><span class="ta-row-main"><b>${row.title}</b>${row.detail?`<small>${row.detail}</small>`:''}</span><span class="ta-chip">${row.value}</span></button>`).join('');
+  const left=model.closed?'<p class="ta-closed" role="status">הכול סגור</p>':`<section class="ta-block" aria-labelledby="ta-left"><h3 id="ta-left">${model.heading}</h3>${rows}</section>`;
+  const linkTarget={bingo:`data-route="game" data-id="${BINGO_ID}"`,stories:`data-route="game" data-id="${STORY_ID}"`};
+  const look=model.tiles.length||model.links.length?`<section class="ta-block" aria-labelledby="ta-look"><h3 id="ta-look">מבט לאחור</h3>${model.tiles.length?`<div class="ta-tiles">${model.tiles.map(tile=>`<div class="ta-tile"><b>${tile.value}</b><span>${tile.label}</span></div>`).join('')}</div>`:''}${model.links.length?`<div class="ta-links">${model.links.map(link=>`<button class="ta-link" type="button" ${linkTarget[link.key]}><b>${link.title}</b><span>${link.value}</span></button>`).join('')}</div>`:''}</section>`:'';
+  const next=model.next?`<button class="ta-next" type="button" data-action="switch-trip" data-id="${esc(model.next.id)}"><span class="ta-next-main"><small>${model.next.label}</small><b>${esc(model.next.name)}</b></span><span>מעבר לטיול</span></button>`:'';
+  return `<section class="card hero ta-today"><h2>היום</h2><div class="ta-hero"><small>${model.header.ago}</small><b>${esc(model.header.welcome)}</b><span>${model.header.facts}</span></div>${left}${look}${next}</section>`;
+}
 function todayView(){
   if(!state.trip)return empty();
+  const afterTrip=afterTripToday();if(afterTrip)return afterTrip; // Release 1.3: only a trip whose end date has passed; any other trip falls through to Today exactly as in 1.2
   const op=currentOperational(state.items);
   // Beta 0.8 Phase 1.1 (F3): Today's plan lists ONLY today's own items. op.next used to be folded
   // into this list and rendered time-only, so a Jan 7 flight read as happening today -- it now
@@ -896,6 +914,8 @@ function gameRow(game){
   const meta=[game.participants,game.duration].filter(Boolean).map(esc).join(' · ');
   return `<div class="game-row"><button class="game-open" data-route="game" data-id="${game.id}"><span class="game-icon">${tabler(GAME_ICON_NAMES[game.id]||'dice')}</span><span class="row-main"><b>${esc(game.title)}</b><small class="muted">${meta}</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-star ${game.favorite?'on':''}" data-action="game-favorite" data-id="${game.id}" aria-pressed="${Boolean(game.favorite)}" aria-label="${game.favorite?'הסרה מהמועדפים':'הוספה למועדפים'}: ${esc(game.title)}">${tabler('star')}</button></div>`;
 }
+// Release 1.3 (HMI L9): one icon per game, all from the icon set the app already has (an unknown game keeps the dice).
+const GAME_ICON_NAMES={'game-road-story':'book','game-20-questions':'info','game-airport-bingo':'checklist','game-thailand-trivia':'world','game-pantomime':'users','game-remind-me':'music','game-guess-moments':'camera','game-imposter':'eye'};
 // 0.9.1 (P91-F1, PO-approved design): the catalog's filters are icons -- favourites a star, "10 דקות" a clock with a bold 10, "בנסיעה" a side-view car,
 // "לכולם" a group of three people. Each keeps its text as the accessible name and tooltip; "הכול" stays a word.
 const GAME_FILTER_ICONS={
@@ -914,8 +934,6 @@ function gamesView(){
   return `<section class="card"><div class="page-head"><h2>משחקים ופעילויות</h2></div><p class="muted small">ההוראות נשמרות מקומית וזמינות גם ללא אינטרנט.</p><div class="chip-filters game-filters" role="group" aria-label="סינון משחקים">${chips}</div><p class="muted small game-filter-legend">${GAME_FILTERS.filter(([value])=>GAME_FILTER_ICONS[value]).map(([,label])=>label).join(' · ')}</p>${body}</section>`;
 }
 // A uniform page for every game: name, description, who it suits, duration, one primary action.
-// Release 1.3 (HMI L9): one icon per game, all from the icon set the app already has (an unknown game keeps the dice).
-const GAME_ICON_NAMES={'game-road-story':'book','game-20-questions':'info','game-airport-bingo':'checklist','game-thailand-trivia':'world','game-pantomime':'users','game-remind-me':'music','game-guess-moments':'camera','game-imposter':'eye'};
 function gameView(){
   const game=state.games.find(candidate=>candidate.id===state.itemId);
   if(!game)return `<section class="card">${backRow('games')}${emptyState('dice','המשחק לא נמצא','ייתכן שהוסר.','')}</section>`;
@@ -3865,6 +3883,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='receipt-remove'){const form=document.querySelector('#expense-form');if(form&&state.modal?.draft){const draft=readExpenseForm(form,state.modal.draft);if(receiptNeedsConnection(draft)){notify('אפשר להסיר קבלה שכבר הועלתה רק בחיבור לאינטרנט.',5000);return}if(draft.receipt&&draft.receipt.path!==draft.originalReceipt?.path)deleteReceiptObjects([draft.receipt]);state.modal={...state.modal,draft:{...draft,receipt:null}};render()}}
   else if(action==='receipt-open'){const receipt=state.modal?.draft?.receipt;if(receipt){if(isPdf(receipt))openReceiptPdf(receipt,window.open('','_blank'));else{state.modal={type:'receipt-view',receipt,prev:state.modal};render()}}}
   else if(action==='receipt-view-close'){state.modal=state.modal?.prev||null;render()}
+  else if(action==='after-trip-balances'){route('expenses');expenseGroupMode='participant';expenseOpenKey='';render()}
   else if(action==='expense-group'){expenseGroupMode=button.dataset.mode;expenseOpenKey='';render()}
   else if(action==='expense-toggle'){expenseOpenKey=expenseOpenKey===button.dataset.key?'':button.dataset.key;render()}
   else if(action==='currency-add'){state.modal={type:'currency'};render()}

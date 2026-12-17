@@ -50,3 +50,18 @@
 .tl-seg::after{inset:-9px -7px}
 /* L3: the Documents filter row fades at its cut edge, so it looks scrollable. */
 .doc-filters{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px);mask-image:linear-gradient(to right,transparent 0,#000 16px)}
+
+/* Release 1.3, Part D: Today after the trip (mockup frame "נבחר"). */
+.ta-hero{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px;padding:14px 16px;border-radius:18px;background:var(--ink);color:#fff}
+.ta-hero small{font-size:13px;opacity:.85}.ta-hero b{font-size:22px;font-weight:800;line-height:1.2}.ta-hero span{font-size:13.5px;opacity:.9}
+.ta-block{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.ta-block h3{margin:0;font-size:15px}
+.ta-row,.ta-link,.ta-next{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.ta-row-main{display:flex;flex-direction:column;gap:2px;min-width:0}.ta-row-main small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.ta-chip{flex:none;font-weight:700}
+.ta-closed{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--teal-soft);font-weight:700}
+.ta-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.ta-tile{display:flex;flex-direction:column;align-items:center;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:center}
+.ta-tile b{font-size:19px}.ta-tile span{font-size:13px;color:var(--muted)}
+.ta-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.ta-link{flex-direction:column;align-items:flex-start;gap:1px;font-size:13.5px}.ta-link span{color:var(--muted);font-size:13px}
+.ta-next{border-style:dashed;background:var(--teal-soft)}.ta-next-main{display:flex;flex-direction:column}.ta-next-main small{font-size:13px;color:var(--muted)}

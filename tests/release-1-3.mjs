@@ -95,7 +95,7 @@ test('Part D: the next-trip card (upcoming, in progress, none, ended ones ignore
   assert.equal(afterTripModel(base({trips:[trips[0],trips[1]]})).next,null);
 });
 test('Part D: the screen is wired: rows and links go to the right place, the app never switches trips by itself, nothing is deleted',()=>{
-  assert(app.includes('data-action="after-trip-balances"')&&app.includes("action==='after-trip-balances'){expenseGroupMode='participant'"));
+  assert(app.includes('data-action="after-trip-balances"')&&app.includes("action==='after-trip-balances'){route('expenses');expenseGroupMode='participant'"));
   assert(app.includes('data-route="expenses"')&&app.includes('data-route="tasks"')&&app.includes('data-action="switch-trip" data-id="${esc(model.next.id)}"'));
   const body=app.slice(app.indexOf('function afterTripToday'),app.indexOf('function todayView'));assert(!/state\.[a-zA-Z]+\s*=[^=]|delete |splice|\.filter\(.*state\./.test(body.replace(/state\.view/g,'')),'the screen only reads');
   assert(!body.includes('switchTrip(')&&!body.includes('openTrip('));
