@@ -78,3 +78,9 @@ The throwaway trip "QA rules check (delete me)" was already deleted during 1.0; 
 | 10.11 | Open an insurance item that offers "קישור לפריטים נוספים"; tap beside a tick | The row toggles; nothing else opens |
 | 10.12 | Add a document and tap the processing choices | Each row is easy to hit with a thumb |
 | 10.13 | Edit a participant | The checkbox reads "בטיול" |
+
+## 13. Added with build `1.2-95c13019`
+| 13.1 | On Wi-Fi, open the real trip and leave the app open for a couple of minutes | The documents download in the background |
+| 13.2 | Then airplane mode: open a PDF you never opened on this phone | It opens |
+| 13.3 | Airplane mode: open a photo document | It shows |
+| 13.4 | With a non-invited account (re-run of 8.1) | The refusal screen with a sign-out button |
