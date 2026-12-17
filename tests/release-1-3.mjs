@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import {isPrivateIp,convertTiffToPng,MAX_TIFF_PIXELS} from '../netlify/functions/smart-import.mjs';
+import {ADDRESS_PATTERN} from '../netlify/functions/admin-delete-account.mjs';
+import UTIF from 'utif2';
 import {afterTripModel,endedAgoText,nextTripOf,welcomeText} from '../src/today-after-trip.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
@@ -100,6 +103,32 @@ test('Part D: the screen is wired: rows and links go to the right place, the app
   const body=app.slice(app.indexOf('function afterTripToday'),app.indexOf('function todayView'));assert(!/state\.[a-zA-Z]+\s*=[^=]|delete |splice|\.filter\(.*state\./.test(body.replace(/state\.view/g,'')),'the screen only reads');
   assert(!body.includes('switchTrip(')&&!body.includes('openTrip('));
   assert(css.includes('.ta-hero{')&&css.includes('.ta-next{'));
+});
+
+// ---------- Part A (approved by the PO 2026-12-17: findings 4, 5, 9, 6a, 6b) ----------
+test('Part A #4: IPv4-in-IPv6, NAT64, carrier-grade NAT and benchmark ranges are private; public addresses are not',()=>{
+  for(const a of ['::ffff:127.0.0.1','::ffff:7f00:1','::ffff:10.1.2.3','64:ff9b::a00:1','100.64.0.1','100.127.255.255','198.18.0.1','198.19.9.9','::127.0.0.1','::1','10.0.0.1','192.168.1.1','169.254.169.254','fd00::1'])assert.equal(isPrivateIp(a),true,a);
+  for(const a of ['8.8.8.8','100.63.0.1','100.128.0.1','198.20.0.1','2606:4700::1111','::ffff:8.8.8.8','64:ff9b::808:808','2001:db8::1'])assert.equal(isPrivateIp(a),false,a);
+});
+const tiff=(w,h)=>{const buf=new Uint8Array(UTIF.encodeImage(new Uint8Array(2*2*4).fill(200),2,2)),dv=new DataView(buf.buffer),le=buf[0]===0x49,off=dv.getUint32(4,le),n=dv.getUint16(off,le);
+  for(let i=0;i<n;i++){const e=off+2+i*12,tag=dv.getUint16(e,le);if(tag===256)dv.setUint16(e+8,w,le);if(tag===257)dv.setUint16(e+8,h,le)}return buf};
+test('Part A #5: a TIFF that declares more than 40 megapixels is refused before it is decoded; a normal one still converts',async()=>{
+  assert.equal(MAX_TIFF_PIXELS,40_000_000);
+  await assert.rejects(()=>convertTiffToPng(tiff(60000,60000)),error=>error.status===422&&/too large/.test(error.message));
+  const png=await convertTiffToPng(tiff(2,2).slice());assert(png&&png.length>0||png?.byteLength>0);
+});
+test('Part A #9: admin-delete-account accepts one plain address only and never returns raw text on a 500',()=>{
+  for(const a of ['a@b.co','first.last+tag@mail.example.com','x_y%z@sub.domain.org'])assert(ADDRESS_PATTERN.test(a),a);
+  for(const a of ['a/b@x.com','a@b.com/../x','a b@x.com','a@b','a@@b.com','','a@b.com\n','../../trips@x.com'])assert(!ADDRESS_PATTERN.test(a),JSON.stringify(a));
+  const fn=fs.readFileSync(new URL('../netlify/functions/admin-delete-account.mjs',import.meta.url),'utf8');
+  assert(fn.includes("status>=500?'Account deletion could not be completed.'")&&fn.includes('ADDRESS_PATTERN.test(targetEmail)'));
+});
+test('Part A #6a/#6b: framing refused (enforced) and a full CSP in Report-Only form, no enforced CSP beyond frame-ancestors',()=>{
+  const toml=fs.readFileSync(new URL('../netlify.toml',import.meta.url),'utf8');
+  assert(toml.includes('X-Frame-Options = "DENY"')&&toml.includes('Content-Security-Policy = "frame-ancestors \'none\'"'));
+  const ro=/Content-Security-Policy-Report-Only = "([^"]*)"/.exec(toml)?.[1]||'';
+  for(const part of ["default-src 'self'","script-src","connect-src","frame-ancestors 'none'","object-src 'none'"])assert(ro.includes(part),part);
+  assert.equal((toml.match(/^\s*Content-Security-Policy = /gm)||[]).length,1,'the only enforced policy is frame-ancestors');
 });
 //@@TESTS@@
 

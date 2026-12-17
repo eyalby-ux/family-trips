@@ -217,10 +217,14 @@ async function prepareSource(source,allowUrl=true){
 // binary, which is a real risk inside an esbuild-bundled Netlify Function (no container image to
 // pre-match the deploy target against) -- utif2/pngjs have no native dependency at all, so there is
 // nothing for the bundler or the deploy target to get wrong.
+export const MAX_TIFF_PIXELS=40_000_000;
 export async function convertTiffToPng(bytes){
   let ifds;
   try{ifds=UTIF.decode(bytes)}catch(error){throw httpError(422,'unsupported_source',`The TIFF image could not be decoded: ${String(error?.message||error)}`)}
   if(!ifds.length)throw httpError(422,'unsupported_source','The TIFF image could not be decoded: no image directory found.');
+  // Release 1.3 (review finding 5): a crafted TIFF can declare a huge image in a few KB. Read the declared size from the tags and refuse above the limit BEFORE decodeImage allocates it.
+  const declaredWidth=Number(ifds[0].t256?.[0]),declaredHeight=Number(ifds[0].t257?.[0]);
+  if(declaredWidth*declaredHeight>MAX_TIFF_PIXELS)throw httpError(422,'unsupported_source','The TIFF image is too large to read.');
   UTIF.decodeImage(bytes,ifds[0],ifds);
   const width=ifds[0].width,height=ifds[0].height;
   if(!width||!height)throw httpError(422,'unsupported_source','The TIFF image could not be decoded: no readable image data.');
