@@ -1,6 +1,6 @@
 # Release 1.3 — QA phone checklist
 
-Build on qa: `1.3-73381e80` (Settings › אודות shows it). Use qa, not Production. Create a **QA trip with past dates** for section 1 — never תאילנד 2027.
+Build on qa: `1.3-5d0b8336` (Settings › אודות shows it). Use qa, not Production. Create a **QA trip with past dates** for section 1 — never תאילנד 2027.
 If the app still shows an older build: close it, open qa online once, reopen.
 
 ## 1. Today after the trip (past-dated QA trip)
@@ -38,5 +38,8 @@ If the app still shows an older build: close it, open qa online once, reopen.
 ## 5. Offline
 25. Airplane mode → open the past-dated QA trip → Today. **Expect:** the same screen, all numbers shown.
 
-## 6. Part A items
-Added here once approved and built.
+## 6. Part A items (#4, #5, #9, #6a/#6b)
+26. Sign in with Google on the phone, open a trip, open a PDF, run one Smart Import from a link and from a document. **Expect:** all work as in 1.2 (the CSP only reports, it blocks nothing).
+27. Smart Import from a normal hotel/booking link. **Expect:** works (the SSRF check refuses only internal addresses).
+28. Import a scanned TIFF if you have one. **Expect:** works; a huge one says it is too large.
+29. Admin (Owner): the "delete account" action is unchanged for a normal address.

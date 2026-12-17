@@ -1,6 +1,6 @@
 # Release 1.3 — Implementation report
 
-**Build on qa:** `1.3-73381e80` (qa only; **not** promoted, **not** pushed). Base `b29332c` (Production runs `1.2-b8409409`).
+**Build on qa:** `1.3-5d0b8336` (qa only; **not** promoted, **not** pushed). Base `b29332c` (Production runs `1.2-b8409409`).
 **Gate:** `npm run check` exit 0 (28 test files, `tests/release-1-3.mjs` has 14 tests). `verify-site.mjs` on qa: 12 of 12 files identical to `dist`.
 **Deadline reminder:** promoted by 31 December 2026, or the trip stays on 1.2 and 1.3 waits on qa.
 
@@ -16,9 +16,18 @@
 
 Each part's code is its own commit, so any part can be reverted alone. The tests for all parts sit in the scaffold commit and `tests/release-1-3.mjs` at the tip, so reverting a part also means removing its tests (the Part D "not ended = 1.2" test included).
 
-## Part A — code-review findings 4–9
+## Part A — code-review findings 4–9 (approved by the PO 2026-12-17: "go with your recommendations")
 
-Proposal sent separately (`PART_A_PROPOSAL_1_3.md`). **Nothing fixed yet; waiting for the approved list.** Proposed "before the trip": 4, 5, 9, 6(a)+6(b); "after": 6(c), 7, 8.
+Built: **#4, #5, #9, #6(a) and #6(b)**. **Left for after the trip:** #6(c) enforce the CSP, #7 prompt-injection hardening, #8 Storage limits (needs the PO's console step; I have not run the read-only check of the largest file yet).
+
+| Commit | Item | Result |
+|---|---|---|
+| `af76e46` | #4 SSRF | `isPrivateIp()` unwraps `::ffff:` (dotted and hex), NAT64 `64:ff9b::/96` and IPv4-compatible addresses to their IPv4; refuses `100.64.0.0/10` and `198.18.0.0/15`. 22 addresses tested (private and public) |
+| `5d0b833` | #5 TIFF | declared width × height read from the tags and refused above 40 MP (422, before `decodeImage`); a normal TIFF still converts; tests for all Part A items are in this commit |
+| `3d80c5e` | #9 admin delete | `targetEmail` must match one plain address (no `/`, space, second `@`; `+` and subdomains fine); a 500 returns a generic message |
+| `bc62310` | #6a/#6b | `X-Frame-Options: DENY` + `Content-Security-Policy: frame-ancestors 'none'` enforced; full policy as `Content-Security-Policy-Report-Only` |
+
+Live on qa `1.3-5d0b8336`: the three headers are served. **CSP check:** in the pane, a deliberate off-policy request was reported as a violation (so the policy is active); opening Timeline, Trip Center, Games and Today produced **no other violation**, and every origin the page loaded (Firestore, Identity Toolkit, Google Fonts, Google profile image, own files) is inside the policy. **Not covered:** the sign-in popup itself, PDF/OCR (jsDelivr + worker), Maps/YouTube/Spotify links (those open as links, not loads). The pane does not print Report-Only messages to its console, and phones cannot show a console, so the policy stays Report-Only until someone has checked those paths.
 
 ## Part B — QA leftovers
 
