@@ -3,16 +3,16 @@
 Build on qa: `1.3-5d0b8336` (Settings › אודות shows it). Use qa, not Production. Section 1 uses the prepared trip in section 0 — never תאילנד 2027.
 If the app still shows an older build: close it, open qa online once, reopen.
 
-## 0. The prepared QA trip — "QA אחרי הטיול 1.3" (qa only, prepared 2026-12-18)
-It lives on the Owner's qa account. **Before testing, the Owner shares it with the QA account** (Settings › שיתוף הטיול); the account's address is deliberately not written in this repo. Then open it from "הטיולים שלי" (qa). Never use תאילנד 2027 or אתונה - יולי 2027.
+## 0. The prepared QA trip — the existing QA trip "טיול חדש" (10–16 Dec 2026), reset 2026-12-18
+It is the QA trip already used in round 1 (it appears in the QA account's own trip list; nothing to share). There is a second trip with that name that is **in progress** (15 Dec–5 Jan): do not use that one for section 1, it is the "next trip". Never use תאילנד 2027 or אתונה - יולי 2027.
 
-**What is in it:** destination קפריסין; 5–15 Dec 2026 (11 days); participants QA משתתף 1–4 (all "בטיול"); two flights (QA טיסה הלוך 5.12, QA טיסה חזור 15.12); two hotels (QA מלון 1: 5→10.12, QA מלון 2: 10→15.12); three expenses with **no receipt** — QA הוצאה 1 מלון ₪300 (paid by 1), QA הוצאה 2 אוכל ₪120 (paid by 2), QA הוצאה 3 תחבורה ₪80 (paid by 3), all shared by the four; three tasks, two open ("QA משימה 1/2 פתוחה") and one finished. No transfers marked yet, no saved Bingo boards or stories.
+**What is in it now:** destinations ישראל, יוון (two countries, so the header shows "ישראל, יוון"); 10–16 Dec 2026 (7 days); participants QA משתתף 1–4 (all "בטיול"); four hotels (QA מלון 1–4, all on 10.12); two flights (QA טיסה הלוך 10.12, QA טיסה חזור 16.12); one activity; three expenses with **no receipt** — QA הוצאה 1 מלון ₪300 (paid by 1), QA הוצאה 2 אוכל ₪120 (paid by 2), QA הוצאה 3 תחבורה ₪80 (paid by 3), all shared by the four; three tasks, two open ("QA משימה 2/3 פתוחה") and one finished ("QA משימה 1"). No transfers marked, no saved Bingo boards or stories. The old round-1 expenses and transfers were replaced.
 
-**What Today shows as prepared (on 18 Dec, 3 days after the end):**
-- "הטיול הסתיים לפני 3 ימים" · "ברוכים השבים מקפריסין" · 5 בדצמ׳ – 15 בדצמ׳ · 11 ימים · 4 משתתפים
+**What Today shows as prepared (on 18 Dec, 2 days after the end):**
+- "הטיול הסתיים לפני 2 ימים" · "ברוכים השבים מטיול חדש" · 10 בדצמ׳ – 16 בדצמ׳ · 7 ימים · 4 משתתפים
 - "נשארו 3 דברים לסגור": להתחשבן — QA משתתף 4 ← QA משתתף 1 ₪125 · QA משתתף 3 ← QA משתתף 1 ₪45 · +1, chip ₪175; הוצאות בלי קבלה 3; משימות פתוחות 2
-- מבט לאחור: 2 מלונות · 2 טיסות · ₪500 הוצאות (no Bingo / stories links)
-- Next-trip card "הטיול הבא · מתקיים עכשיו" (the QA trip "טיול חדש").
+- מבט לאחור: 4 מלונות · 2 טיסות · ₪500 הוצאות (no Bingo / stories links)
+- Next-trip card "הטיול הבא · מתקיים עכשיו" (the other "טיול חדש", in progress).
 
 **How to reach each state from it** (use the trip's Settings › פרטי הטיול and the normal screens; the days-ago text counts from today):
 | State | Do this |
@@ -24,7 +24,7 @@ It lives on the Owner's qa account. **Before testing, the Owner shares it with t
 | "הכול סגור" | mark the 3 suggested transfers done ("סמנו כהועבר" on each person's page), add a receipt to each of the 3 expenses (edit → קבלה), finish both open tasks |
 | No expenses | delete the 3 expenses → no "הוצאות" tile, no settle row, no receipts row |
 | Bingo / stories links | save one Bingo board and one story in the Games tab → the links appear with counts |
-| Next trip upcoming | in the QA trip "טיול חדש" set the start date to a future date → "בעוד N ימים" (set it back afterwards) |
+| Next trip upcoming | in the other "טיול חדש" (15 Dec–5 Jan) set the start date to a future date → "בעוד N ימים" (set it back afterwards) |
 | No next trip | only possible on an account with no other open trip (item 11 of the QA list) |
 
 ## 1. Today after the trip (past-dated QA trip)
