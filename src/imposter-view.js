@@ -26,7 +26,7 @@ export function gamePage(c){
   const busy=ui.building?'<p class="st-busy" role="status"><span class="tq-spin"></span>בונים רשימת מילים לטיול…</p>':'';
   const cannotStart=!enough||ui.building||(!hasPool(data)&&!online);
   const start=`<button class="btn game-primary st-go" type="button" data-action="im-start"${cannotStart?' disabled':''}>משחק חדש</button>${!enough&&players.length?`<p class="st-hint">צריך לפחות ${IMPOSTER_MIN_PLAYERS} משתתפים</p>`:''}`;
-  return `<section class="card st-page im-page">${top(head(tabler),'')}<details class="game-rules"><summary>איך משחקים</summary><p class="game-description">${esc(game.instructions||DESCRIPTION)}</p></details>${resume}<div class="st-section"><h3>משתתפים</h3>${names}</div><div class="st-section"><h3>כמה סבבים?</h3>${laps}</div><div class="st-section"><h3>מאגר המילים של הטיול</h3>${pool}</div><div class="st-section"><h3>איך משחקים</h3><ol class="im-how">${HOW_TO.map(line=>`<li>${esc(line)}</li>`).join('')}</ol></div>${busy}${start}</section>`;
+  return `<section class="card st-page im-page">${top(head(tabler),'')}<details class="game-rules"><summary>איך משחקים</summary><p class="game-description">${esc(game.instructions||DESCRIPTION)}</p><ol class="im-how">${HOW_TO.map(line=>`<li>${esc(line)}</li>`).join('')}</ol></details>${resume}<div class="st-section"><h3>משתתפים</h3>${names}</div><div class="st-section"><h3>כמה סבבים?</h3>${laps}</div><div class="st-section"><h3>מאגר המילים של הטיול</h3>${pool}</div>${busy}${start}</section>`;
 }
 
 // frame 2: passing the phone -- nothing secret on this screen

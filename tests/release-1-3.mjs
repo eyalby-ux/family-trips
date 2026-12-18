@@ -146,6 +146,12 @@ test('QA r1 #18/#16/#26/#7e/cache: comma, closed rules rows with a chevron, wrap
   for(const rule of ['.game-rules>summary::after','.warning-row{flex-wrap:wrap','.review-doc bdi{display:inline-block}','.ta-row,.ta-link,.ta-next{width:100%'])assert(css.includes(rule),rule);
   assert(app.includes('const mine=myTrips.find(entry=>entry.id===tripId);if(mine)Object.assign(mine,{name:state.trip.name,startDate:state.trip.startDate'));
 });
+test('Imposter: ONE "איך משחקים" row holds the description and the numbered steps; no second section below',()=>{
+  const v=read('../src/imposter-view.js');
+  assert.equal(v.split('<summary>איך משחקים</summary>').length-1,1);
+  assert.equal(v.split('<h3>איך משחקים</h3>').length-1,0,'the lower section is gone');
+  assert(/<summary>איך משחקים<\/summary><p class="game-description">[^]*?<ol class="im-how">[^]*?<\/ol><\/details>/.test(v),'steps inside the row');
+});
 //@@TESTS@@
 
 let failed=0;

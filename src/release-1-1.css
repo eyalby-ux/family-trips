@@ -81,3 +81,5 @@
 /* 26c: a long link or file name wraps inside its card */
 .review-doc,.review-doc b,.review-doc bdi{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
 .review-doc bdi{display:inline-block}
+/* Imposter: the numbered steps live inside the one "איך משחקים" row */
+.game-rules .im-how{margin-top:8px}
