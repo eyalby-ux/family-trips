@@ -1,7 +1,31 @@
 # Release 1.3 — QA phone checklist
 
-Build on qa: `1.3-5d0b8336` (Settings › אודות shows it). Use qa, not Production. Create a **QA trip with past dates** for section 1 — never תאילנד 2027.
+Build on qa: `1.3-5d0b8336` (Settings › אודות shows it). Use qa, not Production. Section 1 uses the prepared trip in section 0 — never תאילנד 2027.
 If the app still shows an older build: close it, open qa online once, reopen.
+
+## 0. The prepared QA trip — "QA אחרי הטיול 1.3" (qa only, prepared 2026-12-18)
+It lives on the Owner's qa account. **Before testing, the Owner shares it with the QA account** (Settings › שיתוף הטיול); the account's address is deliberately not written in this repo. Then open it from "הטיולים שלי" (qa). Never use תאילנד 2027 or אתונה - יולי 2027.
+
+**What is in it:** destination קפריסין; 5–15 Dec 2026 (11 days); participants QA משתתף 1–4 (all "בטיול"); two flights (QA טיסה הלוך 5.12, QA טיסה חזור 15.12); two hotels (QA מלון 1: 5→10.12, QA מלון 2: 10→15.12); three expenses with **no receipt** — QA הוצאה 1 מלון ₪300 (paid by 1), QA הוצאה 2 אוכל ₪120 (paid by 2), QA הוצאה 3 תחבורה ₪80 (paid by 3), all shared by the four; three tasks, two open ("QA משימה 1/2 פתוחה") and one finished. No transfers marked yet, no saved Bingo boards or stories.
+
+**What Today shows as prepared (on 18 Dec, 3 days after the end):**
+- "הטיול הסתיים לפני 3 ימים" · "ברוכים השבים מקפריסין" · 5 בדצמ׳ – 15 בדצמ׳ · 11 ימים · 4 משתתפים
+- "נשארו 3 דברים לסגור": להתחשבן — QA משתתף 4 ← QA משתתף 1 ₪125 · QA משתתף 3 ← QA משתתף 1 ₪45 · +1, chip ₪175; הוצאות בלי קבלה 3; משימות פתוחות 2
+- מבט לאחור: 2 מלונות · 2 טיסות · ₪500 הוצאות (no Bingo / stories links)
+- Next-trip card "הטיול הבא · מתקיים עכשיו" (the QA trip "טיול חדש").
+
+**How to reach each state from it** (use the trip's Settings › פרטי הטיול and the normal screens; the days-ago text counts from today):
+| State | Do this |
+|---|---|
+| "אתמול" | set the end date to the day before the day you test |
+| "לפני N ימים" | set the end date N days back (N ≥ 2) |
+| Three rows | as prepared |
+| One row less | finish the 2 open tasks → the "משימות פתוחות" row disappears and the heading says "נשארו 2 דברים לסגור" |
+| "הכול סגור" | mark the 3 suggested transfers done ("סמנו כהועבר" on each person's page), add a receipt to each of the 3 expenses (edit → קבלה), finish both open tasks |
+| No expenses | delete the 3 expenses → no "הוצאות" tile, no settle row, no receipts row |
+| Bingo / stories links | save one Bingo board and one story in the Games tab → the links appear with counts |
+| Next trip upcoming | in the QA trip "טיול חדש" set the start date to a future date → "בעוד N ימים" (set it back afterwards) |
+| No next trip | only possible on an account with no other open trip (item 11 of the QA list) |
 
 ## 1. Today after the trip (past-dated QA trip)
 1. Open a QA trip whose end date was 3+ days ago → Today. **Expect:** "הטיול הסתיים לפני N ימים", "ברוכים השבים מ…", dates · days · participants.
