@@ -140,6 +140,7 @@ function save(){
   state.suggestions=lifecycle.suggestions;state.rejectedSuggestions=lifecycle.rejectedSuggestions;
   if(!state.trip)return;
   const tripId=state.trip.id,snapshotForThisSave=clone(state);
+  {const mine=myTrips.find(entry=>entry.id===tripId);if(mine)Object.assign(mine,{name:state.trip.name,startDate:state.trip.startDate,endDate:state.trip.endDate,destinationCountries:state.trip.destinationCountries||[]})} // 1.3 round 1 (stale next-trip card): the list used by "הטיול הבא" follows edits at once, not only after a reload
   // 0.7.2.1: diff-and-commit is issued right here, synchronously with this call, against
   // lastSyncedSnapshot's value captured into diffBaseline at this exact moment -- never queued
   // behind an earlier save's still-unresolved commit(). Per Firestore's own documented behavior,
@@ -391,7 +392,7 @@ function suggestionById(id){return state.suggestions.find(suggestion=>suggestion
 // exactly what happened here on a first attempt (the edit itself resolved the \u escapes into the
 // literal glyphs, functionally identical but nearly invisible/unreadable as source).
 function isHebrewText(text){return [...String(text)].some(char=>{const code=char.codePointAt(0);return code>=0x590&&code<=0x5FF})}
-function destinationSummary(){const countries=state.trip?.destinationCountries||[];if(!countries.length)return '';const arrow=isHebrewText(countries.join(''))?'←':'→';return countries.map(esc).join(` ${arrow} `)}
+function destinationSummary(){const countries=state.trip?.destinationCountries||[];if(!countries.length)return '';return countries.map(esc).join(', ')} // 1.3 round 1 (finding 18): a Hebrew comma, not an arrow
 function header(){const destination=destinationSummary();return `<header class="top"><div class="top-in"><div class="brand"><img src="/assets/icons/icon-192.png" alt=""><div><h1 title="${esc(state.trip?.name||'Family Trips')}">${esc(state.trip?.name||'Family Trips')}</h1><p>${destination?`${destination} · `:''}${state.trip?.startDate?`${fmt(state.trip.startDate,false)} — ${state.trip.endDate?fmt(state.trip.endDate,false):'ללא סיום'}`:`<bdi>${appVersionLabel()}</bdi> · Hotel + Flight Smart Import`}</p></div></div><span class="status">${status()}</span></div></header>`}
 // 0.9.3 (C): a first-ever user (no trip open, no trips on the account) gets two equal starting paths; everyone else keeps the original one-button screen.
 let onboardingForm=false;
@@ -915,7 +916,7 @@ function gameRow(game){
   return `<div class="game-row"><button class="game-open" data-route="game" data-id="${game.id}"><span class="game-icon">${tabler(GAME_ICON_NAMES[game.id]||'dice')}</span><span class="row-main"><b>${esc(game.title)}</b><small class="muted">${meta}</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-star ${game.favorite?'on':''}" data-action="game-favorite" data-id="${game.id}" aria-pressed="${Boolean(game.favorite)}" aria-label="${game.favorite?'הסרה מהמועדפים':'הוספה למועדפים'}: ${esc(game.title)}">${tabler('star')}</button></div>`;
 }
 // Release 1.3 (HMI L9): one icon per game, all from the icon set the app already has (an unknown game keeps the dice).
-const GAME_ICON_NAMES={'game-road-story':'book','game-20-questions':'info','game-airport-bingo':'checklist','game-thailand-trivia':'world','game-pantomime':'users','game-remind-me':'music','game-guess-moments':'camera','game-imposter':'eye'};
+const GAME_ICON_NAMES={'game-road-story':'book','game-20-questions':'wand','game-airport-bingo':'checklist','game-thailand-trivia':'world','game-pantomime':'users','game-remind-me':'music','game-guess-moments':'camera','game-imposter':'eye'};
 // 0.9.1 (P91-F1, PO-approved design): the catalog's filters are icons -- favourites a star, "10 דקות" a clock with a bold 10, "בנסיעה" a side-view car,
 // "לכולם" a group of three people. Each keeps its text as the accessible name and tooltip; "הכול" stays a word.
 const GAME_FILTER_ICONS={

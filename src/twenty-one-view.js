@@ -37,7 +37,7 @@ export function gamePage(c){
     body=`<section class="tq-section"><h3>מי שומר את הסוד ועונה?</h3>${roster}<p class="tq-hint">כל השאר שואלים בקול. התשובות מסומנות בטלפון, בהקשה, על ידי ${host?esc(first(host.name)):'המשתתף'}.</p></section><section class="tq-section"><h3>קטגוריה</h3>${picked}</section><button class="btn game-primary tq-go" type="button" data-action="tq-start"${ready?'':' disabled'}>${tabler('eye')} ${host?`תנו את הטלפון ל${esc(first(host.name))}`:'בחרו מי עונה'}</button>${ready?'':`<p class="muted small game-hint">${host?'בחרו קטגוריה כדי להתחיל.':'בחרו מי עונה וקטגוריה כדי להתחיל.'}</p>`}`;
   }
   const offlineNote=!online&&draft.mode==='app'?'<p class="muted small game-hint">אין חיבור — האפליקציה לא יכולה לענות. אפשר לשחק עם משתתף שעונה.</p>':'';
-  return `<section class="card tq-page">${top(`${tabler('dice')} ${GAME_TITLE}`,'')}<p class="game-description">${esc(game.instructions)}</p>${resume}${who}${offlineNote}${body}</section>`;
+  return `<section class="card tq-page">${top(`${tabler('dice')} ${GAME_TITLE}`,'')}<details class="game-rules"><summary>איך משחקים</summary><p class="game-description">${esc(game.instructions)}</p></details>${resume}${who}${offlineNote}${body}</section>`;
 }
 
 // frame 6: the secret, shown only to the participant who keeps it (also reachable again from the playing screen)

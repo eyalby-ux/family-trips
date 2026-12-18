@@ -35,8 +35,8 @@ function test_0_7_4_destinationSummary_renders_the_ordered_list_as_the_apps_own_
   // for English ones (Destination Countries is plain free text, not Hebrew-only), found live by
   // the Product Owner testing "Thailand"/"Laos". Neither arrow direction is correct for both
   // scripts, so the separator must be chosen per-render from what was actually typed.
-  assert(body.includes("const arrow=isHebrewText(countries.join(''))?'←':'→';"));
-  assert(body.includes('return countries.map(esc).join(`'));
+  // Release 1.3 (QA round 1, finding 18, owner Low): the arrow is gone -- ONE separator, a Hebrew comma, whatever the script, so the direction question no longer exists.
+  assert(!body.includes('const arrow=')&&body.includes("return countries.map(esc).join(', ')"));
   // Code-point comparison (0x590-0x5FF, the Hebrew Unicode block), not a regex with a literal
   // Hebrew character sitting in source -- exactly what a first attempt here produced by accident.
   assert(app.includes('function isHebrewText(text){return [...String(text)].some(char=>{const code=char.codePointAt(0);return code>=0x590&&code<=0x5FF})}'));

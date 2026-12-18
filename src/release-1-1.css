@@ -65,3 +65,19 @@
 .ta-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
 .ta-link{flex-direction:column;align-items:flex-start;gap:1px;font-size:13.5px}.ta-link span{color:var(--muted);font-size:13px}
 .ta-next{border-style:dashed;background:var(--teal-soft)}.ta-next-main{display:flex;flex-direction:column}.ta-next-main small{font-size:13px;color:var(--muted)}
+
+/* Release 1.3, QA round 1 */
+/* 7e: the three Today-after-trip cards are one full-width column */
+.ta-row,.ta-link,.ta-next{width:100%;box-sizing:border-box}
+/* suggestion: a small chevron on "איך משחקים" shows the row opens */
+.game-rules>summary{gap:8px;list-style:none}
+.game-rules>summary::-webkit-details-marker{display:none}
+.game-rules>summary::after{content:"";flex:none;width:8px;height:8px;margin-top:-3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.game-rules[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+/* 26d: a review warning keeps its text readable and lets the action drop below instead of squeezing it */
+.warning-row{flex-wrap:wrap;align-items:flex-start}
+.warning-row>span{flex:1 1 14rem;min-width:0}
+.warning-row .link-button{flex:0 0 auto;margin-inline-start:auto}
+/* 26c: a long link or file name wraps inside its card */
+.review-doc,.review-doc b,.review-doc bdi{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-all}
+.review-doc bdi{display:inline-block}

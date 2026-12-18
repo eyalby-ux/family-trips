@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import {isPrivateIp,convertTiffToPng,MAX_TIFF_PIXELS} from '../netlify/functions/smart-import.mjs';
 import {ADDRESS_PATTERN} from '../netlify/functions/admin-delete-account.mjs';
 import UTIF from 'utif2';
+import {tripStats} from '../src/timeline-view.js';
 import {afterTripModel,endedAgoText,nextTripOf,welcomeText} from '../src/today-after-trip.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
@@ -129,6 +130,21 @@ test('Part A #6a/#6b: framing refused (enforced) and a full CSP in Report-Only f
   const ro=/Content-Security-Policy-Report-Only = "([^"]*)"/.exec(toml)?.[1]||'';
   for(const part of ["default-src 'self'","script-src","connect-src","frame-ancestors 'none'","object-src 'none'"])assert(ro.includes(part),part);
   assert.equal((toml.match(/^\s*Content-Security-Policy = /gm)||[]).length,1,'the only enforced policy is frame-ancestors');
+});
+
+// ---------- QA round 1 fixes (docs/versions/V7/1.3/QA_RESULTS_1_3_ROUND1_V1.md, section A) ----------
+test('QA r1 #19: the hotels chip counts a hotel that has a date but no check-out',()=>{
+  const trip={startDate:'2026-12-10',endDate:'2026-12-16'};const hotel=n=>({id:'h'+n,type:'hotel',startAt:'2026-12-10T14:00'});
+  assert.equal(tripStats([1,2,3,4].map(hotel),[],trip).hotels,4);
+  assert.equal(tripStats([hotel(1)],[{type:'hotel'},{type:'hotel'}],trip).hotels,2,'never fewer than the real stays');
+  assert.equal(tripStats([{id:'h',type:'hotel',startAt:'2027-05-01T14:00'}],[],trip).hotels,0,'a hotel outside the trip is not counted');
+});
+test('QA r1 #18/#16/#26/#7e/cache: comma, closed rules rows with a chevron, wrapping rules, full-width cards, live trips list',()=>{
+  assert(app.includes("return countries.map(esc).join(', ')")&&!app.includes("const arrow="));
+  for(const f of ['imposter-view','twenty-one-view'])assert(read('../src/'+f+'.js').includes('<details class="game-rules"><summary>איך משחקים</summary>'),f);
+  assert(app.includes("'game-20-questions':'wand'"),'21 שאלות no longer has an ⓘ icon that looks like a help button');
+  for(const rule of ['.game-rules>summary::after','.warning-row{flex-wrap:wrap','.review-doc bdi{display:inline-block}','.ta-row,.ta-link,.ta-next{width:100%'])assert(css.includes(rule),rule);
+  assert(app.includes('const mine=myTrips.find(entry=>entry.id===tripId);if(mine)Object.assign(mine,{name:state.trip.name,startDate:state.trip.startDate'));
 });
 //@@TESTS@@
 

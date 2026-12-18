@@ -250,7 +250,9 @@ export function tripStats(items,stays,trip){
   const flights=dated.filter(item=>item.type==='flight'&&(!trip?.startDate||dayOf(item.startAt)>=trip.startDate)&&(!trip?.endDate||dayOf(item.startAt)<=trip.endDate)).length;
   let free=0;
   if(trip?.startDate&&trip?.endDate)for(let key=trip.startDate;key<=trip.endDate;key=addDays(key,1))if(isFreeDay(items,key))free++;
-  return {flights,hotels:(stays||[]).filter(stay=>stay.type==='hotel').length,free};
+  // 1.3 round 1 (finding 19): a hotel saved with a date but no check-out is not a "stay" (no range) yet it is a hotel of the trip; count both, never fewer than the stays
+  const hotelItems=dated.filter(item=>item.type==='hotel'&&(!trip?.startDate||dayOf(item.startAt)>=trip.startDate)&&(!trip?.endDate||dayOf(item.startAt)<=trip.endDate)).length;
+  return {flights,hotels:Math.max((stays||[]).filter(stay=>stay.type==='hotel').length,hotelItems),free};
 }
 
 // ---- 0.9.4.1 (stays strip): where the nights of the trip are spent, as one proportional strip -- hotel runs and the nights with no hotel --
