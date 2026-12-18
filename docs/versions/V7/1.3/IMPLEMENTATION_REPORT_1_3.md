@@ -76,3 +76,20 @@ Shown when the open trip has an end date and today is after it (no time limit). 
 ## Rollback
 Production already runs `1.2-b8409409` (deploy `6b2449f39864f6ea8f970ba3`). If 1.3 is promoted and goes wrong:
 `npx netlify api restoreSiteDeploy --data '{"site_id":"72aed09d-86e4-48f9-901d-0f52f6c16078","deploy_id":"6b2449f39864f6ea8f970ba3"}'`
+
+## QA round 1 — development response (build `1.3-9f1f882a`, commit `9f1f882`, qa only, not pushed)
+
+| QA finding | Result |
+|---|---|
+| **7 (High)** expenses gone after marking a transfer | **Not fixed; not reproduced.** Checked read-only in Firestore: both "טיול חדש" trips have **no expense documents at all** (the QA trip has one transfer of ₪30, synced 33 s after it was created). The ₪30 on Today is just that lone transfer with no expenses behind it. Nothing in the code removes expenses when a transfer is marked (only the explicit "delete expense" action and the sync diff do). Repro attempt on the QA trip, one session, signed in: added an expense (₪60, no receipt), then marked a ₪50 transfer done → the expense stayed in the list, in Firestore and after a full reload, and Today updated correctly. So the loss needs something else: the expenses deleted by hand, or a **second device/session** (phone plus browser) writing from an older copy of the trip (sync deletes any record missing from the writing device's copy). **Need from QA:** the exact order of steps and which device did what between creating "QA הוצאה 1/2" and the transfer. Left in the QA trip by this test: one expense "QA בדיקה 7" (₪60) and one transfer (₪50) |
+| **26d (High)** review note squeezed | Fixed by guess, **please re-test on the phone**: the review warning row (`warning-row`: text plus a "התעלמות"/confirm action) now wraps, the text takes the full width and the action drops below instead of squeezing it. I had no screenshot, so this is the only element in that screen with that symptom |
+| **26c** link text runs off the card | Fixed: long links/file names wrap inside the "שיוך המסמך למשתתפים" card |
+| **19** hotels chip 0 | Fixed: the chip counts hotels that have a date but no check-out (QA's four hotels), never fewer than real stays; a hotel outside the trip dates is not counted |
+| **cache** stale "מתקיים עכשיו" | Fixed: the trips list used by the next-trip card is updated on every save |
+| **18** arrow between destinations | Fixed: header uses ", " like Today. (This replaces the 0.7.4 route arrow, pinned test updated) |
+| **16** rules rows | Fixed: המתחזה and 21 שאלות now have the closed "איך משחקים" row (checked live on qa). The "ⓘ" that did not open anything was the **game icon** I chose for 21 שאלות in L9; it is now a wand, so no icon looks like a help button |
+| **7e** next-trip card width | Fixed (checked live: hero, rows and next-trip card have the same left edge and width) |
+| **suggestion** chevron on "איך משחקים" | Done on every game page (CSS chevron that rotates when open). Not matched against the mockup link (could not open it) |
+
+Tests: `tests/release-1-3.mjs` 20 tests; full gate exit 0.
+Still for QA/dev: 7 re-test after the cause is known; 11, 15, 28 as listed in the handoff. The failed "https://www.example.com/" document in the QA trip is still there (needs a manual delete; the pane cannot answer the confirm dialog).
