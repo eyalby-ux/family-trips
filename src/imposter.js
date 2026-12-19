@@ -107,7 +107,7 @@ export function hideAndPass(session){
 // What a player sees privately. The imposter and everybody else get the SAME shape -- only the label and the text differ.
 export const secretFor=(session,pid)=>pid===session.imposterId
   ?(session.clue===false
-    ?{kind:'hint',label:'אתם המתחזה',text:'בלי רמז',note:'נסו לגלות את המילה מהמילים של האחרים, ואל תיתפסו.'}
+    ?{kind:'hint',label:'אתם המתחזה',text:'',note:'נסו לגלות את המילה מהמילים של האחרים, ואל תיתפסו.'}
     :{kind:'hint',label:'אתם המתחזה · הרמז',text:session.hint,note:'נסו לגלות את המילה מהמילים של האחרים, ואל תיתפסו.'})
   :{kind:'word',label:'המילה שלכם',text:session.word,note:'אמרו בתורכם מילה שקשורה אליה, בלי לגלות אותה.'};
 

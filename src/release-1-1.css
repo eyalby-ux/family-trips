@@ -94,3 +94,6 @@
 .im-page .detail-top.with-title .detail-title,.im-pass .detail-top.with-title .detail-title,.im-private .detail-top.with-title .detail-title,.im-peek .detail-top.with-title .detail-title,.im-round .detail-top.with-title .detail-title,.im-reveal .detail-top.with-title .detail-title,.im-result .detail-top.with-title .detail-title,.im-exhausted .detail-top.with-title .detail-title{font-size:32px;font-weight:800}
 .im-clue .st-num.wide{min-width:96px}
 .im-secret.long b{font-size:clamp(24px,8.5vw,38px)}
+/* no clue: the card says only who you are, the note under it is bigger; still one screen */
+.im-secret.bare{min-height:120px}.im-secret.bare small{font-size:34px;font-weight:800;color:var(--ink)}
+.im-private:has(.im-secret.bare) .im-note{font-size:21px;line-height:1.6;min-height:0}

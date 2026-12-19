@@ -160,7 +160,7 @@ test('Imposter round 2: "עם רמז" is the default; "בלי רמז" shows the 
   for(let i=0;i<400;i++){
     const data={...pool(),clue:false},game=imNewGame(data,{players,laps:2,random:Math.random}),s=game.session;
     assert.equal(s.clue,false);assert.notEqual(s.order[0],s.imposterId,'the imposter does not start');assert.equal(s.order.length,3);assert.equal(new Set(s.order).size,3);
-    const secret=imSecret(s,s.imposterId);assert.equal(secret.text,'בלי רמז');assert(!secret.text.includes(s.hint)&&!secret.label.includes('הרמז'));
+    const secret=imSecret(s,s.imposterId);assert.equal(secret.text,'');assert(!secret.text.includes(s.hint)&&!secret.label.includes('הרמז'));
     assert.equal(imSecret(s,s.order[0]).text,s.word,'a player still sees the word');
   }
   const v=read('../src/imposter-view.js');
