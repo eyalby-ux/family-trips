@@ -1345,6 +1345,7 @@ async function imAction(action,button){
   if(action==='im-leave'){imResetScreen();gamePlaying=null;save();render()}
   else if(action==='im-resume'){if(session){imResetScreen();gamePlaying=game.id;render();scrollTo(0,0)}}
   else if(action==='im-laps')imCommit({...data,laps:clampLaps(button.dataset.n)});
+  else if(action==='im-clue')imCommit({...data,clue:button.dataset.v!=='false'});
   else if(action==='im-start'||action==='im-again')await imStart();
   else if(action==='im-new-list'){
     if(imUi.building)return;

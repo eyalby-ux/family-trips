@@ -20,7 +20,7 @@ export function shuffled(list,random=Math.random){
 export const clampLaps=value=>{const n=Number(value);return n===UNLIMITED?UNLIMITED:LAPS_CHOICES.includes(n)?n:DEFAULT_LAPS};
 
 // ---- what the game keeps on the trip: game.imposter ----
-export const emptyImposter=()=>({laps:DEFAULT_LAPS,pool:{pairs:[],builtAt:''},recent:[],lastImposterId:'',session:null});
+export const emptyImposter=()=>({laps:DEFAULT_LAPS,clue:true,pool:{pairs:[],builtAt:''},recent:[],lastImposterId:'',session:null});
 const cleanPairs=list=>{
   const seen=new Set(),out=[];
   for(const entry of Array.isArray(list)?list:[]){
@@ -42,7 +42,7 @@ function normalizeSession(raw){
   return {
     id:String(raw.id||''),startedAt:String(raw.startedAt||''),laps:clampLaps(raw.laps),
     names:isObject(raw.names)?Object.fromEntries(Object.entries(raw.names).map(([id,name])=>[String(id),clip(name,40)])):{},
-    passOrder,order,imposterId,word,hint,phase,
+    passOrder,order,imposterId,word,hint,phase,clue:raw.clue!==false,
     seen:Math.min(passOrder.length,Math.max(0,Math.floor(Number(raw.seen))||0)),
     turn:Math.max(0,Math.floor(Number(raw.turn))||0),
     caught:raw.caught===true?true:raw.caught===false?false:null
@@ -53,7 +53,7 @@ export function normalizeImposterData(raw){
   const base=emptyImposter();
   if(!isObject(raw))return base;
   return {
-    laps:clampLaps(raw.laps),
+    laps:clampLaps(raw.laps),clue:raw.clue!==false,
     pool:{pairs:cleanPairs(raw.pool?.pairs),builtAt:String(raw.pool?.builtAt||'')},
     recent:cleanWords(raw.recent,RECENT_CAP),
     lastImposterId:String(raw.lastImposterId||''),
@@ -81,10 +81,13 @@ export function newGame(data,{players,laps,random=Math.random,now=new Date()}){
   const pair=data.pool.pairs[index],ids=people.map(person=>String(person.id));
   // one imposter, at random, not the same as last game when there is a choice (Pantomime's lastActorId rule)
   const choices=ids.filter(id=>id!==data.lastImposterId),imposterId=(choices.length?choices:ids)[Math.floor(random()*(choices.length?choices:ids).length)];
+  // Release 1.3: "בלי רמז" -- the imposter sees no hint, and (owner rule, 19 Dec) never starts the word round: if the shuffle put the imposter first, swap them with the second speaker.
+  const clue=data.clue!==false,order=shuffled(ids,random);
+  if(!clue&&order[0]===imposterId)[order[0],order[1]]=[order[1],order[0]];
   const session={
-    id:`imposter-${now.getTime().toString(36)}${Math.floor(random()*1296).toString(36)}`,startedAt:now.toISOString(),laps:clampLaps(laps),
+    clue,id:`imposter-${now.getTime().toString(36)}${Math.floor(random()*1296).toString(36)}`,startedAt:now.toISOString(),laps:clampLaps(laps),
     names:Object.fromEntries(people.map(person=>[String(person.id),clip(person.name,40)])),
-    passOrder:ids,order:shuffled(ids,random),imposterId,word:pair.word,hint:pair.hint,phase:'pass',seen:0,turn:0,caught:null
+    passOrder:ids,order,imposterId,word:pair.word,hint:pair.hint,phase:'pass',seen:0,turn:0,caught:null
   };
   const pairs=data.pool.pairs.map((entry,at)=>at===index?{...entry,used:true}:entry);
   return {...rememberWord({...data,laps:session.laps,pool:{...data.pool,pairs},lastImposterId:imposterId,session},pair.word)};
@@ -103,7 +106,9 @@ export function hideAndPass(session){
 }
 // What a player sees privately. The imposter and everybody else get the SAME shape -- only the label and the text differ.
 export const secretFor=(session,pid)=>pid===session.imposterId
-  ?{kind:'hint',label:'אתם המתחזה · הרמז',text:session.hint,note:'נסו לגלות את המילה מהמילים של האחרים, ואל תיתפסו.'}
+  ?(session.clue===false
+    ?{kind:'hint',label:'אתם המתחזה',text:'בלי רמז',note:'נסו לגלות את המילה מהמילים של האחרים, ואל תיתפסו.'}
+    :{kind:'hint',label:'אתם המתחזה · הרמז',text:session.hint,note:'נסו לגלות את המילה מהמילים של האחרים, ואל תיתפסו.'})
   :{kind:'word',label:'המילה שלכם',text:session.word,note:'אמרו בתורכם מילה שקשורה אליה, בלי לגלות אותה.'};
 
 // the word round: the same order every lap; anybody can be first, the imposter too

@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import {isPrivateIp,convertTiffToPng,MAX_TIFF_PIXELS} from '../netlify/functions/smart-import.mjs';
 import {ADDRESS_PATTERN} from '../netlify/functions/admin-delete-account.mjs';
 import UTIF from 'utif2';
+import {emptyImposter,newGame as imNewGame,secretFor as imSecret,setPool as imSetPool,normalizeImposterData} from '../src/imposter.js';
 import {tripStats} from '../src/timeline-view.js';
 import {afterTripModel,endedAgoText,nextTripOf,welcomeText} from '../src/today-after-trip.js';
 
@@ -21,7 +22,7 @@ test('Part B1: every game page that prints its rules has the closed "איך מש
   assert(!/text\.length>200/.test(app));
 });
 test('Part B2: the Imposter secret card is bigger, with ONE rule for imposter and players (0.9.8)',()=>{
-  const small=/\.im-secret small\{font-size:(\d+)px\}/.exec(css),big=/\.im-secret b\{font-size:(\d+)px/.exec(css);
+  const small=/\.im-secret small\{font-size:(\d+)px\}/.exec(css),big=/\.im-secret b\{font-size:(\d+)px/.exec(css);// the plain 56px rule stays as the cap of the clamp() below it
   assert(small&&Number(small[1])>=20&&big&&Number(big[1])>=48);
   assert(!/\.im-secret\.hint|\.im-private\.imposter|\.im-secret\[/.test(css),'nothing selects the imposter apart');
   assert(read('../src/styles.css').includes('overflow-wrap:anywhere'),'a long word still wraps');
@@ -151,6 +152,24 @@ test('Imposter: ONE "איך משחקים" row holds the description and the numb
   assert.equal(v.split('<summary>איך משחקים</summary>').length-1,1);
   assert.equal(v.split('<h3>איך משחקים</h3>').length-1,0,'the lower section is gone');
   assert(/<summary>איך משחקים<\/summary><p class="game-description">[^]*?<ol class="im-how">[^]*?<\/ol><\/details>/.test(v),'steps inside the row');
+});
+test('Imposter round 2: "עם רמז" is the default; "בלי רמז" shows the imposter no hint and the imposter never starts the round',()=>{
+  const players=[1,2,3].map(i=>({id:'p'+i,name:'n'+i})),pool=()=>imSetPool(emptyImposter(),{pairs:[{word:'ים',hint:'מים'},{word:'הר',hint:'גובה'}]});
+  assert.equal(emptyImposter().clue,true);assert.equal(normalizeImposterData({}).clue,true);assert.equal(normalizeImposterData({clue:false}).clue,false);
+  const withClue=imNewGame(pool(),{players,laps:2});assert.equal(withClue.session.clue,true);assert.equal(imSecret(withClue.session,withClue.session.imposterId).text,withClue.session.hint);
+  for(let i=0;i<400;i++){
+    const data={...pool(),clue:false},game=imNewGame(data,{players,laps:2,random:Math.random}),s=game.session;
+    assert.equal(s.clue,false);assert.notEqual(s.order[0],s.imposterId,'the imposter does not start');assert.equal(s.order.length,3);assert.equal(new Set(s.order).size,3);
+    const secret=imSecret(s,s.imposterId);assert.equal(secret.text,'בלי רמז');assert(!secret.text.includes(s.hint)&&!secret.label.includes('הרמז'));
+    assert.equal(imSecret(s,s.order[0]).text,s.word,'a player still sees the word');
+  }
+  const v=read('../src/imposter-view.js');
+  assert(v.includes('המתחזה רואה רמז (קטגוריה) או לא רואה כלום.')&&v.includes('בלי רמז, המתחזה לא מתחיל את הסבב.')&&v.includes('data-action=\"im-clue\"'));
+  assert(app.includes("action==='im-clue')imCommit({...data,clue:button.dataset.v!=='false'})"));
+  assert(v.includes("session.clue===false?'':"),'the reveal and result screens do not print a hint that was never given');
+});
+test('Imposter round 2: the action button clears the bottom bar, a long word shrinks, the title is bigger and bold',()=>{
+  for(const rule of ['padding-bottom:calc(28px + env(safe-area-inset-bottom))','.im-secret b{font-size:clamp(30px,13vw,56px)}','bottom:calc(80px + env(safe-area-inset-bottom))','font-size:32px;font-weight:800'])assert(css.includes(rule),rule);
 });
 //@@TESTS@@
 
