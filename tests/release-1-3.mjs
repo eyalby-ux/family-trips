@@ -169,7 +169,7 @@ test('Imposter round 2: "עם רמז" is the default; "בלי רמז" shows the 
   assert(v.includes("session.clue===false?'':"),'the reveal and result screens do not print a hint that was never given');
 });
 test('Imposter round 2: the action button clears the bottom bar, a long word shrinks, the title is bigger and bold',()=>{
-  for(const rule of ['padding-bottom:calc(28px + env(safe-area-inset-bottom))','.im-secret b{font-size:clamp(30px,13vw,56px)}','bottom:calc(80px + env(safe-area-inset-bottom))','font-size:32px;font-weight:800'])assert(css.includes(rule),rule);
+  for(const rule of ['padding-bottom:calc(28px + env(safe-area-inset-bottom))','.im-secret b{font-size:clamp(30px,13vw,56px)}','bottom:calc(98px + env(safe-area-inset-bottom))','font-size:32px;font-weight:800'])assert(css.includes(rule),rule);
 });
 //@@TESTS@@
 

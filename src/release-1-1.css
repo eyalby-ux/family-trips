@@ -89,7 +89,8 @@
 .im-pass,.im-private,.im-peek,.im-round,.im-reveal,.im-result,.im-exhausted,.im-page{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .im-secret{min-height:150px;padding:16px}
 .im-secret b{font-size:clamp(30px,13vw,56px)}
-.im-pass .st-go,.im-private .st-go,.im-round .st-go,.im-reveal .im-yesno{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:2}
+.im-pass .st-go,.im-private .st-go,.im-round .st-go,.im-reveal .im-yesno{position:sticky;bottom:calc(98px + env(safe-area-inset-bottom));z-index:2}
 /* F-3: the game title on the Imposter screens */
 .im-page .detail-top.with-title .detail-title,.im-pass .detail-top.with-title .detail-title,.im-private .detail-top.with-title .detail-title,.im-peek .detail-top.with-title .detail-title,.im-round .detail-top.with-title .detail-title,.im-reveal .detail-top.with-title .detail-title,.im-result .detail-top.with-title .detail-title,.im-exhausted .detail-top.with-title .detail-title{font-size:32px;font-weight:800}
 .im-clue .st-num.wide{min-width:96px}
+.im-secret.long b{font-size:clamp(24px,8.5vw,38px)}

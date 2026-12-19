@@ -47,7 +47,7 @@ export function privateScreen(c,pid,mode){
   if(mode==='peek')button='הסתרה וחזרה לסבב';
   else if(session.seen+1>=session.passOrder.length)button='הסתרה, ומתחילים את הסבב';
   else button=`הסתרה והעברה ל${esc(firstNameOf(session,session.passOrder[session.seen+1],participants))}`;
-  return `<section class="card im-private">${top(head(tabler),'im-leave')}<div class="im-who"><b>${esc(first)}</b><small>${position}</small></div><div class="im-secret"><small>${esc(secret.label)}</small><b>${esc(secret.text)}</b></div><p class="im-note">${esc(secret.note)}</p><button class="btn game-primary st-go" type="button" data-action="im-hide">${button}</button></section>`;
+  return `<section class="card im-private">${top(head(tabler),'im-leave')}<div class="im-who"><b>${esc(first)}</b><small>${position}</small></div><div class="im-secret${String(secret.text).length>12?' long':''}"><small>${esc(secret.label)}</small><b>${esc(secret.text)}</b></div><p class="im-note">${esc(secret.note)}</p><button class="btn game-primary st-go" type="button" data-action="im-hide">${button}</button></section>`;
 }
 
 // "הצצה למילה שלי": the player picks their name, then sees the same private screen again
