@@ -93,3 +93,15 @@ Production already runs `1.2-b8409409` (deploy `6b2449f39864f6ea8f970ba3`). If 1
 
 Tests: `tests/release-1-3.mjs` 20 tests; full gate exit 0.
 Still for QA/dev: 7 re-test after the cause is known; 11, 15, 28 as listed in the handoff. The failed "https://www.example.com/" document in the QA trip is still there (needs a manual delete; the pane cannot answer the confirm dialog).
+
+## QA round 2 / owner reports of 19 Dec — development response (build `1.3-2824565f`, qa only)
+
+| Item | Result |
+|---|---|
+| **I-1 / I-2 (High)** Imposter button cut off by the bottom bar | Fixed, checked live at 390×700 and 360×560 with a 27-character word. The screens keep room below (bar height plus the phone's inset), the primary button stays just above the bar while scrolling (`bottom:98px + inset`: the bar measured 87 px), the secret card is shorter and a long word/hint shrinks (`.long`, clamp). The pane is not an Android phone: **please re-test on the phone** (words screen, reveal screen, long word, long name) |
+| **F-1 / F-2** Imposter clue | Built. Setup has "עם רמז" (default) / "בלי רמז" with the two helper texts. Without a clue the imposter's private screen says "אתם המתחזה" / "בלי רמז" (no word, no category) and the reveal/result screens do not print a hint. The imposter never speaks first: if the shuffle puts them first they swap with the second speaker (400 random games tested). With a clue nothing changed. The choice is kept on the game |
+| **F-3** Imposter title | 32 px, weight 800 on every Imposter screen (the other games keep 26 px) |
+| **F-4** expand icon | Already in `1.3-9f1f882a` (chevron on every game page) |
+| **16** 21 שאלות | Already has the closed "איך משחקים" row (round 1 fix) |
+| **C-2** "the prepared trip's data changed" | That was development: the trip "טיול חדש" (10–16 Dec) was deliberately reset on 18 Dec as the prepared QA trip (4th participant, 3 expenses, flights, tasks; old expenses and transfers removed). Nothing else touched it. It is documented in the checklist, section 0 |
+| **7, 26d, 26c, stale card** | Unchanged since the round 1 response above (26d/26c/stale card fixed, to re-test on the phone; 7 not reproduced) |
