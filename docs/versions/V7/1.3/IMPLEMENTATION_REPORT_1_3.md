@@ -129,3 +129,6 @@ Not run by QA (unchanged): 11, 15, 28, long word case I-2, second phone.
 - **Documentation mismatch** (line 118, "Not built"): corrected above.
 - **Expand icon**: already in the build since `9f1f882`; QA did not verify it in round 4. Left for the owner's eyes.
 - Dropped by the owner: 28, 11, 15. Ignored by decision: finding 3.
+
+## Promotion to Production (20 Dec 2026, on the owner's explicit "yes, promote it")
+Deploy `6b2828c18a6319c4cb52d807` (qa build `1.3-0ffbe942`, the exact bytes QA tested) was published to Production at 20:37 UTC with `restoreSiteDeploy`; no rebuild. Check: https://familytripz.netlify.app reports `1.3-0ffbe942`, 12 of 12 files identical to the build. **Rollback:** restore deploy `6b2449f39864f6ea8f970ba3` (1.2). To do on the phones: Thailand trip opened on Wi-Fi until אודות shows all documents saved; PDF and photo in airplane mode; uninvited account refused; one Smart Import as Editor.
