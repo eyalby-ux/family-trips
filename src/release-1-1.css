@@ -97,3 +97,8 @@
 /* no clue: the card says only who you are, the note under it is bigger; still one screen */
 .im-secret.bare{min-height:120px}.im-secret.bare small{font-size:34px;font-weight:800;color:var(--ink)}
 .im-private:has(.im-secret.bare) .im-note{font-size:21px;line-height:1.6;min-height:0}
+/* QA round 3, finding 1: a very long participant name wraps inside its row; the row, its buttons and the page keep their width */
+.participant-item{grid-template-columns:minmax(0,1fr);min-width:0}
+.participant-row{min-width:0;max-width:100%}
+.participant-main b{white-space:normal;overflow-wrap:anywhere}
+.participant-row .small-btn,.participant-row .bin-btn{flex:0 0 auto}
