@@ -171,12 +171,12 @@ test('Imposter round 2: "עם רמז" is the default; "בלי רמז" shows the 
 test('Imposter round 2: the action button clears the bottom bar, a long word shrinks, the title is bigger and bold',()=>{
   for(const rule of ['padding-bottom:calc(28px + env(safe-area-inset-bottom))','.im-secret b{font-size:clamp(30px,13vw,56px)}','bottom:calc(98px + env(safe-area-inset-bottom))','font-size:32px;font-weight:800'])assert(css.includes(rule),rule);
 });
+test('QA round 3 finding 1: a long participant name wraps and the row keeps its width',()=>{
+  for(const rule of ['.participant-item{grid-template-columns:minmax(0,1fr);min-width:0}','.participant-main b{white-space:normal;overflow-wrap:anywhere}'])assert(css.includes(rule),rule);
+});
 //@@TESTS@@
 
 let failed=0;
 for(const [name,fn] of tests){try{await fn();console.log('PASS:',name)}catch(error){failed++;console.error('FAIL:',name,'\n',error.message)}}
 if(failed){console.error(`${failed} failed`);process.exit(1)}
 console.log(`release-1-3: ${tests.length} tests passed`);
-test('QA round 3 finding 1: a long participant name wraps and the row keeps its width',()=>{
-  for(const rule of ['.participant-item{grid-template-columns:minmax(0,1fr);min-width:0}','.participant-main b{white-space:normal;overflow-wrap:anywhere}'])assert(css.includes(rule),rule);
-});
