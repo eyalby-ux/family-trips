@@ -11,7 +11,7 @@ export const MAX_CANDIDATES=6,MAX_OFFERED=200;
 export const TASTE_SAFETY='מבוגר מאשר את האוכל לפני שטועמים';
 export const BASE_SAFETY='בשעות היום, עם מבוגר, ובלי להתרחק מהקבוצה.';
 // kinds of place a child can visit; Places "primary/any type" values (Places API (New) table A)
-export const KID_TYPES=['park','playground','garden','hindu_temple','buddhist_temple','church','synagogue','mosque','place_of_worship','market','farmers_market','bakery','ice_cream_shop','dessert_shop','candy_store','food_store','grocery_store','fruit_and_vegetable_store','museum','art_gallery','historical_landmark','tourist_attraction','visitor_center','observation_deck','book_store','gift_shop','library','plaza','cultural_landmark','monument','aquarium','zoo','beach','botanical_garden','nature_preserve'];
+export const KID_TYPES=['park','playground','garden','hindu_temple','buddhist_temple','church','synagogue','mosque','market','farmers_market','bakery','ice_cream_shop','dessert_shop','candy_store','food_store','grocery_store','museum','art_gallery','historical_landmark','tourist_attraction','visitor_center','observation_deck','book_store','gift_shop','library','plaza','cultural_landmark','monument','aquarium','zoo','beach','botanical_garden','nature_preserve'];
 export const BANNED_TYPES=['bar','night_club','casino','liquor_store','adult_entertainment_store','strip_club','wine_bar','pub','cannabis_store','gun_store'];
 export const FIELD_MASK='places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,places.googleMapsUri,places.businessStatus,places.currentOpeningHours.openNow';
 export const TEXT_MASK='places.id,places.displayName,places.location';

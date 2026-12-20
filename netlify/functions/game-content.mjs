@@ -127,23 +127,23 @@ async function packingSuggestions(body,user,tripId,audit,started,consume,refund)
 async function placesPost(path,mask,body){
   const key=Netlify.env.get('FAMILYTRIPS_GOOGLE_PLACES_API_KEY');if(!key)throw Object.assign(new Error('places not configured'),{status:503,code:'places_unavailable'});
   const response=await fetch(`https://places.googleapis.com/v1/${path}`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key,'x-goog-fieldmask':mask},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
-  if(!response.ok){console.warn('FamilyTrips daily challenge places call failed',{path,status:response.status});throw Object.assign(new Error(`places ${response.status}`),{status:502,code:'places_unavailable'})}
+  if(!response.ok){const detail=await response.json().catch(()=>({}));console.warn('FamilyTrips daily challenge places call failed',{path,status:response.status,reason:String(detail?.error?.status||'').slice(0,40),message:String(detail?.error?.message||'').slice(0,200)});throw Object.assign(new Error(`places ${response.status}`),{status:502,code:'places_unavailable',placesStatus:`${response.status} ${String(detail?.error?.status||'')} ${String(detail?.error?.message||'').slice(0,160)}`.trim()})}
   return response.json();
 }
 async function dailyChallenge(body,user,tripId,audit,started,consume,refund){
   await registerOrVerifyTrip(tripId,user);
-  let usage={inputTokens:0,outputTokens:0},placesCalls=0;const day=String(body.day||'');const quotaDay=new Date().toISOString().slice(0,10);
+  let usage={inputTokens:0,outputTokens:0},placesCalls=0,placesNote='';const day=String(body.day||'');const quotaDay=new Date().toISOString().slice(0,10);
   const callModel=async text=>{
     const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:2000,input:[{role:'system',content:challengeSystemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:'familytrips_daily_challenge',schema:challengeSchema,strict:true}}});
     usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
     return JSON.parse(response.output_text);
   };
   const geocode=async query=>{placesCalls+=1;const result=await placesPost('places:searchText',TEXT_MASK,{textQuery:query,maxResultCount:1});const place=result.places?.[0];return place?{lat:Number(place.location?.latitude),lng:Number(place.location?.longitude)}:null};
-  const searchNearby=async ({point,radius,includedTypes})=>{placesCalls+=1;const result=await placesPost('places:searchNearby',FIELD_MASK,{includedTypes,maxResultCount:20,rankPreference:'DISTANCE',languageCode:'he',locationRestriction:{circle:{center:{latitude:point.lat,longitude:point.lng},radius}}});return result.places||[]};
+  const searchNearby=async ({point,radius,includedTypes})=>{placesCalls+=1;try{const result=await placesPost('places:searchNearby',FIELD_MASK,{includedTypes,maxResultCount:20,rankPreference:'DISTANCE',languageCode:'he',locationRestriction:{circle:{center:{latitude:point.lat,longitude:point.lng},radius}}});placesNote=`ok ${(result.places||[]).length}`;return result.places||[]}catch(error){placesNote=error.placesStatus||String(error.message||'');throw error}};
   const payload=await runDailyChallenge({body,callModel,geocode,searchNearby,consumeQuota:()=>consume(user),refundQuota:()=>refund(user,quotaDay),claimDay:()=>claimChallengeDay(tripId,day),finishDay:challenge=>finishChallengeDay(tripId,day,challenge),releaseDay:()=>releaseChallengeDay(tripId,day)});
   const latencyMs=Date.now()-started;
   await writeAudit({...audit,status:'completed',model:MODEL,latencyMs,estimatedVariableCostUsd:Number(((usage.inputTokens*0.25+usage.outputTokens*2)/1_000_000).toFixed(6))});
-  return json({...payload,latencyMs,placesCalls},200);
+  return json({...payload,latencyMs,placesCalls,placesNote},200);
 }
 export const config={path:'/api/familytrips-game-content',method:'POST'};
 function json(value,status){return Response.json(value,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}})}
