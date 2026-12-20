@@ -1307,12 +1307,15 @@ function dcCommit(next){const game=dcGame();if(!game)return;game.daily=next;save
 function todayWithChallenge(){
   const base=todayView();
   if(!state.trip||!dcGame())return base;
-  return base+dcTodayCardHtml(dcTodayCard({trip:state.trip,daily:dcDaily(),todayKey:today(),online:navigator.onLine}),{esc,tabler});   // only on a trip in progress; todayView itself is untouched
+  const card=dcTodayCardHtml(dcTodayCard({trip:state.trip,daily:dcDaily(),todayKey:today(),online:navigator.onLine}),{esc,tabler});   // only on a trip in progress; todayView itself is untouched
+  if(!card)return base;
+  const cut=base.indexOf('</section>');   // right under the first (hero) block, as in the mockup
+  return cut<0?base+card:base.slice(0,cut+10)+card+base.slice(cut+10);
 }
 function dcRowText(){
   const daily=dcDaily(),entry=dcEntryOn(daily,today()),count=dcDoneCount(daily);
   const todayText=!entry?'':entry.status==='done'?`היום: ${entry.title} · בוצע`:entry.status==='skipped'?'היום: בלי אתגר':entry.status==='accepted'?`היום: ${entry.title}`:entry.title?'היום: אתגר מוכן':'';
-  return [todayText||'משימה משפחתית אחת ביום',count?`${count} בוצעו`:''].filter(Boolean).join(' · ');
+  return [todayText||'משימה משפחתית אחת ביום',count>(entry?.status==='done'?1:0)?`${count} בוצעו`:''].filter(Boolean).join(' · ');
 }
 function dailyView(game){
   return dailyPage({esc,tabler,top:(title,action)=>backRow('games','','',`${tabler('compass')} ${esc(title)}`,action),game,daily:dcDaily(),trip:state.trip,todayKey:today(),ui:dcUi,online:navigator.onLine,planList:dcPlanPoints(state.items,today()),mediaUrls:dcMediaUrls});

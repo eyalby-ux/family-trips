@@ -165,7 +165,7 @@ test('1.4 client: the Today card shows only on a trip in progress; before and af
 test('1.4 client: Today and the ended-trip screen are not changed by the card (glue only appends it)',()=>{
   const app=fs.readFileSync(new URL('../src/v5-app.js',import.meta.url),'utf8');
   const i=app.indexOf('function todayWithChallenge()');const body=app.slice(i,app.indexOf('\nfunction dcRowText',i));
-  assert(body.includes('const base=todayView();')&&body.includes('return base+dcTodayCardHtml('),'todayView() output first, the card appended after it');
+  assert(body.includes('const base=todayView();')&&body.includes('base.slice(0,cut+10)+card+base.slice(cut+10)')&&body.includes('if(!card)return base;'),'todayView() output kept whole; the card is only inserted under its first block, and nothing changes when there is no card');
   assert(body.includes('dcTodayCard('),'the model decides: null on an ended trip');
 });
 test('1.4 client: location is never kept; plan points; Maps links',()=>{

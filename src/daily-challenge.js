@@ -109,7 +109,7 @@ export const dayNumber=(trip,date)=>Math.max(1,Math.round((Date.parse(`${date}T0
 export function daysSoFar(trip,todayKey){const progress=tripProgress(trip,todayKey);return progress.phase==='during'?progress.day:progress.phase==='after'?progress.total:0}
 export function summaryLine(daily,trip,todayKey){
   const count=doneCount(daily),days=daysSoFar(trip,todayKey);
-  return count?`${count} בוצעו${days?` מתוך ${days} ימים`:''}`:'עוד לא ביצעתם אתגר';
+  return count?`${count===1?'אתגר אחד בוצע':`${count} בוצעו`}${days?` מתוך ${days} ימים`:''}`:'עוד לא ביצעתם אתגר';
 }
 
 // ---- where to search ----
@@ -135,7 +135,7 @@ export function directionsUrl(entry){
   const phrase=entry?.mapsQuery||entry?.placeKind||'';   // near a plan item: the viewport of that (public) place; near the family: Maps uses the phone's own location, nothing of it is kept here
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(entry?.anchor?`${phrase} @${entry.anchor.lat},${entry.anchor.lng}`:phrase)}`;
 }
-export const distanceText=place=>place?`${place.distanceM>=1000?`${(place.distanceM/1000).toFixed(1)} ק״מ`:`${place.distanceM} מ׳`} · כ-${place.walkMin} דקות הליכה${place.openNow?' · פתוח עכשיו':''}`:'';
+export const distanceText=place=>place?`${place.distanceM>=1000?`${(place.distanceM/1000).toFixed(1)} ק״מ`:`${place.distanceM} מ׳`} · ${place.walkMin===1?'כדקה':`כ-${place.walkMin} דקות`} הליכה${place.openNow?' · פתוח עכשיו':''}`:'';
 
 // ---- the photo or video ----
 export const mediaPath=(tripId,date,type,ext,now=Date.now())=>`trips/${tripId}/sources/dc-${date}/${type}-${now.toString(36)}.${ext}`;
