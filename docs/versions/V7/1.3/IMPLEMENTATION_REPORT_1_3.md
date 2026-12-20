@@ -105,3 +105,16 @@ Still for QA/dev: 7 re-test after the cause is known; 11, 15, 28 as listed in th
 | **16** 21 שאלות | Already has the closed "איך משחקים" row (round 1 fix) |
 | **C-2** "the prepared trip's data changed" | That was development: the trip "טיול חדש" (10–16 Dec) was deliberately reset on 18 Dec as the prepared QA trip (4th participant, 3 expenses, flights, tasks; old expenses and transfers removed). Nothing else touched it. It is documented in the checklist, section 0 |
 | **7, 26d, 26c, stale card** | Unchanged since the round 1 response above (26d/26c/stale card fixed, to re-test on the phone; 7 not reproduced) |
+
+## QA round 3 results (`QA_RESULTS_1_3_ROUND3_V1.md`) — development response (build `1.3-ffcae2cb`, qa only)
+
+All Imposter checks (steps 1–10, 20–22) and the round 2 re-tests (26d, 26c, 16, 7 close-out) passed. Findings:
+
+| # | Finding | Response |
+|---|---|---|
+| 1 | Long participant name overflows the row in Settings › משתתפים (Medium) | **Fixed.** The list grid had no width limit, so the unbreakable name widened the page. The name now wraps (up to several lines), the row stays inside the screen and the "השבתה" and trash buttons stay visible. Checked live at 360 px with the 53-character name: page width 360, buttons on screen |
+| 2 | "הטיול הבא" card missing on Today of a trip moved to the future (U-1) | **Not a bug, by design.** The next-trip card is part of the **after-trip Today** (Part D) only. Today of a trip that has not started, or is in progress, never shows it, so "QA ציר זמן" (1–10 Apr 2027) correctly shows its normal Today. To test the card: open an **ended** trip (the prepared "טיול חדש" 10–16 Dec) with another trip in the future or in progress, then move that other trip's start date to the future and return to the prepared trip's Today |
+| 3 | English text in the review note of imported documents (observation) | **Open, owner decision.** The text is written by the AI model inside Smart Import, not by the app. Making it Hebrew means changing the Smart Import instructions, which can change how documents are read; I did not touch it before the trip. Options: (a) leave as is, (b) after the trip, ask the model for Hebrew notes and re-test all import types, (c) only translate the two or three known phrases on screen |
+| 4 | Suggestion: ניקוד on the word and the clue | **Not built.** A possible small change (ask the word-list builder for ניקוד only where two readings exist) but it changes the word list the server builds; proposed for after the trip |
+
+Not run by QA (unchanged): 11, 15, 28, long word case I-2, second phone.
