@@ -118,3 +118,7 @@ All Imposter checks (steps 1–10, 20–22) and the round 2 re-tests (26d, 26c, 
 | 4 | Suggestion: ניקוד on the word and the clue | **Not built.** A possible small change (ask the word-list builder for ניקוד only where two readings exist) but it changes the word list the server builds; proposed for after the trip |
 
 Not run by QA (unchanged): 11, 15, 28, long word case I-2, second phone.
+
+### Owner decisions on round 3 findings (20 Dec)
+- **Finding 3** (English text in the review note): ignored by decision, nothing changed.
+- **Finding 4** (ניקוד): built. The word-list prompt now asks for ניקוד **only** on a word or hint that can be read two ways ("ספר", "שמן"…), plain everywhere else. The server compares plain letters (hint-gives-away check, recent list, duplicates), so ניקוד never lets a hint slip through; word and hint length caps went from 30 to 40 characters to leave room for the marks (server and client). **Not verifiable without a new word list**: existing lists stay as they are; the new wording appears only after the list is rebuilt (one smart action of the day, e.g. when the list runs out). QA: after a rebuild, check that ניקוד shows only on the few ambiguous words and the layout still fits.

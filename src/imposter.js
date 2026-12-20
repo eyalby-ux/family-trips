@@ -7,7 +7,7 @@ export const IMPOSTER_MIN_PLAYERS=3;
 export const LAPS_CHOICES=Object.freeze([1,2,3,4,5,6,7,8,9,10]);
 export const UNLIMITED=0;               // laps === 0 means "בלי הגבלה"
 export const DEFAULT_LAPS=3;
-export const POOL_MAX_PAIRS=24,WORD_MAX=30,HINT_MAX=30;
+export const POOL_MAX_PAIRS=24,WORD_MAX=40,HINT_MAX=40;
 export const RECENT_CAP=120;            // words of pairs played, remembered per trip and sent with the next build so a new list differs (like Trivia's askedQuestions)
 
 const clip=(value,max)=>String(value??'').replace(/[ \t]+/g,' ').trim().slice(0,max);

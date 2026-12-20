@@ -174,6 +174,14 @@ test('Imposter round 2: the action button clears the bottom bar, a long word shr
 test('QA round 3 finding 1: a long participant name wraps and the row keeps its width',()=>{
   for(const rule of ['.participant-item{grid-template-columns:minmax(0,1fr);min-width:0}','.participant-main b{white-space:normal;overflow-wrap:anywhere}'])assert(css.includes(rule),rule);
 });
+test('QA round 3 finding 4: ניקוד only where needed; matching ignores it; room for it',async()=>{
+  const {extractImposterPairs,hintGivesAway,imposterPairsSystemPrompt}=await import('../netlify/functions/_shared/imposter-pairs.mjs');
+  assert(imposterPairsSystemPrompt.includes('ONLY to a word or hint that could be read two ways'));
+  assert(hintGivesAway('סֵפֶר','ספר'),'a hint equal to the word still gives it away with ניקוד');
+  const raw={pairs:Array.from({length:10},(_,i)=>({word:'מִילָה'+'אבגדהוזחטי'[i],hint:'רמז'+'אבגדהוזחטי'[i]}))};
+  assert.equal(extractImposterPairs(raw,[]).pairs.length,10);
+  assert.equal(extractImposterPairs(raw,['מילהא']).pairs.length,9,'the recent list matches the plain word');
+});
 //@@TESTS@@
 
 let failed=0;
