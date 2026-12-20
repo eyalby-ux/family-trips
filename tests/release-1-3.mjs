@@ -42,7 +42,7 @@ test('Part C: L2 text sizes and a 44px-wide stay chip, L3 the fade on the Docume
 });
 test('Part C: L9 every game has its own icon, all from the icon set the app has',()=>{
   const map=/GAME_ICON_NAMES=\{([^}]*)\}/.exec(app)[1];const names=[...map.matchAll(/:'([a-z]+)'/g)].map(m=>m[1]);
-  assert.equal(names.length,8);assert.equal(new Set(names).size,8,'eight different icons');
+  assert.equal(names.length,9);assert.equal(new Set(names).size,9,'nine different icons (1.4 added the Daily Challenge)');
   for(const name of names)assert(new RegExp('\\n  '+name+':').test(app),name+' exists in TABLER');
   assert(app.includes("tabler(GAME_ICON_NAMES[game.id]||'dice')"));
 });

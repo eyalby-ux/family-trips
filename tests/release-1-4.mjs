@@ -116,6 +116,82 @@ test('the function: the operation is wired, audit carries no location, the key s
   assert(!fs.readFileSync(new URL('../src/v5-app.js',import.meta.url),'utf8').includes('GOOGLE_PLACES_API_KEY'));
   assert(read('../netlify/functions/_shared/daily-challenge.mjs').includes('currentOpeningHours.openNow'));
 });
+
+// ---------- the client model (src/daily-challenge.js) ----------
+const dc=await import('../src/daily-challenge.js');
+const live={startDate:'2026-12-10',endDate:'2026-12-16'};
+const challenge=(date,over={})=>({id:'dc-'+date,date,pointType:'plan',kind:'photo',title:'צלמו משהו עגול',task:'מצאו משהו עגול וצלמו אותו יחד.',safety:'בשעות היום, עם מבוגר.',place:{id:'p1',name:'פארק',address:'א',lat:32,lng:34,mapsUri:'https://maps.google.com/x',distanceM:300,walkMin:4,openNow:true},placeKind:'',mapsQuery:'',anchor:null,...over});
+test('1.4 client: one challenge per day, a second phone joins the same one, never a duplicate',()=>{
+  let d=dc.addOffer(dc.emptyDaily(),challenge('2026-12-12'));
+  assert.equal(dc.cardState(d,'2026-12-12'),'offered');
+  const again=dc.addOffer(d,challenge('2026-12-12',{title:'אחר'}));
+  assert.equal(again.days['2026-12-12'].title,'צלמו משהו עגול');
+});
+test('1.4 client: accept, finish only with media, done list newest first, counts',()=>{
+  let d=dc.addOffer(dc.emptyDaily(),challenge('2026-12-12'));d=dc.accept(d,'2026-12-12');
+  assert.equal(dc.canFinish(d.days['2026-12-12']),false);
+  assert.equal(dc.complete(d,'2026-12-12',null).days['2026-12-12'].status,'accepted','no media, no "ביצענו"');
+  const media={type:'photo',path:'trips/t/sources/dc-2026-12-12/p.jpg',pending:true};
+  d=dc.attachMedia(d,'2026-12-12',media);assert.equal(dc.canFinish(d.days['2026-12-12']),true);
+  d=dc.complete(d,'2026-12-12',media);d=dc.addOffer(d,challenge('2026-12-13',{title:'שני'}));d=dc.accept(d,'2026-12-13');d=dc.complete(d,'2026-12-13',{...media,path:'trips/t/sources/dc-2026-12-13/p.jpg'});
+  assert.deepEqual(dc.doneEntries(d).map(e=>e.date),['2026-12-13','2026-12-12']);assert.equal(dc.doneCount(d),2);
+  assert.match(dc.summaryLine(d,live,'2026-12-14'),/^2 בוצעו מתוך 5 ימים$/);
+  assert.equal(dc.withMediaPending(d).length,2);
+});
+test('1.4 client: "לא היום" ends the day before or after the challenge exists; a finished day cannot be skipped',()=>{
+  let d=dc.skip(dc.emptyDaily(),'2026-12-12');assert.equal(dc.cardState(d,'2026-12-12'),'skipped');
+  assert.equal(dc.addOffer(d,challenge('2026-12-12')).days['2026-12-12'].status,'skipped','no second try that day');
+  let e=dc.addOffer(dc.emptyDaily(),challenge('2026-12-13'));e=dc.skip(e,'2026-12-13');assert.equal(e.days['2026-12-13'].status,'skipped');
+  const media={type:'photo',path:'x/y.jpg'};let f=dc.accept(dc.addOffer(dc.emptyDaily(),challenge('2026-12-14')),'2026-12-14');f=dc.complete(dc.attachMedia(f,'2026-12-14',media),'2026-12-14',media);
+  assert.equal(dc.skip(f,'2026-12-14').days['2026-12-14'].status,'done');
+});
+test('1.4 client: expires at midnight; the next day starts fresh',()=>{
+  const d=dc.accept(dc.addOffer(dc.emptyDaily(),challenge('2026-12-12')),'2026-12-12');
+  assert.equal(dc.isExpired(d.days['2026-12-12'],'2026-12-13'),true);assert.equal(dc.isExpired(d.days['2026-12-12'],'2026-12-12'),false);
+  assert.equal(dc.cardState(d,'2026-12-13'),'none');
+});
+test('1.4 client: no repeats -- offered places and titles are sent back to the server',()=>{
+  const d=dc.addOffer(dc.addOffer(dc.emptyDaily(),challenge('2026-12-12')),challenge('2026-12-13',{title:'שני',place:{...challenge('x').place,id:'p2'}}));
+  assert.deepEqual(dc.offeredHistory(d),{placeIds:['p1','p2'],titles:['צלמו משהו עגול','שני']});
+});
+test('1.4 client: the Today card shows only on a trip in progress; before and after the trip nothing is added',()=>{
+  const d=dc.emptyDaily();
+  assert.equal(dc.todayCard({trip:live,daily:d,todayKey:'2026-12-09'}),null,'before');
+  assert.equal(dc.todayCard({trip:live,daily:d,todayKey:'2026-12-17'}),null,'after: the 1.3 screen is untouched');
+  assert.equal(dc.todayCard({trip:{},daily:d,todayKey:'2026-12-12'}),null,'no dates');
+  assert.equal(dc.todayCard({trip:live,daily:d,todayKey:'2026-12-12',online:false}).state,'none');
+  assert.equal(dc.todayCard({trip:live,daily:dc.skip(d,'2026-12-12'),todayKey:'2026-12-12'}).title,'אין אתגר היום');
+});
+test('1.4 client: Today and the ended-trip screen are not changed by the card (glue only appends it)',()=>{
+  const app=fs.readFileSync(new URL('../src/v5-app.js',import.meta.url),'utf8');
+  const i=app.indexOf('function todayWithChallenge()');const body=app.slice(i,app.indexOf('\nfunction dcRowText',i));
+  assert(body.includes('const base=todayView();')&&body.includes('return base+dcTodayCardHtml('),'todayView() output first, the card appended after it');
+  assert(body.includes('dcTodayCard('),'the model decides: null on an ended trip');
+});
+test('1.4 client: location is never kept; plan points; Maps links',()=>{
+  const app=fs.readFileSync(new URL('../src/v5-app.js',import.meta.url),'utf8'),model=fs.readFileSync(new URL('../src/daily-challenge.js',import.meta.url),'utf8');
+  assert(!/localStorage|sessionStorage|indexedDB/.test(model),'the model stores nothing itself');
+  const create=app.slice(app.indexOf('async function dcCreate'),app.indexOf('// the photo: the same viewfinder'));
+  assert(create.includes('here=null;')&&!/save\(\)|localStorage|dcCommit\([^)]*here/.test(create),'here is a local variable, cleared, never put on state');
+  const items=[{type:'hotel',title:'המלון',location:'רחוב 1',startAt:'2026-12-10T12:00',endAt:'2026-12-16T10:00'},{type:'restaurant',title:'מסעדה',location:'רחוב 2',startAt:'2026-12-12T19:00'},{type:'flight',title:'טיסה',location:'נתב"ג',startAt:'2026-12-12T08:00'},{type:'activity',title:'מחר',location:'x',startAt:'2026-12-13T10:00'}];
+  assert.deepEqual(dc.planPoints(items,'2026-12-12').map(p=>p.name),['המלון','מסעדה']);
+  assert.equal(dc.pickPlanPoint([],()=>0),null);
+  assert.match(dc.directionsUrl(challenge('2026-12-12')),/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=32%2C34&destination_place_id=p1&travelmode=walking$/);
+  assert.match(dc.directionsUrl({placeKind:'פארק',mapsQuery:'פארק',anchor:{lat:1,lng:2}}),/maps\/search\/\?api=1&query=/);
+});
+test('1.4 client: media rules -- 50 MB / about a minute; photos up at once; videos wait on cellular, unknown type uploads',()=>{
+  assert.equal(dc.checkVideo({size:10e6,seconds:55}).ok,true);assert.equal(dc.checkVideo({size:51*1048576,seconds:30}).reason,'size');assert.equal(dc.checkVideo({size:1e6,seconds:90}).reason,'seconds');
+  assert.equal(dc.mayUploadVideoNow({online:true,connection:{type:'cellular'}}),false);assert.equal(dc.mayUploadVideoNow({online:true,connection:{saveData:true}}),false);
+  assert.equal(dc.mayUploadVideoNow({online:true,connection:{type:'wifi'}}),true);assert.equal(dc.mayUploadVideoNow({online:true}),true,'iPhone Safari: type unknown');assert.equal(dc.mayUploadVideoNow({online:false}),false);
+  assert.equal(dc.mayUploadPhotoNow({online:true}),true);
+  assert.match(dc.mediaPath('t1','2026-12-12','video','mp4',1),/^trips\/t1\/sources\/dc-2026-12-12\/video-1\.mp4$/);
+  assert.equal(dc.mediaStateText({pending:true}),'ממתין להעלאה');
+});
+test('1.4 client: the game is registered first, normalised, and the 1.3 look-back link only shows with a finished challenge',async()=>{
+  const {BUILTIN_GAMES}=await import('../src/operational-data.js');assert.equal(BUILTIN_GAMES[0].id,'game-daily-challenge');
+  assert.deepEqual(dc.normalizeDaily({days:{'2026-12-12':{status:'bogus'},bad:{status:'done'}}}).days,{});
+  const t=fs.readFileSync(new URL('../src/today-after-trip.js',import.meta.url),'utf8');assert(t.includes('input.challengesDone>0'));
+});
 //@@TESTS@@
 
 let failed=0;

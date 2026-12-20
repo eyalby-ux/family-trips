@@ -54,6 +54,7 @@ export function afterTripModel(input){
   if(input.hasEntries)tiles.push({key:'total',value:input.money(input.totalHome),label:'הוצאות'});
   const links=[];
   if(input.bingoBoards>0)links.push({key:'bingo',title:'לוחות בינגו',value:countText(input.bingoBoards,'לוח אחד','לוחות')});
+  if(input.challengesDone>0)links.push({key:'challenges',title:'האתגרים שביצענו',value:`${countText(input.challengesDone,'אתגר אחד','אתגרים')} · תמונות וסרטונים מהטיול`});
   if(input.stories>0)links.push({key:'stories',title:'סיפורים שמורים',value:countText(input.stories,'סיפור אחד','סיפורים')});
   return {header,closed:rows.length===0,heading:rows.length===1?'נשאר דבר אחד לסגור':rows.length?`נשארו ${rows.length} דברים לסגור`:'',rows,tiles,links,next:nextTripOf(input.trips,trip.id,todayKey)};
 }

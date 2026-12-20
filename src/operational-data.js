@@ -20,8 +20,11 @@ import {normalizeRejected as normalizeRejectedPacking} from './packing-suggestio
 import {emptyTwentyOne,normalizeTwentyOne} from './twenty-one.js';
 import {emptyStory,normalizeStoryData} from './story.js';
 import {emptyImposter,normalizeImposterData} from './imposter.js';
+import {DAILY_ID,DAILY_INSTRUCTIONS,emptyDaily,normalizeDaily} from './daily-challenge.js';
 // onTheGo: playable in the car / on the move with no setup (the "בנסיעה" filter, design spec S6).
 export const BUILTIN_GAMES=[
+  // 1.4: האתגר היומי -- a brand-new id, pushed into every saved trip by push-if-missing (no backfill needed); its tile comes first in the list (games.js). Needs a connection to create a challenge, so no onTheGo.
+  {id:DAILY_ID,interactive:true,title:'האתגר היומי',instructions:DAILY_INSTRUCTIONS,daily:emptyDaily(),items:'טלפון עם מצלמה',participants:'כל המשפחה',duration:'לפי הצורך'},
   {id:'game-road-story',onTheGo:true,interactive:true,title:'סיפור בהמשכים',instructions:STORY_INSTRUCTIONS,story:emptyStory(),items:'ללא ציוד',participants:'כל המשפחה',duration:'15–30 דקות'},
   // 0.9.1 (P91-P2, PO decision): "20 שאלות" and "מי אני?" were the same game -- one person chooses, the others ask yes/no questions. One game now: this one.
   {id:'game-20-questions',onTheGo:true,interactive:true,title:'21 שאלות',instructions:TWENTY_ONE_INSTRUCTIONS,twentyOne:emptyTwentyOne(),items:'ללא ציוד',participants:'3 ומעלה',duration:'10–20 דקות'},
@@ -147,6 +150,8 @@ export function backfillBuiltinGames(games){
       if(!game.instructions||game.instructions===OLD_STORY_INSTRUCTIONS)game.instructions=STORY_INSTRUCTIONS;
       game.story=normalizeStoryData(game.story);
     }
+    // 1.4: האתגר היומי -- the saved days are cleaned on every load
+    if(game.id===DAILY_ID){game.interactive=true;if(!game.instructions)game.instructions=DAILY_INSTRUCTIONS;game.daily=normalizeDaily(game.daily)}
     // 0.9.8: המתחזה -- the saved list, the laps choice and the game in progress are cleaned on every load
     if(game.id==='game-imposter'){
       game.interactive=true;

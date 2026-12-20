@@ -12,6 +12,10 @@ import {STORY_ID,wordsCount,abandonSession,addWordsToPool,clampWordsPerTurn,conf
 import {storyScreen} from './story-view.js';
 import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,hasPool as imHasPool,hideAndPass,inProgress as imInProgress,newGame as newImposterGame,nextTurn,normalizeImposterData,poolExhausted,revealNow,setCaught,setPool as setImposterPool} from './imposter.js';
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
+import {DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,pickPlanPoint as dcPickPlan,planPoints as dcPlanPoints,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
+  from './daily-challenge.js';
+import {dailyPage,todayCardHtml as dcTodayCardHtml} from './daily-challenge-view.js';
+import {generateDailyChallenge} from './game-content-client.js';
 import {approveAll,approveAllLabel,approveCard,approvableCards,approveLabel,canApprove,cardsFromSuggestions,packingRequest,rejectCard,saveEdit,setCardPeople,unreviewedCount} from './packing-suggestions.js';
 import {GATE_HINT,LEAVE_NOTICE,OFFLINE_HINT,suggestEntry,suggestionMark,suggestionsScreen} from './packing-suggestions-view.js';
 import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTENCE_COUNTS,TURN_SECONDS_OPTIONS,addSentence,clampSentences,clampTurnSeconds,clockText,countWords,currentSentence,describerFor,editSentence,endRound,endTurn,finalize,manualTeamsValid,markCorrect,newSession,otherTeam,progressOf,quotaFull,removeSentence,replaySession,sentenceValid,skipSentence,splitRandom,startPlay,summaryLine,teamName,teamOf,turnLabel,winnerText,writingComplete,writtenBy} from './guess-moments.js';
@@ -591,12 +595,12 @@ function afterTripToday(){
   const entries=costEntries(state),money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`;
   const model=afterTripModel({trip:state.trip,todayKey:today(),participants:state.participants,items:state.items,expenses:state.expenses,tasks:state.tasks,
     totalHome:totalsOf(entries).home,hasEntries:entries.length>0,suggestions:balances(entries,state.transfers,state.participants,state.trip).suggestions,money,
-    bingoBoards:totalSavedBoards(bingoGame()),stories:(stData(stGame()).stories||[]).length,trips:myTrips,rangeText:(from,to)=>`${fmt(from,false)} – ${fmt(to,false)}`});
+    bingoBoards:totalSavedBoards(bingoGame()),challengesDone:dcDoneCount(dcDaily()),stories:(stData(stGame()).stories||[]).length,trips:myTrips,rangeText:(from,to)=>`${fmt(from,false)} – ${fmt(to,false)}`});
   if(!model)return '';
   const rowTarget={settle:'data-action="after-trip-balances"',receipts:'data-route="expenses"',tasks:'data-route="tasks"'};
   const rows=model.rows.map(row=>`<button class="ta-row" type="button" ${rowTarget[row.key]}><span class="ta-row-main"><b>${row.title}</b>${row.detail?`<small>${row.detail}</small>`:''}</span><span class="ta-chip">${row.value}</span></button>`).join('');
   const left=model.closed?'<p class="ta-closed" role="status">הכול סגור</p>':`<section class="ta-block" aria-labelledby="ta-left"><h3 id="ta-left">${model.heading}</h3>${rows}</section>`;
-  const linkTarget={bingo:`data-route="game" data-id="${BINGO_ID}"`,stories:`data-route="game" data-id="${STORY_ID}"`};
+  const linkTarget={challenges:`data-route="game" data-id="${DAILY_ID}"`,bingo:`data-route="game" data-id="${BINGO_ID}"`,stories:`data-route="game" data-id="${STORY_ID}"`};
   const look=model.tiles.length||model.links.length?`<section class="ta-block" aria-labelledby="ta-look"><h3 id="ta-look">מבט לאחור</h3>${model.tiles.length?`<div class="ta-tiles">${model.tiles.map(tile=>`<div class="ta-tile"><b>${tile.value}</b><span>${tile.label}</span></div>`).join('')}</div>`:''}${model.links.length?`<div class="ta-links">${model.links.map(link=>`<button class="ta-link" type="button" ${linkTarget[link.key]}><b>${link.title}</b><span>${link.value}</span></button>`).join('')}</div>`:''}</section>`:'';
   const next=model.next?`<button class="ta-next" type="button" data-action="switch-trip" data-id="${esc(model.next.id)}"><span class="ta-next-main"><small>${model.next.label}</small><b>${esc(model.next.name)}</b></span><span>מעבר לטיול</span></button>`:'';
   return `<section class="card hero ta-today"><h2>היום</h2><div class="ta-hero"><small>${model.header.ago}</small><b>${esc(model.header.welcome)}</b><span>${model.header.facts}</span></div>${left}${look}${next}</section>`;
@@ -912,11 +916,11 @@ function sourceRow(source,itemId){
 // Beta 0.8 Phase 3 (design spec V7 S6): a compact catalog, not a gallery. Each row is two separate tap targets -- the row
 // that opens the game, and the favourite star (44x44, 8px away from the row's own tap zone).
 function gameRow(game){
-  const meta=[game.participants,game.duration].filter(Boolean).map(esc).join(' · ');
+  const meta=game.id===DAILY_ID?esc(dcRowText()):[game.participants,game.duration].filter(Boolean).map(esc).join(' · ');
   return `<div class="game-row"><button class="game-open" data-route="game" data-id="${game.id}"><span class="game-icon">${tabler(GAME_ICON_NAMES[game.id]||'dice')}</span><span class="row-main"><b>${esc(game.title)}</b><small class="muted">${meta}</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-star ${game.favorite?'on':''}" data-action="game-favorite" data-id="${game.id}" aria-pressed="${Boolean(game.favorite)}" aria-label="${game.favorite?'הסרה מהמועדפים':'הוספה למועדפים'}: ${esc(game.title)}">${tabler('star')}</button></div>`;
 }
 // Release 1.3 (HMI L9): one icon per game, all from the icon set the app already has (an unknown game keeps the dice).
-const GAME_ICON_NAMES={'game-road-story':'book','game-20-questions':'wand','game-airport-bingo':'checklist','game-thailand-trivia':'world','game-pantomime':'users','game-remind-me':'music','game-guess-moments':'camera','game-imposter':'eye'};
+const GAME_ICON_NAMES={'game-road-story':'book','game-20-questions':'wand','game-airport-bingo':'checklist','game-thailand-trivia':'world','game-pantomime':'users','game-remind-me':'music','game-guess-moments':'camera','game-imposter':'eye','game-daily-challenge':'compass'};
 // 0.9.1 (P91-F1, PO-approved design): the catalog's filters are icons -- favourites a star, "10 דקות" a clock with a bold 10, "בנסיעה" a side-view car,
 // "לכולם" a group of three people. Each keeps its text as the accessible name and tooltip; "הכול" stays a word.
 const GAME_FILTER_ICONS={
@@ -947,6 +951,7 @@ function gameView(){
   if(game.id===TWENTY_ONE_ID)return twentyOneView(game);
   if(game.id===STORY_ID)return storyView(game);
   if(game.id===IMPOSTER_ID)return imposterView(game);
+  if(game.id===DAILY_ID)return dailyView(game);
   const fact=(label,value)=>value?`<div class="fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`:'';
   return `<section class="card">${backRow('games','','',`${tabler('dice')} ${esc(game.title)}`)}${gameDescription(game)}<dl class="detail-facts">${fact('מתאים ל',game.participants)}${fact('משך',game.duration)}${fact('ציוד',game.items)}</dl><button class="btn game-primary" data-action="game-start" data-id="${game.id}">${gamePrimaryAction(game)}</button></section>`;
 }
@@ -1292,6 +1297,151 @@ async function stAction(action,button){
 // ---- Beta 0.9.8: המתחזה. The rules are in imposter.js, the screens in imposter-view.js; this is the glue: the saved game (game.imposter on the built-in game's record, so it resumes on any device) and the one
 // AI call that builds the trip's hidden list of word-and-hint pairs. Not saved: the screen state below -- so a reload (or a second device) lands on "pass the phone", never on a secret. ----
 const imUi={building:false,looking:false,peek:'',exhausted:false};
+// ---- Release 1.4: האתגר היומי. The pure rules are in daily-challenge.js, the markup in daily-challenge-view.js, the server call in game-content-client.js. The challenge, its place and its photo or video live on the game's own record
+// (game.daily), so every family member sees the same list. UI-only state (not saved): the step the family is in, where to search, errors. The phone's location is held in a local variable for ONE call and never stored. ----
+const dcGame=()=>state.games.find(candidate=>candidate.id===DAILY_ID);
+const dcDaily=()=>dcNormalize(dcGame()?.daily);
+const dcUi={step:'',where:'plan',error:'',mediaError:'',busy:false,viewing:''};
+const dcMediaUrls=new Map(),dcLoading=new Set(),dcFailed=new Set();
+function dcCommit(next){const game=dcGame();if(!game)return;game.daily=next;save();render()}
+function todayWithChallenge(){
+  const base=todayView();
+  if(!state.trip||!dcGame())return base;
+  return base+dcTodayCardHtml(dcTodayCard({trip:state.trip,daily:dcDaily(),todayKey:today(),online:navigator.onLine}),{esc,tabler});   // only on a trip in progress; todayView itself is untouched
+}
+function dcRowText(){
+  const daily=dcDaily(),entry=dcEntryOn(daily,today()),count=dcDoneCount(daily);
+  const todayText=!entry?'':entry.status==='done'?`היום: ${entry.title} · בוצע`:entry.status==='skipped'?'היום: בלי אתגר':entry.status==='accepted'?`היום: ${entry.title}`:entry.title?'היום: אתגר מוכן':'';
+  return [todayText||'משימה משפחתית אחת ביום',count?`${count} בוצעו`:''].filter(Boolean).join(' · ');
+}
+function dailyView(game){
+  return dailyPage({esc,tabler,top:(title,action)=>backRow('games','','',`${tabler('compass')} ${esc(title)}`,action),game,daily:dcDaily(),trip:state.trip,todayKey:today(),ui:dcUi,online:navigator.onLine,planList:dcPlanPoints(state.items,today()),mediaUrls:dcMediaUrls});
+}
+const dcLocate=()=>new Promise((resolve,reject)=>{
+  if(!navigator.geolocation){reject(Object.assign(new Error('no geolocation'),{code:2}));return}
+  navigator.geolocation.getCurrentPosition(position=>resolve({lat:position.coords.latitude,lng:position.coords.longitude}),error=>reject(Object.assign(new Error(error.message||'location'),{code:error.code||2})),{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+});
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function dcCreate(){
+  if(dcUi.busy)return;
+  if(!navigator.onLine){dcUi.error='צריך חיבור לאינטרנט כדי ליצור את האתגר.';render();return}
+  const points=dcPlanPoints(state.items,today()),where=dcUi.where==='here'||!points.length?'here':'plan';
+  let plan=null,here=null;dcUi.error='';
+  if(where==='plan'){const point=dcPickPlan(points);plan={name:point.name,address:point.address}}
+  else{
+    try{here=await dcLocate()}
+    catch(error){dcUi.error=error.code===1?'לא קיבלנו גישה למיקום. אפשר לחפש לפי התכנית של היום.':'לא הצלחנו לקבוע מיקום. נסו שוב, או חפשו לפי התכנית של היום.';render();return}
+  }
+  dcUi.step='creating';dcUi.busy=true;render();
+  try{
+    let result=null;
+    for(let attempt=0;attempt<4&&!result;attempt+=1){
+      try{result=await generateDailyChallenge({trip:state.trip,day:today(),pointType:where,plan,here,offered:dcOffered(dcDaily())})}
+      catch(error){if(error.code==='challenge_in_progress'&&attempt<3){await sleep(3000);continue}throw error}
+    }
+    here=null;
+    dcUi.step='';dcUi.busy=false;dcCommit(dcAddOffer(dcDaily(),result.challenge));
+  }catch(error){dcUi.step='where';dcUi.error=error.message||'יצירת האתגר נכשלה. נסו שוב בעוד רגע.'}
+  finally{here=null;dcUi.busy=false;render()}
+}
+// the photo: the same viewfinder as Bingo's (rear camera, flip, fallback to the device picker); the video: the phone's own camera (about a minute, up to 50 MB)
+function dcPhotoStart(){
+  dcUi.mediaError='';cameraSink='daily';
+  if(navigator.mediaDevices?.getUserMedia)openBingoCamera();
+  else{const input=document.querySelector('#dc-photo-file');if(input){input.value='';input.click()}}
+}
+async function dcPhotoChosen(file,ready){
+  cameraSink='';
+  try{dcUi.busy=true;render();const small=ready?file:await shrinkImage(file);await dcAttach(small,'photo',{})}
+  catch{dcUi.mediaError='שמירת התמונה נכשלה. נסו שוב.'}
+  finally{dcUi.busy=false;render()}
+}
+function dcVideoSeconds(file){
+  return new Promise(resolve=>{
+    const url=URL.createObjectURL(file),video=document.createElement('video');
+    const done=seconds=>{URL.revokeObjectURL(url);resolve(seconds)};
+    video.preload='metadata';video.onloadedmetadata=()=>done(Number.isFinite(video.duration)?video.duration:0);video.onerror=()=>done(0);setTimeout(()=>done(0),4000);video.src=url;
+  });
+}
+async function dcVideoChosen(file){
+  dcUi.mediaError='';
+  const seconds=await dcVideoSeconds(file),check=dcCheckVideo({size:file.size,seconds});
+  if(!check.ok){dcUi.mediaError=check.message||'לא ניתן להוסיף את הסרטון.';render();return}
+  try{dcUi.busy=true;render();await dcAttach(file,'video',{seconds})}
+  catch{dcUi.mediaError='שמירת הסרטון נכשלה. נסו שוב.'}
+  finally{dcUi.busy=false;render()}
+}
+async function dcAttach(blob,type,{seconds=0}){
+  const date=today(),entry=dcEntryOn(dcDaily(),date);if(!entry||entry.status!=='accepted'||!state.trip)return;
+  const path=dcMediaPath(state.trip.id,date,type,dcExtension(blob,type));
+  await putLocalPhoto(path,blob);
+  const old=entry.media;
+  dcMediaUrls.set(path,URL.createObjectURL(blob));dcFailed.delete(path);
+  dcCommit(dcAttachMedia(dcDaily(),date,{type,path,pending:true,v:Date.now(),seconds,size:blob.size}));
+  if(old)dcDropMedia(old);
+  syncDailyMedia();
+}
+function dcDropMedia(media){
+  const url=dcMediaUrls.get(media.path);if(url){URL.revokeObjectURL(url);dcMediaUrls.delete(media.path)}
+  deleteLocalPhoto(media.path).catch(()=>{});
+  if(!media.pending)deleteAttachment(media.path).catch(()=>{});
+}
+// Uploads what waits on this device. A photo goes up as soon as there is a connection; a video waits for Wi-Fi where the browser can tell (never on cellular or "data saver"); where it cannot (iPhone Safari) it goes up when online -- the same rule as 1.2's document download.
+let dcSyncing=false;
+async function syncDailyMedia(){
+  if(dcSyncing||!state.trip||!dcGame())return;
+  const waiting=Object.values(dcDaily().days).filter(entry=>entry.media?.pending);
+  if(!waiting.length)return;
+  dcSyncing=true;
+  try{
+    for(const entry of waiting){
+      const media=entry.media,allowed=media.type==='video'?dcMayUploadVideo({online:navigator.onLine,connection:navigator.connection}):dcMayUploadPhoto({online:navigator.onLine});
+      if(!allowed)continue;
+      const blob=await getLocalPhoto(media.path);if(!blob)continue;
+      const location=locationOfPath(media.path);if(!location)continue;
+      await uploadAttachment(state.trip.id,location.sourceId,new File([blob],location.filename,{type:blob.type||(media.type==='video'?'video/mp4':'image/jpeg')}));
+      const live=dcEntryOn(dcDaily(),entry.date);
+      if(live?.media?.path===media.path&&live.media.v===media.v){const game=dcGame();game.daily=dcSetMedia(dcDaily(),entry.date,{pending:false});save();render()}
+    }
+  }catch(error){console.warn('Challenge media upload will retry',error)}
+  finally{dcSyncing=false}
+}
+// Shows what is on this device, else downloads it (getBytes, never getDownloadURL) and keeps it for offline.
+function hydrateDailyMedia(){
+  for(const element of document.querySelectorAll('[data-media-path]')){
+    const path=element.dataset.mediaPath,type=element.dataset.mediaType||'photo',url=dcMediaUrls.get(path);
+    if(url){if(element.classList.contains('dc-thumb')&&type==='photo')element.style.backgroundImage=`url("${url}")`;continue}
+    if(dcFailed.has(path)||dcLoading.has(path))continue;
+    dcLoading.add(path);
+    getLocalPhoto(path).then(async local=>{
+      if(local){dcMediaUrls.set(path,URL.createObjectURL(local));return}
+      if(!navigator.onLine)return;
+      const blob=await downloadAttachment(path,type==='video'?'video/mp4':'image/jpeg');
+      dcMediaUrls.set(path,URL.createObjectURL(blob));putLocalPhoto(path,blob);
+    }).catch(()=>{dcFailed.add(path)}).finally(()=>{dcLoading.delete(path);if(dcMediaUrls.has(path))render()});
+  }
+}
+async function dcAction(action,button){
+  const date=today();
+  if(action==='dc-open'){dcUi.step='where';dcUi.error='';dcUi.where=dcPlanPoints(state.items,date).length?'plan':'here';route('game',{itemId:DAILY_ID})}
+  else if(action==='dc-where'){dcUi.where=button.dataset.v==='here'?'here':'plan';dcUi.error='';render()}
+  else if(action==='dc-create')await dcCreate();
+  else if(action==='dc-back'){if(dcUi.step==='where'){dcUi.step='';dcUi.error='';render()}else route('games')}
+  else if(action==='dc-accept')dcCommit(dcAcceptEntry(dcDaily(),date));
+  else if(action==='dc-skip'||action==='dc-skip-today'){
+    if(!confirm('לוותר על האתגר של היום? לא אפשר ליצור אתגר נוסף היום.'))return;
+    dcUi.step='';dcCommit(dcSkipDay(dcDaily(),date));
+  }
+  else if(action==='dc-photo')dcPhotoStart();
+  else if(action==='dc-video'){dcUi.mediaError='';const input=document.querySelector('#dc-video-file');if(input){input.value='';input.click()}}
+  else if(action==='dc-done'){
+    const entry=dcEntryOn(dcDaily(),date);if(!entry?.media)return;
+    dcCommit(dcComplete(dcDaily(),date,entry.media));
+    fireWinner({name:'ביצענו!',caption:entry.title,big:false});
+  }
+  else if(action==='dc-view'){dcUi.viewing=button.dataset.date||'';render()}
+  else if(action==='dc-view-close'){dcUi.viewing='';render()}
+}
 const imGame=()=>state.games.find(candidate=>candidate.id===IMPOSTER_ID);
 const imData=game=>normalizeImposterData(game?.imposter);
 // who plays: the participants picked for this game (the shared setup screen), in the order of the participants list; none picked = everybody active
@@ -1443,7 +1593,7 @@ function bingoCellTap(spotId){
 // The camera: the phone's own file-picker camera ("capture") opened the SELFIE camera on some phones, so Bingo opens its own viewfinder on the REAR camera
 // (getUserMedia, the same call the QR scanner uses) with a button to flip it. It lives on <body>, outside #app, so a re-render never kills the stream.
 // Without camera access (denied, unsupported) it falls back to the device's file-picker camera.
-let bingoCameraStream=null,bingoCameraOpen=false,bingoPopIgnore=false;
+let bingoCameraStream=null,bingoCameraOpen=false,bingoPopIgnore=false,cameraSink='';   // cameraSink 'daily': the viewfinder was opened by the Daily Challenge, not by Bingo
 function bingoCameraHost(){let host=document.querySelector('#bingo-camera-host');if(!host){host=document.createElement('div');host.id='bingo-camera-host';document.body.append(host)}return host}
 function stopBingoCameraStream(){if(bingoCameraStream)bingoCameraStream.getTracks().forEach(track=>track.stop());bingoCameraStream=null}
 function closeBingoCamera(){
@@ -1466,7 +1616,7 @@ async function openBingoCamera(facing='environment'){
   }catch(error){
     // no camera access: close the viewfinder and hand over to the device's own camera picker
     closeBingoCamera();notify('אין גישה למצלמה באפליקציה — נפתחת מצלמת המכשיר.',3500);
-    const input=document.querySelector('#bingo-file');if(input){input.value='';input.click()}
+    const input=document.querySelector(cameraSink==='daily'?'#dc-photo-file':'#bingo-file');if(input){input.value='';input.click()}
   }
 }
 function startBingoCapture(){
@@ -1481,11 +1631,11 @@ async function shootBingoPhoto(){
   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
   closeBingoCamera();
-  if(blob)await bingoStorePhoto(new File([blob],'camera.jpg',{type:'image/jpeg'}),true);
+  if(blob){if(cameraSink==='daily')await dcPhotoChosen(new File([blob],'camera.jpg',{type:'image/jpeg'}),true);else await bingoStorePhoto(new File([blob],'camera.jpg',{type:'image/jpeg'}),true)}
 }
 addEventListener('click',event=>{
   const button=event.target.closest?.('[data-camera]');if(!button)return;
-  if(button.dataset.camera==='cancel'){bingoPending=null;closeBingoCamera()}
+  if(button.dataset.camera==='cancel'){bingoPending=null;cameraSink='';closeBingoCamera()}
   else if(button.dataset.camera==='shoot')shootBingoPhoto();
   else if(button.dataset.camera==='flip')openBingoCamera(button.dataset.facing==='environment'?'user':'environment');
 });
@@ -1606,7 +1756,10 @@ function hydrateBingoPhotos(){
   syncBingoPhotos();
 }
 addEventListener('change',event=>{if(event.target?.id==='bingo-file')bingoPhotoChosen(event.target)});
+addEventListener('change',event=>{const id=event.target?.id;if(id==='dc-photo-file'){const file=event.target.files?.[0];event.target.value='';if(file)dcPhotoChosen(file,false)}else if(id==='dc-video-file'){const file=event.target.files?.[0];event.target.value='';if(file)dcVideoChosen(file)}});
 addEventListener('online',()=>syncBingoPhotos());
+addEventListener('online',()=>syncDailyMedia());
+navigator.connection?.addEventListener?.('change',()=>syncDailyMedia());
 // 0.9.5.4: a chosen receipt file, the transfer sheet's live "≈ ₪" line, and receipts waiting for a connection
 addEventListener('change',event=>{if(event.target?.matches?.('#receipt-camera,#receipt-file'))receiptChosen(event.target);const sheet=event.target?.closest?.('#transfer-form');if(sheet)syncTransferForm(sheet)});
 addEventListener('input',event=>{const sheet=event.target?.closest?.('#transfer-form');if(sheet)syncTransferForm(sheet)});
@@ -3209,7 +3362,7 @@ function render(){
   // isAdmin is checked, and that has nothing to do with whether a Trip happens to exist yet), so an
   // admin with no Trip at all must still be able to reach it, exactly like the Trip switcher/
   // start-new-trip view already could with no Trip.
-  normalizeOperationalState(state);const views={today:todayView,timeline,center,detail:detailView,suggestion:suggestionView,games:gamesView,game:gameView,expenses:expensesView,'expense-person':expensePersonView,packing:packingView,tasks:tasksView,shopping:shoppingView,locations:locationsView,settings:settingsView,trips:tripsView,admin:adminView},body=(!bootResolved?loading:!state.trip&&!['trips','admin'].includes(state.view)?(myTrips.length?tripsView:empty):(views[state.view]||todayView))();// P32-F2: the Documents filter-chip row is a horizontal scroller and render() rebuilds it, which resets it to the start (so the row "snapped back" to
+  normalizeOperationalState(state);const views={today:todayWithChallenge,timeline,center,detail:detailView,suggestion:suggestionView,games:gamesView,game:gameView,expenses:expensesView,'expense-person':expensePersonView,packing:packingView,tasks:tasksView,shopping:shoppingView,locations:locationsView,settings:settingsView,trips:tripsView,admin:adminView},body=(!bootResolved?loading:!state.trip&&!['trips','admin'].includes(state.view)?(myTrips.length?tripsView:empty):(views[state.view]||todayView))();// P32-F2: the Documents filter-chip row is a horizontal scroller and render() rebuilds it, which resets it to the start (so the row "snapped back" to
 // "הכול" after every tap, even though the selection itself was kept) -- carry its scroll position across the rebuild.
 const keepChipScroll=document.querySelector('.doc-filters,.game-filters')?.scrollLeft;
 // 0.9.6 QA round 1: the 21 שאלות question list is rebuilt by every render (a sync echo after save() renders again, with no tqAfterRender), which reset it to the top. Keep the newest question in view
@@ -3220,7 +3373,7 @@ document.querySelector('#app').innerHTML=`<div class="shell">${syncBanner()}${he
   for(const anchor of document.querySelectorAll('#app a[href]'))if(!isSafeHref(anchor.getAttribute('href'),location.href))anchor.removeAttribute('href');
   const chipRow=document.querySelector('.doc-filters,.game-filters');if(chipRow&&keepChipScroll!==undefined)chipRow.scrollLeft=keepChipScroll;
   const tqListNow=document.querySelector('#tq-list');if(tqListNow)tqListNow.scrollTop=tqListKeep&&!tqListKeep.atEnd?tqListKeep.top:tqListNow.scrollHeight;
-  fitActionRows();hydrateBingoPhotos();hydrateReceipts();syncReceipts();prefetchSources();
+  fitActionRows();hydrateBingoPhotos();hydrateReceipts();syncReceipts();prefetchSources();hydrateDailyMedia();syncDailyMedia();
 }
 // Release 1.2: the trip's documents are kept on this device in the background, so they open offline without having been opened once first. One at a time,
 // only online, never on a metered or "data saver" connection, no file over 25 MB; a failure is not retried until the phone comes back online.
@@ -3842,6 +3995,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action.startsWith('tq-'))tqAction(action,button);
   else if(action.startsWith('st-'))await stAction(action,button);
   else if(action.startsWith('im-'))await imAction(action,button);
+  else if(action.startsWith('dc-'))await dcAction(action,button);
   else if(action.startsWith('pk-'))pkAction(action,button);
   else if(action==='bingo-theme'){const game=bingoGame();if(game&&BINGO_THEMES[button.dataset.theme]){bingoSavedViewing='';game.activeTheme=button.dataset.theme;save();render()}}
   else if(action==='bingo-exit'){bingoSavedViewing='';gamePlaying=null;closeBingoViewer();render()}

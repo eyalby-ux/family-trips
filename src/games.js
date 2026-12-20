@@ -19,10 +19,11 @@ export function gameMatchesFilter(game,filter){
   if(filter==='everyone')return game.participants==='כל המשפחה';
   return true;
 }
-// Favourites first, otherwise the catalog's own order.
+// 1.4: האתגר היומי is always the first tile; then favourites, otherwise the catalog's own order.
+const DAILY_FIRST='game-daily-challenge';
 export function filterGames(games,filter='all'){
   const list=(Array.isArray(games)?games:[]).filter(game=>gameMatchesFilter(game,filter));
-  return list.map((game,index)=>({game,index})).sort((left,right)=>Number(Boolean(right.game.favorite))-Number(Boolean(left.game.favorite))||left.index-right.index).map(entry=>entry.game);
+  return list.map((game,index)=>({game,index})).sort((left,right)=>Number(right.game.id===DAILY_FIRST)-Number(left.game.id===DAILY_FIRST)||Number(Boolean(right.game.favorite))-Number(Boolean(left.game.favorite))||left.index-right.index).map(entry=>entry.game);
 }
 // An interactive game runs in the app: "התחל משחק", then "המשך משחק" once started. Anything else is an activity.
 export function gamePrimaryAction(game){

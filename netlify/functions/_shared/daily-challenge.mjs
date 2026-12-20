@@ -60,7 +60,7 @@ export function candidatesFrom(rawPlaces,{point,offeredPlaceIds=[],offeredTitles
     if(!types.some(type=>KID_TYPES.includes(type)))continue;
     const meters=distanceM(point,{lat,lng});if(meters>RADIUS_M*1.1)continue;
     seen.add(id);
-    out.push({id,name,address:clip(place.formattedAddress,160),lat,lng,type:place.primaryType||types[0],mapsUri:/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.google\./.test(String(place.googleMapsUri||''))?String(place.googleMapsUri):'',distanceM:meters,walkMin:walkMinutes(meters)});
+    out.push({id,name,address:clip(place.formattedAddress,160),lat,lng,type:place.primaryType||types[0],mapsUri:/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.google\./.test(String(place.googleMapsUri||''))?String(place.googleMapsUri):'',distanceM:meters,walkMin:walkMinutes(meters),openNow:place.currentOpeningHours?.openNow===true});
   }
   return out.sort((a,b)=>a.distanceM-b.distanceM);
 }
@@ -102,7 +102,7 @@ export function checkChallenge(raw,candidates,{offeredTitles=[]}={}){
   if(placeId){
     const place=candidates.find(candidate=>candidate.id===placeId);
     if(!place)return null;                                   // a place Google did not return is never accepted
-    return {kind,title,task,safety,place:{id:place.id,name:place.name,address:place.address,lat:place.lat,lng:place.lng,mapsUri:place.mapsUri,distanceM:place.distanceM,walkMin:place.walkMin},placeKind:'',mapsQuery:''};
+    return {kind,title,task,safety,place:{id:place.id,name:place.name,address:place.address,lat:place.lat,lng:place.lng,mapsUri:place.mapsUri,distanceM:place.distanceM,walkMin:place.walkMin,openNow:place.openNow===true},placeKind:'',mapsQuery:''};
   }
   const placeKind=clip(raw.placeKind,MAX_KIND_PHRASE),mapsQuery=clip(raw.mapsQuery,MAX_KIND_PHRASE+20);
   if(!placeKind||!mapsQuery)return null;

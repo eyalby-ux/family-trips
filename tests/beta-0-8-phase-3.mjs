@@ -108,9 +108,9 @@ test('P12-F7: any source that is not confirmed ticket coverage and not already F
 
 test('S6: the games catalog -- five filters, favourites first, a uniform game page, the right primary action',()=>{
   assert.deepEqual(GAME_FILTERS.map(([,label])=>label),['הכול','מועדפים','10 דקות','בנסיעה','לכולם']);
-  const games=BUILTIN_GAMES.map((game,index)=>({...game,favorite:index===2}));
+  const games=BUILTIN_GAMES.map((game)=>({...game,favorite:game.id==='game-airport-bingo'}));
   const titles=filter=>filterGames(games,filter).map(game=>game.id);
-  assert.equal(titles('all').length,games.length);assert.equal(titles('all')[0],'game-airport-bingo','favourites first');
+  assert.equal(titles('all').length,games.length);assert.equal(titles('all')[0],'game-daily-challenge','1.4: the Daily Challenge tile is first');assert.equal(titles('all')[1],'game-airport-bingo','favourites next');
   assert.deepEqual(titles('favorites'),['game-airport-bingo']);
   assert(titles('quick').every(id=>gameMinutes(games.find(game=>game.id===id).duration)<=10)&&titles('quick').includes('game-20-questions'),'"10 דקות": a first number of 10 or less');
   assert(!titles('quick').includes('game-photo-hunt'),'"במהלך היום" has no minutes');

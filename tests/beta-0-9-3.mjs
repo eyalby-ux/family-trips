@@ -477,7 +477,7 @@ test('sync baseline: a built-in game that is NEW to a trip is created in Firesto
   // the user builds a Pantomime deck: the next save must CREATE the game (set), not update a document that does not exist
   const pantomime=state.games.find(game=>game.id===PANTOMIME_ID);pantomime.deck=[{id:'p1',text:'פיל שרוחץ בנהר'}];
   const diff=diffById(baseline.games,state.games);
-  assert.deepEqual(diff.toCreate.map(game=>game.id).sort(),['game-20-questions','game-airport-bingo','game-guess-moments','game-imposter','game-pantomime','game-remind-me'],'every built-in that Firestore lacks (here also three this test trip never had) is created, with its full record');
+  assert.deepEqual(diff.toCreate.map(game=>game.id).sort(),['game-20-questions','game-airport-bingo','game-daily-challenge','game-guess-moments','game-imposter','game-pantomime','game-remind-me'],'every built-in that Firestore lacks (here also three this test trip never had) is created, with its full record');
   assert.equal(diff.toCreate.find(game=>game.id===PANTOMIME_ID).deck.length,1);
   assert.deepEqual(diff.toDelete,['game-photo-hunt'],'the folded-in game\'s document is deleted');
   assert.equal(diff.toUpdate.find(entry=>entry.id===PANTOMIME_ID),undefined,'NEVER an update of a document that was never created');

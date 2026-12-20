@@ -30,6 +30,20 @@ async function generateContent(operation,{trip,items,history,mode,count,recent,e
   return payload;
 }
 
+// ---- Release 1.4: האתגר היומי. One call creates the day's challenge; `plan` is one of today's plan items (name + address), `here` the device's position, used for this one search only and never stored. ----
+const CHALLENGE_ERRORS={daily_quota_exceeded:'נגמרו הקריאות החכמות להיום. נסו מחר.',challenge_in_progress:'האתגר נוצר עכשיו במכשיר אחר.',point_not_found:'לא מצאנו את המקום מהתכנית של היום במפה. נסו "לידנו עכשיו".',invalid_day:'תאריך המכשיר לא תואם. בדקו את השעון ונסו שוב.'};
+export async function generateDailyChallenge({trip,day,pointType,plan,here,offered}){
+  const user=auth.currentUser;
+  if(!user)throw Object.assign(new Error('נדרשת התחברות פעילה כדי ליצור אתגר.'),{code:'auth'});
+  if(!navigator.onLine)throw Object.assign(new Error('צריך חיבור לאינטרנט כדי ליצור את האתגר.'),{code:'offline'});
+  const tripId=String(trip?.id||'').trim();if(!tripId)throw Object.assign(new Error('לא נמצא טיול פעיל.'),{code:'trip'});
+  const token=await user.getIdToken();
+  const response=await fetch(ENDPOINT,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({operation:'generate_daily_challenge',tripId,day,destinations:(trip?.destinationCountries||[]).map(String),pointType,...(plan?{plan}:{}),...(here?{here}:{}),offeredPlaceIds:offered?.placeIds||[],offeredTitles:offered?.titles||[]})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw Object.assign(new Error(CHALLENGE_ERRORS[payload.error]||resolveSmartImportErrorMessage(payload.error,response.status,'יצירת האתגר נכשלה. נסו שוב בעוד רגע.')),{code:payload.error||'failed'});
+  return payload;
+}
+
 // ---- Beta 0.9.6: 21 שאלות. Three small calls, all through the same endpoint: pick the secret (one of the trip's 10 games a day), answer one question, check one guess. ----
 // Unlike the builders above, these carry no trip context at all -- only the category, and for an answer the secret and the questions so far.
 export class GameError extends Error{constructor(message,code){super(message);this.code=code||''}}
