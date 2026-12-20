@@ -107,7 +107,7 @@ test('1.2: a trip Firestore does not have is refused; the Blobs fallback is gone
   assert(ops.includes('trip_not_found:'));
 });
 test('the version is 1.1 or 1.2',()=>{
-  assert.match(pkg.version,/^1\.[123]$/);assert(pkg.scripts.test.includes('node tests/release-1-1.mjs'));
+  assert.match(pkg.version,/^1\.[1234]$/);assert(pkg.scripts.test.includes('node tests/release-1-1.mjs'));
 });
 
 let failed=0;

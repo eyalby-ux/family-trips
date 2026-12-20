@@ -116,3 +116,29 @@ export const consumeTripCounter=(prefix,tripId,limit,code,message)=>consumeCount
 // ceiling alone never stops one account. Keyed by the email hash, the same identity consumeDailyQuota uses.
 export const readAccountCounter=(prefix,user)=>readCounterIn(store(),tripCounterKey(`${prefix}-user`,user.emailHash));
 export const consumeAccountCounter=(prefix,user,limit,code,message)=>consumeCounterIn(store(),tripCounterKey(`${prefix}-user`,user.emailHash),limit,code,message);
+
+// Release 1.4: the Daily Challenge is ONE per trip per day, however many phones tap "יוצרים אתגר" at the same moment. The first request takes the day with onlyIfNew (the same compare-and-swap
+// primitive as the counters above); a second request finds the marker and gets the finished challenge back, or "being created" while the first is still working. A marker that never finished
+// (the function died) is taken over after STALE_MS. The marker holds only the challenge (a place and a task) -- never a location of the family.
+export const challengeDayKey=(tripId,day)=>`challenge/${hash(tripId)}/${day}`;
+export const CHALLENGE_STALE_MS=90_000;
+export async function claimChallengeDayIn(blobStore,key,now=Date.now()){
+  for(let attempt=0;attempt<6;attempt+=1){
+    const existing=await blobStore.getWithMetadata(key,{type:'json'});
+    if(!existing){
+      const result=await blobStore.setJSON(key,{status:'creating',startedAt:now},{onlyIfNew:true});
+      if(result.modified)return {state:'claimed'};
+      continue;
+    }
+    if(existing.data?.status==='created'&&existing.data.challenge)return {state:'exists',challenge:existing.data.challenge};
+    if(now-Number(existing.data?.startedAt||0)<CHALLENGE_STALE_MS)return {state:'pending'};
+    const result=await blobStore.setJSON(key,{status:'creating',startedAt:now},{onlyIfMatch:existing.etag});
+    if(result.modified)return {state:'claimed'};
+  }
+  return {state:'pending'};
+}
+export const finishChallengeDayIn=(blobStore,key,challenge)=>blobStore.setJSON(key,{status:'created',challenge,finishedAt:Date.now()});
+export const releaseChallengeDayIn=async(blobStore,key)=>{const existing=await blobStore.getWithMetadata(key,{type:'json'});if(existing?.data?.status==='creating')await blobStore.delete(key)};
+export const claimChallengeDay=(tripId,day)=>claimChallengeDayIn(store(),challengeDayKey(tripId,day));
+export const finishChallengeDay=(tripId,day,challenge)=>finishChallengeDayIn(store(),challengeDayKey(tripId,day),challenge);
+export const releaseChallengeDay=(tripId,day)=>releaseChallengeDayIn(store(),challengeDayKey(tripId,day));

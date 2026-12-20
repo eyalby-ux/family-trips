@@ -1,0 +1,124 @@
+// Release 1.4 -- האתגר היומי (the Daily Challenge): docs/versions/V7/1.4/ and _planning_assistant_handoff/1_4_kickoff_2026-12-20/.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {BASE_SAFETY,FALLBACKS,KID_TYPES,TASTE_SAFETY,candidatesFrom,challengeId,checkChallenge,dayIsPlausible,distanceM,fallbackChallenge,pickCandidates,runDailyChallenge,walkMinutes} from '../netlify/functions/_shared/daily-challenge.mjs';
+import {challengeDayKey,claimChallengeDayIn,finishChallengeDayIn,releaseChallengeDayIn} from '../netlify/functions/_shared/smart-import-quota.mjs';
+
+const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
+const pkg=JSON.parse(read('../package.json'));
+const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+
+// ---- fakes ----
+const NOW=new Date('2026-12-21T09:00:00Z'),DAY='2026-12-21',POINT={lat:32.0741,lng:34.7922};
+const place=(id,name,type,dLat=0.001,extra={})=>({id,displayName:{text:name},formattedAddress:`${name} 1`,location:{latitude:POINT.lat+dLat,longitude:POINT.lng},primaryType:type,types:[type],googleMapsUri:'https://maps.google.com/?cid=1',businessStatus:'OPERATIONAL',currentOpeningHours:{openNow:true},...extra});
+const memoryStore=()=>{const map=new Map();let n=0;return {map,async getWithMetadata(key){const e=map.get(key);return e?{data:structuredClone(e.data),etag:e.etag}:null},async setJSON(key,value,{onlyIfNew,onlyIfMatch}={}){const e=map.get(key);if(onlyIfNew&&e)return {modified:false};if(onlyIfMatch&&(!e||e.etag!==onlyIfMatch))return {modified:false};n+=1;map.set(key,{data:structuredClone(value),etag:`e${n}`});return {modified:true}},async delete(key){map.delete(key)}}};
+function harness({places=[place('p1','פארק הירקון','park'),place('p2','מאפיית אבו','bakery',0.002)],model,store=memoryStore(),quota={count:1,limit:10},plan}={}){
+  const log={quota:0,refunds:0,model:0,search:0,geocode:0,released:0,searchArgs:[]};
+  const base=body=>({operation:'generate_daily_challenge',tripId:'t1',day:DAY,destinations:['ישראל'],pointType:'here',here:{lat:32.07412,lng:34.79218},offeredPlaceIds:[],offeredTitles:[],...body});
+  const run=body=>runDailyChallenge({body:base(body),now:NOW,random:()=>0,
+    claimDay:day=>claimChallengeDayIn(store,challengeDayKey('t1',day)),finishDay:challenge=>finishChallengeDayIn(store,challengeDayKey('t1',challenge.date),challenge),releaseDay:()=>{log.released+=1;return releaseChallengeDayIn(store,challengeDayKey('t1',DAY))},
+    consumeQuota:async()=>{log.quota+=1;if(quota.fail)throw Object.assign(new Error('quota'),{status:429,code:'daily_quota_exceeded'});return quota},refundQuota:async()=>{log.refunds+=1},
+    geocode:async()=>{log.geocode+=1;return plan===undefined?POINT:plan},searchNearby:async args=>{log.search+=1;log.searchArgs.push(args);return places},
+    callModel:async text=>{log.model+=1;return model?model(text,log.model):{kind:'photo',title:'צילום בפארק',task:'צלמו תמונה משפחתית ליד העץ הגדול בפארק.',placeId:'p1',placeKind:'',mapsQuery:''}}});
+  return {run,log,store};
+}
+
+test('version 1.4 and this file is in the suite',()=>{assert.equal(pkg.version,'1.4');assert(pkg.scripts.test.includes('node tests/release-1-4.mjs'))});
+
+test('a named place is kept only if Google returned it; an invented place is refused and the family gets a kind of place',async()=>{
+  const h=harness({model:()=>({kind:'photo',title:'מסעדת פלא',task:'צלמו תמונה במסעדה המצוינת הזאת ברחוב.',placeId:'invented-1',placeKind:'',mapsQuery:''})});
+  const result=await h.run({});
+  assert.equal(h.log.model,2,'one retry');assert.equal(result.challenge.place,null,'never an invented place');assert.equal(result.challenge.source,'fallback');
+  assert(result.challenge.placeKind&&result.challenge.mapsQuery);
+  const ok=await harness().run({});
+  assert.equal(ok.challenge.place.id,'p1');assert.equal(ok.challenge.source,'ai');assert(ok.challenge.place.walkMin>=1&&ok.challenge.place.distanceM>0);
+  assert.equal(checkChallenge({kind:'photo',title:'כותרת',task:'משימה ארוכה מספיק לבדיקה',placeId:'zzz',placeKind:'',mapsQuery:''},[]),null);
+});
+test('kind must be one of the four; text must be Hebrew and long enough; the retry can fix it',async()=>{
+  const good={kind:'photo',title:'צילום בפארק',task:'צלמו תמונה משפחתית ליד העץ הגדול בפארק.',placeId:'p1',placeKind:'',mapsQuery:''};
+  assert.equal(checkChallenge({...good,kind:'dance'},[]),null);
+  assert.equal(checkChallenge({...good,task:'x'},[]),null);
+  assert.equal(checkChallenge({...good,title:'English only',task:'English only text for the task here'},[]),null);
+  const h=harness({model:(text,n)=>n===1?{...good,kind:'dance'}:good});
+  const result=await h.run({});assert.equal(h.log.model,2);assert.equal(result.challenge.source,'ai');assert.equal(result.challenge.place.id,'p1');
+});
+test('a taste challenge always carries "מבוגר מאשר את האוכל לפני שטועמים"; others do not',async()=>{
+  const taste=await harness({model:()=>({kind:'taste',title:'טעימה חדשה',task:'טעמו משהו קטן שעוד לא ניסיתם במאפייה.',placeId:'p2',placeKind:'',mapsQuery:''})}).run({});
+  assert(taste.challenge.safety.includes(TASTE_SAFETY));
+  const photo=await harness().run({});assert(!photo.challenge.safety.includes(TASTE_SAFETY));assert.equal(photo.challenge.safety,BASE_SAFETY);
+  assert(fallbackChallenge([],()=>0.99).safety.includes(TASTE_SAFETY),'the taste fallback too');
+  for(const fallback of FALLBACKS)assert(fallback.task.length>20&&!/(^|\s)(בר|אלכוהול)(\s|$)/.test(fallback.task));
+});
+test('candidates: no bars, nothing closed, nothing already offered, nothing beyond ~1 km, kid-suitable kinds only',()=>{
+  const far=place('far','רחוק','park',0.02),list=[place('a','בר','bar'),place('b','סגור','park',0.001,{currentOpeningHours:{openNow:false}}),place('c','נסגר','park',0.001,{businessStatus:'CLOSED_PERMANENTLY'}),place('d','כבר הוצע','park'),far,place('e','חנות רכב','car_dealer'),place('f','מקום טוב','park'),place('g','מועדון','park',0.001,{types:['park','night_club']})];
+  const out=candidatesFrom(list,{point:POINT,offeredPlaceIds:['d'],offeredTitles:[]});
+  assert.deepEqual(out.map(p=>p.id),['f']);
+  assert.deepEqual(candidatesFrom([place('x','פארק הירקון','park')],{point:POINT,offeredTitles:['פארק הירקון']}),[],'a title already offered');
+  assert(KID_TYPES.includes('park')&&!KID_TYPES.includes('bar'));
+  assert.equal(pickCandidates(Array.from({length:10},(_,i)=>({id:'p'+i,type:'park',distanceM:i}))).length,6);
+});
+test('no repeats: the places and titles already offered on this trip are excluded from the search results sent to the model',async()=>{
+  let seen='';const h=harness({model:text=>{seen=text;return {kind:'photo',title:'צילום בפארק',task:'צלמו תמונה משפחתית ליד העץ הגדול בפארק.',placeId:'p2',placeKind:'',mapsQuery:''}}});
+  const result=await h.run({offeredPlaceIds:['p1'],offeredTitles:['משהו אחר']});
+  assert(!seen.includes('p1 =')&&seen.includes('p2 ='));assert(seen.includes('משהו אחר'));assert.equal(result.challenge.place.id,'p2');
+});
+test('the phone location never reaches the returned challenge or the stored record; it is rounded before use',async()=>{
+  const h=harness();const result=await h.run({here:{lat:32.074123456,lng:34.792198765}});
+  const text=JSON.stringify(result)+JSON.stringify([...h.store.map.values()]);
+  assert(!text.includes('32.074123')&&!text.includes('34.792198')&&!text.includes('32.0741,')&&!text.includes('"anchor":{'),'no coordinates of the family');
+  assert.equal(result.challenge.anchor,null);
+  assert.deepEqual(h.log.searchArgs[0].point,{lat:32.074,lng:34.792});
+  const plan=await harness().run({pointType:'plan',plan:{name:'מלון',address:'תל אביב'},here:undefined});
+  assert.equal(plan.challenge.pointType,'plan');assert(plan.challenge.anchor&&plan.challenge.anchor.lat===32.074);
+});
+test('one challenge per trip per day: the second phone gets the same one; a phone that arrives while it is being made waits',async()=>{
+  const store=memoryStore(),a=harness({store}),b=harness({store});
+  const first=await a.run({});assert.equal(first.existing,false);
+  const second=await b.run({});assert.equal(second.existing,true);assert.deepEqual(second.challenge,first.challenge);assert.equal(b.log.model,0);assert.equal(b.log.quota,0,'no quota spent for the second tap');
+  // at the same moment
+  const s2=memoryStore(),x=harness({store:s2}),y=harness({store:s2});
+  const results=await Promise.allSettled([x.run({}),y.run({})]);
+  assert.equal(results.filter(r=>r.status==='fulfilled'&&r.value.existing===false).length,1,'exactly one creates');
+  const loser=results.find(r=>r.status==='rejected'||r.value.existing===true);assert(loser.status==='rejected'?loser.reason.code==='challenge_in_progress':true);
+  assert.equal(x.log.model+y.log.model,1);
+  // a new day is a new challenge; a stale marker is taken over
+  const s3=memoryStore();s3.map.set(challengeDayKey('t1',DAY),{data:{status:'creating',startedAt:Date.now()-200000},etag:'old'});
+  assert.equal((await harness({store:s3}).run({})).existing,false);
+  const nextDay=await harness({store:s3}).run({day:'2026-12-22'});assert.equal(nextDay.existing,false);assert.equal(nextDay.challenge.id,challengeId('2026-12-22'));
+});
+test('quota: one call of the shared 10 per challenge, refunded and the day freed when anything fails after it',async()=>{
+  const h=harness();await h.run({});assert.equal(h.log.quota,1);assert.equal(h.log.refunds,0);
+  const bad=harness({model:()=>{throw Object.assign(new Error('model down'),{status:502,code:'x'})}});
+  await assert.rejects(bad.run({}));assert.equal(bad.log.refunds,1);assert.equal(bad.log.released,1);
+  assert.equal((await bad.store.getWithMetadata(challengeDayKey('t1',DAY))),null,'the day is free again, so the family can try once more');
+  const over=harness({quota:{fail:true}});await assert.rejects(over.run({}),error=>error.code==='daily_quota_exceeded');assert.equal(over.log.refunds,0);assert.equal(over.log.released,1);assert.equal(over.log.model,0);
+  const nopoint=harness({plan:null});await assert.rejects(nopoint.run({pointType:'plan',plan:{name:'x',address:''}}),error=>error.code==='point_not_found');assert.equal(nopoint.log.refunds,1);
+});
+test('Places unavailable: a kind-of-place challenge, never an invented place; no places at all is the same',async()=>{
+  const h=harness({places:[]});const result=await h.run({});assert.equal(result.challenge.place,null);assert(result.challenge.placeKind);
+  const down=harness();const body={...{operation:'generate_daily_challenge',tripId:'t1',day:DAY,destinations:[],pointType:'here',here:{lat:32.07,lng:34.79}}};
+  const out=await runDailyChallenge({body,now:NOW,claimDay:()=>({state:'claimed'}),finishDay:()=>{},releaseDay:()=>{},consumeQuota:async()=>({count:1,limit:10}),refundQuota:async()=>{},geocode:async()=>POINT,searchNearby:async()=>{throw Object.assign(new Error('x'),{code:'places_unavailable'})},callModel:async()=>({kind:'find',title:'דוכן פירות',task:'מצאו פרי אחד שאף אחד מכם לא ראה.',placeId:'',placeKind:'דוכן פירות',mapsQuery:'דוכן פירות'})});
+  assert.equal(out.challenge.place,null);assert.equal(out.challenge.mapsQuery,'דוכן פירות');
+});
+test('the day and the point are validated',async()=>{
+  assert(dayIsPlausible('2026-12-21',NOW)&&dayIsPlausible('2026-12-22',NOW)&&!dayIsPlausible('2026-12-31',NOW)&&!dayIsPlausible('yesterday',NOW));
+  await assert.rejects(harness().run({day:'2025-01-01'}),error=>error.code==='invalid_day');
+  await assert.rejects(harness().run({here:{lat:'x',lng:1}}),error=>error.code==='invalid_point');
+  await assert.rejects(harness().run({pointType:'plan',plan:{name:'',address:''}}),error=>error.code==='invalid_point');
+  assert(distanceM(POINT,{lat:POINT.lat+0.009,lng:POINT.lng})>900&&walkMinutes(1000)>=10);
+});
+test('the function: the operation is wired, audit carries no location, the key stays on the server, the Places calls ask only for the fields used',()=>{
+  const fn=read('../netlify/functions/game-content.mjs');
+  assert(fn.includes('body.operation===DAILY_CHALLENGE_OPERATION')&&fn.includes('refundDailyQuota'));
+  const block=fn.slice(fn.indexOf('async function dailyChallenge'),fn.indexOf('export const config'));
+  assert(!/audit\s*=\s*\{[^}]*(here|lat|lng|point)/.test(block)&&!block.includes('console.log'));
+  assert(block.includes('FIELD_MASK')&&block.includes("rankPreference:'DISTANCE'"));
+  assert(!fs.readFileSync(new URL('../src/v5-app.js',import.meta.url),'utf8').includes('GOOGLE_PLACES_API_KEY'));
+  assert(read('../netlify/functions/_shared/daily-challenge.mjs').includes('currentOpeningHours.openNow'));
+});
+//@@TESTS@@
+
+let failed=0;
+for(const [name,fn] of tests){try{await fn();console.log('PASS:',name)}catch(error){failed++;console.error('FAIL:',name,'\n',error.stack||error.message)}}
+if(failed){console.error(`${failed} failed`);process.exit(1)}
+console.log(`release-1-4: ${tests.length} tests passed`);
