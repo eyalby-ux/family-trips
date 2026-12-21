@@ -32,7 +32,8 @@ function cleanEntry(date,raw){
   const base={id:`dc-${date}`,date,status,createdAt:iso(raw.createdAt),acceptedAt:iso(raw.acceptedAt),doneAt:iso(raw.doneAt),skippedAt:iso(raw.skippedAt)};
   if(!raw.title){return status==='skipped'?base:null}                // a day rejected before the challenge was made has no challenge at all
   const kind=KIND_LABEL[raw.kind]?raw.kind:'find';
-  return {...base,pointType:raw.pointType==='here'?'here':'plan',kind,title:clip(raw.title,60),task:clip(raw.task,360),safety:clip(raw.safety,220),place:cleanPlace(raw.place),placeKind:clip(raw.placeKind,40),mapsQuery:clip(raw.mapsQuery,60),
+  const venue=['home','airport'].includes(raw.venue)?raw.venue:'';
+  return {...base,pointType:venue?'venue':raw.pointType==='here'?'here':'plan',venue,venueName:venue==='airport'?clip(raw.venueName,80):'',kind,title:clip(raw.title,60),task:clip(raw.task,360),safety:clip(raw.safety,220),place:cleanPlace(raw.place),placeKind:clip(raw.placeKind,40),mapsQuery:clip(raw.mapsQuery,60),
     anchor:isObject(raw.anchor)&&Number.isFinite(Number(raw.anchor.lat))&&Number.isFinite(Number(raw.anchor.lng))?{lat:Number(raw.anchor.lat),lng:Number(raw.anchor.lng)}:null,media:cleanMedia(raw.media)};
 }
 // Whatever is saved is cleaned on every load: a damaged record never breaks the game page.
@@ -95,15 +96,34 @@ export function attachMedia(daily,date,media){
 export const canFinish=entry=>Boolean(entry)&&entry.status==='accepted'&&Boolean(entry.media);
 
 // ---- the Today card: only on a trip in progress; every other state of the trip shows Today exactly as in 1.3 ----
-export function todayCard({trip,daily,todayKey,online=true}){
-  if(tripProgress(trip,todayKey).phase!=='during')return null;
+export function todayCard({trip,items,daily,todayKey,online=true}){
+  const day=challengeDay({trip,items,todayKey});
+  if(!day.venue&&tripProgress(trip,todayKey).phase!=='during')return null;      // the ordinary day needs a trip in progress; home and airport days are the only ones outside it
   const entry=entryOn(daily,todayKey),state=cardState(daily,todayKey);
-  if(state==='none')return {state:'none',online};
+  if(state==='none')return {state:'none',online,venue:day.venue};
   if(state==='skipped')return {state,title:'אין אתגר היום',text:'מחר מחכה לכם אתגר חדש.'};
   if(state==='offered')return {state,title:'האתגר של היום מוכן',text:entry.title,entry};
-  if(state==='accepted')return {state,title:'האתגר של היום',text:[entry.title,entry.place?.name||entry.placeKind].filter(Boolean).join(' · '),entry};
+  if(state==='accepted')return {state,title:'האתגר של היום',text:[entry.title,placeLabel(entry)].filter(Boolean).join(' · '),entry};
   return {state:'done',title:'האתגר של היום בוצע',text:`${entry.title} · מחר אתגר חדש`,entry};
 }
+// What the day is: the day before the trip (a readiness task at home), the first or the last flight day (a task in the airport), or an ordinary day of the trip.
+const dayOfIso=value=>String(value||'').slice(0,10);
+const addDays=(key,n)=>new Date(Date.parse(`${key}T00:00:00Z`)+n*86400000).toISOString().slice(0,10);
+// the departure airport written in a flight's location ("TLV → BKK" or "נתב\"ג"): the part before an arrow or a dash; '' when there is none
+export function departureAirport(item){
+  const text=clip(item?.location,100);if(!text)return '';
+  return clip(text.split(/\s*(?:→|←|->|–|—|\s-\s)\s*/)[0],60);
+}
+export function challengeDay({trip,items,todayKey}){
+  const flights=(items||[]).filter(item=>item.type==='flight'&&item.startAt).sort((a,b)=>String(a.startAt).localeCompare(String(b.startAt)));
+  const first=flights[0],last=flights.length>1?flights[flights.length-1]:null;
+  const outDay=first?dayOfIso(first.startAt):'',backDay=last&&dayOfIso(last.startAt)!==outDay?dayOfIso(last.startAt):'';
+  if(outDay&&todayKey===outDay)return {venue:'airport_out',airport:departureAirport(first)};
+  if(backDay&&todayKey===backDay)return {venue:'airport_back',airport:departureAirport(last)};
+  if(trip?.startDate&&todayKey===addDays(trip.startDate,-1))return {venue:'home',airport:''};
+  return {venue:'',airport:''};
+}
+export const placeLabel=entry=>entry?.place?.name||entry?.placeKind||(entry?.venue==='home'?'בבית':entry?.venue==='airport'?(entry.venueName?`שדה התעופה · ${entry.venueName}`:'שדה התעופה'):'');
 export const dayNumber=(trip,date)=>Math.max(1,Math.round((Date.parse(`${date}T00:00:00Z`)-Date.parse(`${trip.startDate}T00:00:00Z`))/86400000)+1);
 // "3 בוצעו מתוך 3 ימים": days of the trip so far (today included, never more than the trip's length)
 export function daysSoFar(trip,todayKey){const progress=tripProgress(trip,todayKey);return progress.phase==='during'?progress.day:progress.phase==='after'?progress.total:0}

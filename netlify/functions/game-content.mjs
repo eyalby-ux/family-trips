@@ -9,7 +9,7 @@ import {claimChallengeDay,consumeAccountCounter,consumeDailyQuota,finishChalleng
 import {ANSWER_CALLS_PER_DAY,TWENTY_ONE_OPERATIONS,gameDailyLimit,runTwentyOne,withAccountCeiling} from './_shared/twenty-one.mjs';
 import {STORY_WORDS_OPERATION,runStoryWords,storyWordsSchema,storyWordsSystemPrompt} from './_shared/story-words.mjs';
 import {IMPOSTER_PAIRS_OPERATION,imposterPairsSchema,imposterPairsSystemPrompt,runImposterPairs} from './_shared/imposter-pairs.mjs';
-import {DAILY_CHALLENGE_OPERATION,KID_TYPES,FIELD_MASK,TEXT_MASK,challengeSchema,challengeSystemPrompt,runDailyChallenge} from './_shared/daily-challenge.mjs';
+import {DAILY_CHALLENGE_OPERATION,KID_TYPES,FIELD_MASK,TEXT_MASK,challengeSchema,challengeSystemPrompt,venueSystemPrompt,runDailyChallenge} from './_shared/daily-challenge.mjs';
 import {PACKING_OPERATION,packingSchema,packingSystemPrompt,runPackingSuggestions} from './_shared/packing-suggestions.mjs';
 import {REMIND_ME_MODES,cleanStartHistory,extractRemindMe,remindMeInstruction,remindMeSchema,remindMeSystemPrompt,PANTOMIME_COUNT,PANTOMIME_FIELDS,TRIVIA_COUNT,TRIVIA_FIELDS,buildPantomimeContext,buildTripContext,clampCount,cleanHistory,generateWithRepeatGuard,pantomimeAccept,pantomimeInstruction,pantomimeSchema,pantomimeSystemPrompt,triviaInstruction,triviaSchema,triviaSystemPrompt} from './_shared/game-content.mjs';
 
@@ -133,8 +133,8 @@ async function placesPost(path,mask,body){
 async function dailyChallenge(body,user,tripId,audit,started,consume,refund){
   await registerOrVerifyTrip(tripId,user);
   let usage={inputTokens:0,outputTokens:0},placesCalls=0,placesNote='';const day=String(body.day||'');const quotaDay=new Date().toISOString().slice(0,10);
-  const callModel=async text=>{
-    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:2000,input:[{role:'system',content:challengeSystemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:'familytrips_daily_challenge',schema:challengeSchema,strict:true}}});
+  const callModel=async (text,options={})=>{
+    const response=await new OpenAI().responses.create({model:MODEL,store:false,reasoning:{effort:'low',context:'current_turn'},safety_identifier:user.emailHash,max_output_tokens:2000,input:[{role:'system',content:options.venue?venueSystemPrompt:challengeSystemPrompt},{role:'user',content:[{type:'input_text',text}]}],text:{format:{type:'json_schema',name:'familytrips_daily_challenge',schema:challengeSchema,strict:true}}});
     usage={inputTokens:usage.inputTokens+Number(response.usage?.input_tokens||0),outputTokens:usage.outputTokens+Number(response.usage?.output_tokens||0)};
     return JSON.parse(response.output_text);
   };

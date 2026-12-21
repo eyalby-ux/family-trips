@@ -1,7 +1,7 @@
 // Release 1.4 -- האתגר היומי (the Daily Challenge): docs/versions/V7/1.4/ and _planning_assistant_handoff/1_4_kickoff_2026-12-20/.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {BASE_SAFETY,FALLBACKS,KID_TYPES,TASTE_SAFETY,candidatesFrom,challengeId,checkChallenge,dayIsPlausible,distanceM,fallbackChallenge,pickCandidates,runDailyChallenge,walkMinutes} from '../netlify/functions/_shared/daily-challenge.mjs';
+import {HOME_SAFETY,AIRPORT_SAFETY,VENUE_FALLBACKS,venueSystemPrompt,venueInstruction,buildChallengeContext,BASE_SAFETY,FALLBACKS,KID_TYPES,TASTE_SAFETY,candidatesFrom,challengeId,checkChallenge,dayIsPlausible,distanceM,fallbackChallenge,pickCandidates,runDailyChallenge,walkMinutes} from '../netlify/functions/_shared/daily-challenge.mjs';
 import {challengeDayKey,claimChallengeDayIn,finishChallengeDayIn,releaseChallengeDayIn} from '../netlify/functions/_shared/smart-import-quota.mjs';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
@@ -156,7 +156,7 @@ test('1.4 client: no repeats -- offered places and titles are sent back to the s
 });
 test('1.4 client: the Today card shows only on a trip in progress; before and after the trip nothing is added',()=>{
   const d=dc.emptyDaily();
-  assert.equal(dc.todayCard({trip:live,daily:d,todayKey:'2026-12-09'}),null,'before');
+  assert.equal(dc.todayCard({trip:live,daily:d,todayKey:'2026-12-08'}),null,'two days before (the day before is the home task, tested below)');
   assert.equal(dc.todayCard({trip:live,daily:d,todayKey:'2026-12-17'}),null,'after: the 1.3 screen is untouched');
   assert.equal(dc.todayCard({trip:{},daily:d,todayKey:'2026-12-12'}),null,'no dates');
   assert.equal(dc.todayCard({trip:live,daily:d,todayKey:'2026-12-12',online:false}).state,'none');
@@ -191,6 +191,46 @@ test('1.4 client: the game is registered first, normalised, and the 1.3 look-bac
   const {BUILTIN_GAMES}=await import('../src/operational-data.js');assert.equal(BUILTIN_GAMES[0].id,'game-daily-challenge');
   assert.deepEqual(dc.normalizeDaily({days:{'2026-12-12':{status:'bogus'},bad:{status:'done'}}}).days,{});
   const t=fs.readFileSync(new URL('../src/today-after-trip.js',import.meta.url),'utf8');assert(t.includes('input.challengesDone>0'));
+});
+
+// ---------- home and airport days ----------
+test('home and airport days: one AI call, no Google call at all, no place, the right safety line, quota refunded on failure',async()=>{
+  const good={kind:'find',title:'ציד צבעים בטרמינל',task:'מצאו בטרמינל חפץ בכל צבע של הקשת וצלמו אותם יחד.',placeId:'',placeKind:'',mapsQuery:''};
+  for(const venue of ['home','airport_out','airport_back']){
+    const h=harness({model:()=>good,store:memoryStore()});
+    const r=await h.run({venue,airport:'נתב"ג',pointType:'plan',here:undefined});
+    assert.equal(h.log.model,1);assert.equal(h.log.search+h.log.geocode,0,'no Places call');assert.equal(h.log.quota,1);
+    assert.equal(r.challenge.place,null);assert.equal(r.challenge.anchor,null);assert.equal(r.challenge.venue,venue==='home'?'home':'airport');
+    assert.equal(r.challenge.venueName,venue==='home'?'':'נתב"ג');assert.equal(r.challenge.source,'ai');
+    assert.equal(r.challenge.safety,venue==='home'?HOME_SAFETY:AIRPORT_SAFETY);
+  }
+  const bad=harness({model:()=>({...good,placeId:'p1',kind:'dance'})});const r2=await bad.run({venue:'home'});
+  assert.equal(r2.challenge.source,'fallback');assert.equal(bad.log.model,2);assert.equal(r2.challenge.safety,HOME_SAFETY);
+  const failing=harness({model:()=>{throw Object.assign(new Error('boom'),{status:502})}});
+  await assert.rejects(failing.run({venue:'airport_out'}));assert.equal(failing.log.refunds,1);assert.equal(failing.log.released,1);
+  assert(venueSystemPrompt.includes('NO outing')&&venueInstruction({venue:'airport_back',airport:'',destinations:[],offeredTitles:[]}).includes('last flight'));
+  assert.equal(buildChallengeContext({venue:'bogus',pointType:'plan',plan:{name:'x'}}).pointType,'plan','an unknown venue is ignored');
+  for(const group of Object.values(VENUE_FALLBACKS))for(const f of group)assert(f.task.length>20);
+});
+test('home and airport days: the day type, the card outside the trip, no change inside it',()=>{
+  const trip={startDate:'2027-01-07',endDate:'2027-01-28'};
+  const items=[{type:'flight',title:'הלוך',location:'TLV → BKK',startAt:'2027-01-07T01:00'},{type:'flight',title:'קונקשן',location:'BKK → HKT',startAt:'2027-01-12T09:00'},{type:'flight',title:'חזור',location:'נתב"ג - HKT',startAt:'2027-01-28T22:00'}];
+  assert.deepEqual(dc.challengeDay({trip,items,todayKey:'2027-01-06'}),{venue:'home',airport:''});
+  assert.deepEqual(dc.challengeDay({trip,items,todayKey:'2027-01-07'}),{venue:'airport_out',airport:'TLV'});
+  assert.deepEqual(dc.challengeDay({trip,items,todayKey:'2027-01-28'}),{venue:'airport_back',airport:'נתב"ג'},'the last flight, from its departure side');
+  assert.equal(dc.challengeDay({trip,items,todayKey:'2027-01-12'}).venue,'','a connection is an ordinary day');
+  assert.equal(dc.challengeDay({trip,items:[],todayKey:'2027-01-06'}).venue,'home','no flights: still the day before');
+  assert.equal(dc.challengeDay({trip,items:[{type:'flight',startAt:'2027-01-07T01:00'}],todayKey:'2027-01-28'}).venue,'','one flight is the outbound only');
+  assert.equal(dc.challengeDay({trip,items:[{type:'flight',startAt:'2027-01-06T22:00',location:'TLV'}],todayKey:'2027-01-06'}).venue,'airport_out','a flight the evening before the trip wins over the home task');
+  const d=dc.emptyDaily();
+  assert.equal(dc.todayCard({trip,items,daily:d,todayKey:'2027-01-06'}).venue,'home','card the day before, outside the trip');
+  assert.equal(dc.todayCard({trip,items,daily:d,todayKey:'2027-01-05'}),null,'two days before: nothing');
+  assert.equal(dc.todayCard({trip,items,daily:d,todayKey:'2027-01-29'}),null,'after the trip: nothing');
+  assert.equal(dc.todayCard({trip,items,daily:d,todayKey:'2027-01-12'}).venue,'');
+  assert.equal(dc.todayCard({trip,items,daily:d,todayKey:'2027-01-28'}).venue,'airport_back');
+  const offer=dc.addOffer(d,{id:'dc-2027-01-06',date:'2027-01-06',pointType:'venue',venue:'home',venueName:'',kind:'make',title:'ציור לפני הטיסה',task:'כל אחד מצייר ציור קצר של מה שהוא הכי מחכה לו.',safety:'x',place:null,placeKind:'',mapsQuery:'',anchor:null});
+  assert.equal(offer.days['2027-01-06'].venue,'home');assert.equal(dc.placeLabel(offer.days['2027-01-06']),'בבית');
+  assert.equal(dc.placeLabel({venue:'airport',venueName:'TLV'}),'שדה התעופה · TLV');
 });
 //@@TESTS@@
 

@@ -12,7 +12,7 @@ import {STORY_ID,wordsCount,abandonSession,addWordsToPool,clampWordsPerTurn,conf
 import {storyScreen} from './story-view.js';
 import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,hasPool as imHasPool,hideAndPass,inProgress as imInProgress,newGame as newImposterGame,nextTurn,normalizeImposterData,poolExhausted,revealNow,setCaught,setPool as setImposterPool} from './imposter.js';
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
-import {DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,pickPlanPoint as dcPickPlan,planPoints as dcPlanPoints,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
+import {DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,pickPlanPoint as dcPickPlan,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
   from './daily-challenge.js';
 import {dailyPage,todayCardHtml as dcTodayCardHtml} from './daily-challenge-view.js';
 import {generateDailyChallenge} from './game-content-client.js';
@@ -1307,7 +1307,7 @@ function dcCommit(next){const game=dcGame();if(!game)return;game.daily=next;save
 function todayWithChallenge(){
   const base=todayView();
   if(!state.trip||!dcGame())return base;
-  const card=dcTodayCardHtml(dcTodayCard({trip:state.trip,daily:dcDaily(),todayKey:today(),online:navigator.onLine}),{esc,tabler});   // only on a trip in progress; todayView itself is untouched
+  const card=dcTodayCardHtml(dcTodayCard({trip:state.trip,items:state.items,daily:dcDaily(),todayKey:today(),online:navigator.onLine}),{esc,tabler});   // only on a trip in progress; todayView itself is untouched
   if(!card)return base;
   const cut=base.indexOf('</section>');   // right under the first (hero) block, as in the mockup
   return cut<0?base+card:base.slice(0,cut+10)+card+base.slice(cut+10);
@@ -1318,8 +1318,9 @@ function dcRowText(){
   return [todayText||'משימה משפחתית אחת ביום',count>(entry?.status==='done'?1:0)?`${count} בוצעו`:''].filter(Boolean).join(' · ');
 }
 function dailyView(game){
-  return dailyPage({esc,tabler,top:(title,action)=>backRow('games','','',`${tabler('compass')} ${esc(title)}`,action),game,daily:dcDaily(),trip:state.trip,todayKey:today(),ui:dcUi,online:navigator.onLine,planList:dcPlanPoints(state.items,today()),mediaUrls:dcMediaUrls});
+  return dailyPage({esc,tabler,top:(title,action)=>backRow('games','','',`${tabler('compass')} ${esc(title)}`,action),game,daily:dcDaily(),trip:state.trip,todayKey:today(),ui:dcUi,venue:dcVenue(),online:navigator.onLine,planList:dcPlanPoints(state.items,today()),mediaUrls:dcMediaUrls});
 }
+const dcVenue=()=>dcChallengeDay({trip:state.trip,items:state.items,todayKey:today()});
 const dcLocate=()=>new Promise((resolve,reject)=>{
   if(!navigator.geolocation){reject(Object.assign(new Error('no geolocation'),{code:2}));return}
   navigator.geolocation.getCurrentPosition(position=>resolve({lat:position.coords.latitude,lng:position.coords.longitude}),error=>reject(Object.assign(new Error(error.message||'location'),{code:error.code||2})),{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
@@ -1328,7 +1329,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function dcCreate(){
   if(dcUi.busy)return;
   if(!navigator.onLine){dcUi.error='צריך חיבור לאינטרנט כדי ליצור את האתגר.';render();return}
-  const points=dcPlanPoints(state.items,today()),where=dcUi.where==='here'||!points.length?'here':'plan';
+  const points=dcPlanPoints(state.items,today()),venue=dcVenue(),where=venue.venue?'venue':dcUi.where==='here'||!points.length?'here':'plan';
   let plan=null,here=null;dcUi.error='';
   if(where==='plan'){const point=dcPickPlan(points);plan={name:point.name,address:point.address}}
   else{
@@ -1339,7 +1340,7 @@ async function dcCreate(){
   try{
     let result=null;
     for(let attempt=0;attempt<4&&!result;attempt+=1){
-      try{result=await generateDailyChallenge({trip:state.trip,day:today(),pointType:where,plan,here,offered:dcOffered(dcDaily())})}
+      try{result=await generateDailyChallenge({trip:state.trip,day:today(),pointType:where,venue:venue.venue,airport:venue.airport,plan,here,offered:dcOffered(dcDaily())})}
       catch(error){if(error.code==='challenge_in_progress'&&attempt<3){await sleep(3000);continue}throw error}
     }
     here=null;

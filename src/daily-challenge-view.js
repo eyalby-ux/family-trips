@@ -1,12 +1,14 @@
 // Release 1.4: the markup of האתגר היומי (frames 1-8 of MOCKUP_DAILY_CHALLENGE_1_4_V1.html; frame 9 is a link in today-after-trip). Markup only: v5-app.js owns the state, the actions, the camera and the server call.
 // Every function takes {esc,tabler,...}; `ui` is the screen-only state (not saved): step ('' | 'where' | 'creating'), where ('plan' | 'here'), error, viewing (a date), busy.
-import {DAILY_ID,DAILY_INSTRUCTIONS,KIND_CHIP_ICON,KIND_LABEL,canFinish,dayNumber,directionsUrl,distanceText,doneEntries,durationText,entryOn,mediaStateText,summaryLine} from './daily-challenge.js';
+import {DAILY_ID,DAILY_INSTRUCTIONS,KIND_CHIP_ICON,KIND_LABEL,canFinish,dayNumber,directionsUrl,distanceText,doneEntries,durationText,entryOn,mediaStateText,placeLabel,summaryLine} from './daily-challenge.js';
 
 export const DAILY_TITLE='האתגר היומי';
 export {DAILY_INSTRUCTIONS};
 const dayLabel=(date,trip)=>{const label=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long'}).format(new Date(`${date}T12:00:00`));return `${trip?.startDate?`יום ${dayNumber(trip,date)} · `:''}${label}`};
 const timeLabel=iso=>iso?new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit'}).format(new Date(iso)):'';
 
+const VENUE_LEAD={home:'משימת היערכות משפחתית, בבית',airport_out:'משימה משפחתית בשדה התעופה',airport_back:'המשימה האחרונה: בשדה התעופה, לפני החזרה'};
+const VENUE_SUB={home:'היום שלפני הטיול: משהו קטן שעושים יחד בבית כדי להתכונן.',airport_out:'משימה קטנה שעושים יחד בטרמינל בזמן ההמתנה לטיסה.',airport_back:'משימה קטנה בטרמינל לפני הטיסה הביתה.'};
 // ---- frames 1 and 6: the card on Today ----
 export function todayCardHtml(model,{esc,tabler}){
   if(!model)return '';
@@ -15,7 +17,7 @@ export function todayCardHtml(model,{esc,tabler}){
     const create=model.online
       ?'<button class="btn game-primary" type="button" data-action="dc-open">יוצרים אתגר</button>'
       :'<p class="dc-offline" role="status">צריך חיבור לאינטרנט כדי ליצור את האתגר. נסו שוב כשיש קליטה.</p>';
-    return `<section class="card dc-card" aria-label="${DAILY_TITLE}">${head}<p class="dc-lead">משימה משפחתית אחת להיום, ליד מקום שתבחרו</p><p class="muted small">מקום מעניין במרחק הליכה, ומשימה שעושים יחד: צילום, טעימה, יצירה או גילוי.</p><div class="dc-card-actions">${create}<button class="btn ghost" type="button" data-action="dc-skip-today">לא היום</button></div><p class="dc-foot">צריך חיבור לאינטרנט · אתגר אחד ביום</p></section>`;
+    return `<section class="card dc-card" aria-label="${DAILY_TITLE}">${head}<p class="dc-lead">${VENUE_LEAD[model.venue]||'משימה משפחתית אחת להיום, ליד מקום שתבחרו'}</p><p class="muted small">${VENUE_SUB[model.venue]||'מקום מעניין במרחק הליכה, ומשימה שעושים יחד: צילום, טעימה, יצירה או גילוי.'}</p><div class="dc-card-actions">${create}<button class="btn ghost" type="button" data-action="dc-skip-today">לא היום</button></div><p class="dc-foot">צריך חיבור לאינטרנט · אתגר אחד ביום</p></section>`;
   }
   if(model.state==='skipped')return `<section class="card dc-card dc-quiet" aria-label="${DAILY_TITLE}">${head}<b class="dc-state">${model.title}</b><p class="muted small">${model.text}</p></section>`;
   const link=model.state==='done'?'לצפייה':'לאתגר';
@@ -23,7 +25,8 @@ export function todayCardHtml(model,{esc,tabler}){
 }
 
 // ---- frame 2: "ליד איפה?" ----
-function whereHtml({esc,tabler,top,planList,ui,online}){
+function whereHtml({esc,tabler,top,planList,ui,online,venue}){
+  if(venue&&venue.venue)return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<h2 class="dc-h">${VENUE_LEAD[venue.venue]}</h2><p class="muted">${VENUE_SUB[venue.venue]}</p>${venue.venue!=='home'&&venue.airport?`<p class="dc-plan"><b>${esc(venue.airport)}</b></p>`:''}${ui.error?`<p class="dc-error" role="alert">${esc(ui.error)}</p>`:''}<div class="dc-safe"><b>בטוח ומתאים לילדים</b><span>${venue.venue==='home'?'בבית, עם מבוגר.':'בתוך הטרמינל, עם מבוגר, בלי לצלם אנשים זרים ובלי לצלם בבדיקות הביטחון.'}</span></div><button class="btn game-primary st-go" type="button" data-action="dc-create"${online?'':' disabled'}>יצירת האתגר</button><p class="dc-foot">${online?'אתגר אחד ביום · משתמש בקריאת AI אחת מתוך 10 היומיות':'צריך חיבור לאינטרנט כדי ליצור את האתגר'}</p></section>`;
   const hasPlan=planList.length>0,where=ui.where==='here'||!hasPlan?'here':'plan';
   const option=(value,title,text,disabled=false)=>`<button class="dc-option${where===value?' on':''}" type="button" data-action="dc-where" data-v="${value}" aria-pressed="${where===value}"${disabled?' disabled':''}><span class="dc-radio" aria-hidden="true"></span><span class="dc-option-main"><b>${title}</b><small>${text}</small></span></button>`;
   const planText=hasPlan?`היום בתכנית: ${planList.slice(0,4).map(point=>esc(point.name||point.address)).join(' · ')}`:'אין היום פריט בתכנית שיש לו מקום.';
@@ -35,13 +38,14 @@ function creatingHtml({top}){
 
 // ---- frame 3: the offer ----
 function placeBlock(entry,{esc,tabler}){
+  if(entry.venue)return `<div class="dc-place"><span class="dc-pin">${tabler('pin')}</span><span><b>${esc(placeLabel(entry))}</b></span></div>`;
   if(entry.place)return `<div class="dc-place"><span class="dc-pin">${tabler('pin')}</span><span><b>${esc(entry.place.name)}</b><small>${esc(distanceText(entry.place))}</small></span></div><p class="dc-verified">${tabler('check')} המקום נבדק ב-Google Maps</p>`;
   return `<div class="dc-place"><span class="dc-pin">${tabler('pin')}</span><span><b>${esc(entry.placeKind)}</b><small>סוג מקום · הכפתור "איך מגיעים" פותח חיפוש ב-Google Maps</small></span></div>`;
 }
 function chipHtml(entry,c){return `<span class="dc-chip">${c.tabler(KIND_CHIP_ICON[entry.kind]||'compass')} ${KIND_LABEL[entry.kind]||''}</span>`}
 function offerHtml(entry,c){
   const {esc,top}=c;
-  return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<p class="dc-lead">האתגר של היום מוכן</p>${chipHtml(entry,c)}<h2 class="dc-h">${esc(entry.title)}</h2><p class="dc-task">${esc(entry.task)}</p>${placeBlock(entry,c)}<p class="dc-safety">${esc(entry.safety)}</p><p class="muted small">מה צריך: טלפון למצלמה, ומבוגר שמגיע אתכם.</p><button class="btn game-primary st-go" type="button" data-action="dc-accept">מקבלים את האתגר</button><button class="btn ghost" type="button" data-action="dc-skip">לא היום</button><p class="dc-foot">אתגר אחד ביום: בלי אתגר היום, מחר מחכה לכם אתגר חדש.</p></section>`;
+  return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<p class="dc-lead">האתגר של היום מוכן</p>${chipHtml(entry,c)}<h2 class="dc-h">${esc(entry.title)}</h2><p class="dc-task">${esc(entry.task)}</p>${placeBlock(entry,c)}<p class="dc-safety">${esc(entry.safety)}</p><p class="muted small">מה צריך: טלפון למצלמה, ומבוגר איתכם.</p><button class="btn game-primary st-go" type="button" data-action="dc-accept">מקבלים את האתגר</button><button class="btn ghost" type="button" data-action="dc-skip">לא היום</button><p class="dc-foot">אתגר אחד ביום: בלי אתגר היום, מחר מחכה לכם אתגר חדש.</p></section>`;
 }
 
 // ---- frame 4: the challenge page ----
@@ -56,9 +60,9 @@ function mediaPreview(entry,c){
 function acceptedHtml(entry,c){
   const {esc,tabler,top,ui}=c;
   const hasMedia=Boolean(entry.media);
-  const how=entry.place?`${esc(entry.place.name)} · ${esc(distanceText(entry.place))}`:`${esc(entry.placeKind)} · חיפוש ב-Google Maps`;
+  const how=entry.venue?esc(placeLabel(entry)):entry.place?`${esc(entry.place.name)} · ${esc(distanceText(entry.place))}`:`${esc(entry.placeKind)} · חיפוש ב-Google Maps`;
   return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<h2 class="dc-h">${esc(entry.title)}</h2><p class="muted small">האתגר של היום${entry.acceptedAt?` · קיבלתם אותו ב-${timeLabel(entry.acceptedAt)}`:''}</p>
-<ol class="dc-steps"><li><b>מגיעים למקום</b><p class="muted">${how}</p><a class="btn ghost dc-maps" href="${esc(directionsUrl(entry))}" target="_blank" rel="noopener noreferrer">${tabler('pin')} איך מגיעים (Google Maps${entry.place?', הליכה':''})</a></li>
+<ol class="dc-steps"><li><b>${entry.venue?'איפה':'מגיעים למקום'}</b><p class="muted">${how}</p>${entry.venue?'':`<a class="btn ghost dc-maps" href="${esc(directionsUrl(entry))}" target="_blank" rel="noopener noreferrer">${tabler('pin')} איך מגיעים (Google Maps${entry.place?', הליכה':''})</a>`}</li>
 <li><b>המשימה</b><p class="dc-task">${esc(entry.task)}</p><p class="dc-safety">${esc(entry.safety)}</p></li>
 <li><b>מצלמים ומסיימים</b>${mediaPreview(entry,c)}<div class="dc-capture"><button class="btn ghost" type="button" data-action="dc-photo"${ui.busy?' disabled':''}>${tabler('camera')} ${hasMedia&&entry.media.type==='photo'?'צילום מחדש':'צילום תמונה'}</button><button class="btn ghost" type="button" data-action="dc-video"${ui.busy?' disabled':''}>${tabler('camera')} ${hasMedia&&entry.media.type==='video'?'צילום מחדש':'צילום וידאו'}</button></div>${ui.mediaError?`<p class="dc-error" role="alert">${esc(ui.mediaError)}</p>`:''}</li></ol>
 <button class="btn game-primary st-go" type="button" data-action="dc-done"${canFinish(entry)?'':' disabled'}>ביצענו!</button>${canFinish(entry)?'':'<p class="dc-foot">"ביצענו!" נפתח אחרי שמוסיפים תמונה או וידאו</p>'}<input type="file" id="dc-video-file" accept="video/*" capture="environment" hidden><input type="file" id="dc-photo-file" accept="image/*" capture="environment" hidden></section>`;
@@ -67,14 +71,14 @@ function acceptedHtml(entry,c){
 // ---- frame 5: done ----
 function doneHtml(entry,c){
   const {esc,top,trip,todayKey,daily}=c;
-  return `<section class="card dc-page dc-done">${top(DAILY_TITLE,'dc-back')}<p class="dc-lead">ביצענו!</p><h2 class="dc-h">${esc(entry.title)}</h2>${mediaPreview(entry,c)}<p class="muted">${esc(entry.place?.name||entry.placeKind)} · ${esc(dayLabel(entry.date,null))}${entry.doneAt?` · ${timeLabel(entry.doneAt)}`:''}</p><p class="dc-count"><b>${summaryLine(daily,trip,todayKey)}</b></p><p class="muted">מחר מחכה לכם אתגר חדש.</p></section>`;
+  return `<section class="card dc-page dc-done">${top(DAILY_TITLE,'dc-back')}<p class="dc-lead">ביצענו!</p><h2 class="dc-h">${esc(entry.title)}</h2>${mediaPreview(entry,c)}<p class="muted">${esc(placeLabel(entry))} · ${esc(dayLabel(entry.date,null))}${entry.doneAt?` · ${timeLabel(entry.doneAt)}`:''}</p><p class="dc-count"><b>${summaryLine(daily,trip,todayKey)}</b></p><p class="muted">מחר מחכה לכם אתגר חדש.</p></section>`;
 }
 function skippedHtml(c){
   return `<section class="card dc-page">${c.top(DAILY_TITLE,'dc-back')}<p class="dc-lead">אין אתגר היום</p><p class="muted">מחר מחכה לכם אתגר חדש.</p></section>`;
 }
 function noneHtml(c){
   const {top,online}=c;
-  return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<p class="dc-lead">משימה משפחתית אחת להיום, ליד מקום שתבחרו</p><p class="muted">מקום אמיתי במרחק הליכה, ומשימה שעושים יחד: צילום, טעימה, יצירה או גילוי.</p>${online?'<button class="btn game-primary st-go" type="button" data-action="dc-open">יוצרים אתגר</button>':'<p class="dc-offline" role="status">צריך חיבור לאינטרנט כדי ליצור את האתגר. נסו שוב כשיש קליטה.</p>'}<button class="btn ghost" type="button" data-action="dc-skip-today">לא היום</button><p class="dc-foot">צריך חיבור לאינטרנט · אתגר אחד ביום</p></section>`;
+  return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<p class="dc-lead">${VENUE_LEAD[c.venue?.venue]||'משימה משפחתית אחת להיום, ליד מקום שתבחרו'}</p><p class="muted">${VENUE_SUB[c.venue?.venue]||'מקום אמיתי במרחק הליכה, ומשימה שעושים יחד: צילום, טעימה, יצירה או גילוי.'}</p>${online?'<button class="btn game-primary st-go" type="button" data-action="dc-open">יוצרים אתגר</button>':'<p class="dc-offline" role="status">צריך חיבור לאינטרנט כדי ליצור את האתגר. נסו שוב כשיש קליטה.</p>'}<button class="btn ghost" type="button" data-action="dc-skip-today">לא היום</button><p class="dc-foot">צריך חיבור לאינטרנט · אתגר אחד ביום</p></section>`;
 }
 
 // ---- frame 8: האתגרים שביצענו (always under today's state) ----
@@ -84,7 +88,7 @@ export function historyHtml(c){
   const rows=list.map(entry=>{
     const media=entry.media,thumb=media?`<span class="dc-thumb" data-media-path="${esc(media.path)}" data-media-type="${media.type}">${media.type==='video'?`<i class="dc-play" aria-hidden="true">${tabler('camera')}</i>`:''}</span>`:'<span class="dc-thumb"></span>';
     const extra=media?.type==='video'&&media.seconds?` · וידאו ${durationText(media.seconds)}`:'';
-    return `<li><button class="dc-hrow" type="button" data-action="dc-view" data-date="${esc(entry.date)}" aria-label="${esc(entry.title)}">${thumb}<span class="dc-hrow-main"><b>${esc(entry.title)}</b><small>${esc(entry.place?.name||entry.placeKind)} · ${KIND_LABEL[entry.kind]||''}</small><small>${esc(dayLabel(entry.date,trip))}${extra}${media?.pending?` · ${mediaStateText(media)}`:''}</small></span></button></li>`;
+    return `<li><button class="dc-hrow" type="button" data-action="dc-view" data-date="${esc(entry.date)}" aria-label="${esc(entry.title)}">${thumb}<span class="dc-hrow-main"><b>${esc(entry.title)}</b><small>${esc(placeLabel(entry))} · ${KIND_LABEL[entry.kind]||''}</small><small>${esc(dayLabel(entry.date,trip))}${extra}${media?.pending?` · ${mediaStateText(media)}`:''}</small></span></button></li>`;
   }).join('');
   return `<section class="dc-history" aria-labelledby="dc-history-h"><h3 id="dc-history-h">האתגרים שביצענו</h3><p class="muted small">${summaryLine(daily,trip,todayKey)}</p><ul class="dc-hlist">${rows}</ul><p class="muted small">לחיצה על שורה פותחת את התמונה או הווידאו במסך מלא.</p></section>`;
 }
