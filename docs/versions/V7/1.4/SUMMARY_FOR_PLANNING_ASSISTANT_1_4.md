@@ -1,6 +1,6 @@
 # 1.4 — summary for the planning assistant
 
-**Build on qa:** `1.4-d06fa41e` (code commit `41d5a76`). Not pushed, not on Production. Deadline for promotion: 2 January 2027.
+**Build on qa:** `1.4-c15f1b55` (code commit `41d5a76`). Not pushed, not on Production. Deadline for promotion: 2 January 2027.
 
 **Done:** the Daily Challenge end to end — server (real Google places only, kind-of-place fallback, one per trip per day, quota refunded on failure, location never stored), Today card (trip in progress only), "ליד איפה?", offer, challenge page with Maps directions, photo and video, done screen with the winner animation, "האתגרים שביצענו" history, first tile in games, and the 1.3 look-back link. Full gate passes (22 new tests). Live-verified on a QA trip in Israel; trip dates restored.
 

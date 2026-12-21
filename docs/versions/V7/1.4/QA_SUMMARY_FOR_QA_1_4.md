@@ -1,6 +1,6 @@
 # Release 1.4 — summary for the QA agent (האתגר היומי, the Daily Challenge)
 
-**Build under test:** `1.4-d06fa41e` on https://qa--familytripz.netlify.app (Settings → אודות). Production is still 1.3. Full test plan with numbered cases: `QA_PHONE_CHECKLIST_1_4.md`. Full detail: `IMPLEMENTATION_REPORT_1_4.md`.
+**Build under test:** `1.4-c15f1b55` on https://qa--familytripz.netlify.app (Settings → אודות). Production is still 1.3. Full test plan with numbered cases: `QA_PHONE_CHECKLIST_1_4.md`. Full detail: `IMPLEMENTATION_REPORT_1_4.md`.
 
 ## What it is
 A game, first tile in "משחקים", that gives the family **one challenge per trip per day**: a small task done together, proven with a photo or a short video. Each created challenge uses **one of the 10 shared daily AI calls** (per account, per UTC day), refunded if creation fails. "לא היום" before creating uses no call.
