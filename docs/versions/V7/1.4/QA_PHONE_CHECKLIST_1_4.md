@@ -1,11 +1,11 @@
 # QA phone checklist — Release 1.4 (האתגר היומי)
 
-Build to test: **`1.4-41d5a764`** on https://qa--familytripz.netlify.app (see אודות). Use a **QA trip in Israel whose dates include today**. Never use תאילנד 2027 or אתונה - יולי 2027. Each trip can create one challenge per day, so use a fresh day (or a fresh QA trip) for each numbered case below.
+Build to test: **`1.4-d06fa41e`** on https://qa--familytripz.netlify.app (see אודות). Use a **QA trip in Israel whose dates include today**. Never use תאילנד 2027 or אתונה - יולי 2027. Each trip can create one challenge per day, so use a fresh day (or a fresh QA trip) for each numbered case below.
 
 ## A. Today card
-1. Trip in progress, no challenge yet → under the first block of Today: "האתגר היומי", "יוצרים אתגר", "לא היום", "צריך חיבור לאינטרנט · אתגר אחד ביום".
+1. Trip in progress, no challenge yet → under the first block of Today: a small card "האתגר היומי" with only two buttons, "יוצרים אתגר" and "לא היום". **No instructions or description on the card.**
 2. Trip not started yet, and trip already ended → **no card**; the ended trip shows the 1.3 "היום אחרי הטיול" screen exactly as before.
-3. Airplane mode → the card shows "צריך חיבור לאינטרנט כדי ליצור את האתגר. נסו שוב כשיש קליטה." instead of the button.
+3. Airplane mode → "יוצרים אתגר" is disabled and a one-line note says an internet connection is needed.
 
 ## B. "ליד איפה?" (frame 2)
 4. Day with a plan item that has a place → "לפי התכנית של היום" is on; the list under it shows today's items.

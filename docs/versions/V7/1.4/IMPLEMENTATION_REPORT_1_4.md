@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
 **Status:** built, tested, deployed to **qa** only. Not pushed. Not on Production.
-**qa build:** `1.4-41d5a764` (code commit `41d5a76`; the home/airport days below came after the first build `1.4-a5507515`). Docs commits come after it, so they do not change the build id.
+**qa build:** `1.4-d06fa41e` (code commit `41d5a76`; the home/airport days below came after the first build `1.4-d06fa41e`). Docs commits come after it, so they do not change the build id.
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -46,7 +46,7 @@ Decided with the Product Owner: AI task with no place on the home day; airports 
 ## Verification
 - `npm run check`: **EXIT 0**. New suite `tests/release-1-4.mjs`: 22 tests (server rules, one per day, refunds, no repeats, location, client model, card states, Today regression, media rules, registration).
 - Existing tests changed only where 1.4 legitimately changes them: version pins widened to include 1.4; the games-catalog test (the new tile is first; favourite pinned by id); the built-in-games sync test (one more game id); the icon test (nine games); a wording change to keep `partner/phone` words out of the client prompt slice.
-- Live on **qa** (`verify-site.mjs`): 12/12 files identical, functions 401 when unsigned, build `1.4-a5507515`.
+- Live on **qa** (`verify-site.mjs`): 12/12 files identical, functions 401 when unsigned, build `1.4-d06fa41e`.
 - Live run on the QA trip "טיול חדש" (Israel/Greece; **never** Thailand or Athens), dates temporarily set to 19–26 Dec and **restored to 10–16 Dec**:
   - Today card appears under the hero block; "ליד איפה?" with no plan items → plan option disabled; "לידנו עכשיו" with permission refused → message shown.
   - With a stubbed position in central Tel Aviv: a real named place ("אבולעפיה", 61 m, Google-checked), a taste challenge with the safety line; accept → photo (generated test image through the file input) → uploaded → "ביצענו!" with the winner animation → card shows done → game tile shows "היום: … · בוצע" → game page shows history with a thumbnail → survives a reload.
