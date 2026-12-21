@@ -123,7 +123,9 @@ export function challengeDay({trip,items,todayKey}){
   const outDay=first?dayOfIso(first.startAt):'',backDay=last&&dayOfIso(last.startAt)!==outDay?dayOfIso(last.startAt):'';
   if(outDay&&todayKey===outDay)return {venue:'airport_out',airport:departureAirport(first)};
   if(backDay&&todayKey===backDay)return {venue:'airport_back',airport:departureAirport(last)};
-  if(trip?.startDate&&todayKey===addDays(trip.startDate,-1))return {venue:'home',airport:''};
+  // the home task is the day before the departure: the first flight's day when it is on or before the trip's first day (a flight the evening before the trip is day one), else the trip's first day
+  const departure=outDay&&trip?.startDate&&outDay<=trip.startDate?outDay:trip?.startDate;
+  if(departure&&todayKey===addDays(departure,-1))return {venue:'home',airport:''};
   return {venue:'',airport:''};
 }
 export const placeLabel=entry=>entry?.place?.name||entry?.placeKind||(entry?.venue==='home'?'בבית':entry?.venue==='airport'?(entry.venueName?`שדה התעופה · ${entry.venueName}`:'שדה התעופה'):'');

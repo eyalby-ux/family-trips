@@ -221,7 +221,10 @@ test('home and airport days: the day type, the card outside the trip, no change 
   assert.equal(dc.challengeDay({trip,items,todayKey:'2027-01-12'}).venue,'','a connection is an ordinary day');
   assert.equal(dc.challengeDay({trip,items:[],todayKey:'2027-01-06'}).venue,'home','no flights: still the day before');
   assert.equal(dc.challengeDay({trip,items:[{type:'flight',startAt:'2027-01-07T01:00'}],todayKey:'2027-01-28'}).venue,'','one flight is the outbound only');
-  assert.equal(dc.challengeDay({trip,items:[{type:'flight',startAt:'2027-01-06T22:00',location:'TLV'}],todayKey:'2027-01-06'}).venue,'airport_out','a flight the evening before the trip wins over the home task');
+  const early=[{type:'flight',startAt:'2027-01-06T22:00',location:'TLV → BKK'}];
+  assert.equal(dc.challengeDay({trip,items:early,todayKey:'2027-01-06'}).venue,'airport_out','a flight the evening before the trip is the first day: the airport task');
+  assert.equal(dc.challengeDay({trip,items:early,todayKey:'2027-01-05'}).venue,'home','and the home task is the day before it');
+  assert.equal(dc.challengeDay({trip,items:[{type:'flight',startAt:'2027-01-09T22:00',location:'TLV'}],todayKey:'2027-01-06'}).venue,'home','a flight later in the trip does not move the home task');
   assert.equal(dc.departureAirport({location:'TLV → BKK',details:{departureAirport:{code:'TLV',name:'Ben Gurion Airport',terminal:'3'}}}),'Ben Gurion Airport (TLV)','the ticket\'s own airport wins');
   assert.equal(dc.departureAirport({location:'TLV → BKK',details:{departureAirport:{code:'TLV',name:'',terminal:''}}}),'TLV');
   const d=dc.emptyDaily();
