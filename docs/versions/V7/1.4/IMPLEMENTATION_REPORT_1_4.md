@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
 **Status:** built, tested, deployed to **qa** only. Not pushed. Not on Production.
-**qa build:** `1.4-a5507515` (code commit `a550751`). Docs commits come after it, so they do not change the build id.
+**qa build:** `1.4-41d5a764` (code commit `41d5a76`; the home/airport days below came after the first build `1.4-a5507515`). Docs commits come after it, so they do not change the build id.
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -12,10 +12,20 @@
 | `f90ddfb` | Places diagnostics note; two place types Nearby Search rejects removed (found live) |
 | `ae2870c` | Client: model, Today card, screens, history, photo and video, first tile, 1.3 look-back link |
 | `a550751` | Card placed under the hero block as in the mockup; text fixes |
+| `41d5a76` | Home task the day before the trip; airport tasks on the first and last flight day |
 
 ## Owner decisions applied
 1. **No on/off switch.** The kickoff asked for one; the Product Owner decided to leave it out ("ready with 1.4 on production with no risk, there is enough time"). No flag, no env var. Rollback is a deploy restore.
 2. **Video cap 50 MB and about 60 seconds**, checked on the phone before saving. The existing Storage rule for `trips/{tripId}/sources/{sourceId}/{fileName}` has no type or size limit, so **no `storage.rules` change and nothing to publish**. Storage limits stay the deferred Part A #8.
+
+## Home and airport days (added 21 Dec, owner request)
+Decided with the Product Owner: AI task with no place on the home day; airports read from the flight items; first and last flight only.
+- **Day before the trip (start date minus one):** a readiness task around the house related to the trip. One AI call, **no Google call, no map link**. Safety line: "עושים את זה בבית, יחד עם מבוגר."
+- **First flight day:** a task in the terminal, labelled with the departure airport from the flight's location (the part before an arrow or dash: "TLV → BKK" gives "TLV"; empty if the flight has no location, then it just says "שדה התעופה"). **Last flight day** (only when the trip has a second flight on a different day): same, at the airport that flight leaves from. Connections in between are ordinary days. Safety line: stay together in the terminal, no photos at security checks, no photos of strangers.
+- The card and the game page show on these days even though they are outside the trip dates (not on any other day outside the trip). A flight the evening before the trip wins over the home task. No flights at all: the day before is still a home day.
+- Both use one of the 10 daily AI calls (refunded on failure), the one-per-day marker and the same photo/video flow; built-in fallbacks exist (3 each) if the AI answer is invalid twice.
+- Because there is no Places call, these days cost nothing on Google.
+- The airport name is sent to the server (public information). It comes from the flight's location text; I have not seen the format on the Thailand flights, so check on a phone what the card says on the flight day and tell me if the location text is longer than an airport name.
 
 ## What was built
 - **Server** (`netlify/functions/_shared/daily-challenge.mjs`, `game-content.mjs`): the AI is given only places Google actually returned (Nearby Search, 1 km, kid-suitable types, no bars, not closed, nothing already offered). A named place that was not returned is refused and the family gets a **kind of place** instead ("פארק", "מאפייה") with a Maps search. Taste challenges always carry "מבוגר מאשר את האוכל לפני שטועמים". Hebrew, four kinds (צילום / טעימה / יצירה / גילוי), one retry, then a built-in fallback.

@@ -1,6 +1,6 @@
 # QA phone checklist — Release 1.4 (האתגר היומי)
 
-Build to test: **`1.4-a5507515`** on https://qa--familytripz.netlify.app (see אודות). Use a **QA trip in Israel whose dates include today**. Never use תאילנד 2027 or אתונה - יולי 2027. Each trip can create one challenge per day, so use a fresh day (or a fresh QA trip) for each numbered case below.
+Build to test: **`1.4-41d5a764`** on https://qa--familytripz.netlify.app (see אודות). Use a **QA trip in Israel whose dates include today**. Never use תאילנד 2027 or אתונה - יולי 2027. Each trip can create one challenge per day, so use a fresh day (or a fresh QA trip) for each numbered case below.
 
 ## A. Today card
 1. Trip in progress, no challenge yet → under the first block of Today: "האתגר היומי", "יוצרים אתגר", "לא היום", "צריך חיבור לאינטרנט · אתגר אחד ביום".
@@ -40,5 +40,11 @@ Build to test: **`1.4-a5507515`** on https://qa--familytripz.netlify.app (see א
 25. Over several days, no place and no title repeats.
 26. Daily AI quota: after the 10 shared daily calls the message says the quota is used up (and a failed challenge does not use a call).
 
-## G. Regression
-27. Today on a trip in progress is unchanged apart from the card. Bingo camera still works (photo, flip). Imposter, 21 שאלות, other games open as before. Settings → אודות shows the new build.
+## G. Home and airport days
+27. Trip starting tomorrow: today shows a card "משימת היערכות משפחתית, בבית"; create → a task about getting ready at home, **no place and no map button**; photo/video and "ביצענו!" as usual. Two days before the trip: no card.
+28. Day of the first flight: card "משימה משפחתית בשדה התעופה" with the departure airport name; the task is something to do in the terminal. A flight with no location shows just "שדה התעופה".
+29. Day of the last flight (a different day from the first): card "המשימה האחרונה: בשדה התעופה, לפני החזרה", the airport it leaves from. A connection flight day is an ordinary day.
+30. Each of these uses one of the 10 daily AI calls and is created once per day; "לא היום" before creating uses no call.
+
+## H. Regression
+31. Today on a trip in progress is unchanged apart from the card. Bingo camera still works (photo, flip). Imposter, 21 שאלות, other games open as before. Settings → אודות shows the new build.

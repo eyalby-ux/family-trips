@@ -1,8 +1,10 @@
 # 1.4 — summary for the planning assistant
 
-**Build on qa:** `1.4-a5507515` (code commit `a550751`). Not pushed, not on Production. Deadline for promotion: 2 January 2027.
+**Build on qa:** `1.4-41d5a764` (code commit `41d5a76`). Not pushed, not on Production. Deadline for promotion: 2 January 2027.
 
 **Done:** the Daily Challenge end to end — server (real Google places only, kind-of-place fallback, one per trip per day, quota refunded on failure, location never stored), Today card (trip in progress only), "ליד איפה?", offer, challenge page with Maps directions, photo and video, done screen with the winner animation, "האתגרים שביצענו" history, first tile in games, and the 1.3 look-back link. Full gate passes (22 new tests). Live-verified on a QA trip in Israel; trip dates restored.
+
+**Added on owner request:** a home readiness task the day before the trip, an airport task on the first flight day (departure airport) and one on the last flight day, before the way back. No place and no Google call on those days; one AI call each.
 
 **Decisions applied:** no on/off switch (owner decision; rollback = restore deploy `6b2828c18a6319c4cb52d807`); video cap 50 MB / about 60 s, no Storage-rule change.
 
