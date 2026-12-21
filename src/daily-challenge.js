@@ -111,6 +111,9 @@ const dayOfIso=value=>String(value||'').slice(0,10);
 const addDays=(key,n)=>new Date(Date.parse(`${key}T00:00:00Z`)+n*86400000).toISOString().slice(0,10);
 // the departure airport written in a flight's location ("TLV → BKK" or "נתב\"ג"): the part before an arrow or a dash; '' when there is none
 export function departureAirport(item){
+  // a flight read from a ticket by Smart Import keeps the airport it leaves from (name, code, terminal) on the item: use it first
+  const known=item?.details?.departureAirport,name=clip(known?.name,60),code=clip(known?.code,6);
+  if(name||code)return clip(name&&code&&!name.includes(code)?`${name} (${code})`:name||code,80);
   const text=clip(item?.location,100);if(!text)return '';
   return clip(text.split(/\s*(?:→|←|->|–|—|\s-\s)\s*/)[0],60);
 }
