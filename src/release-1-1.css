@@ -154,3 +154,6 @@
 .dc-viewer-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dc-viewer-close{min-width:44px;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:18px}
 .dc-viewer-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.dc-viewer-body img,.dc-viewer-body video{max-width:100%;max-height:100%;border-radius:12px}
+
+/* 1.4: the Today card is only the title and two buttons, side by side */
+.dc-row2{flex-direction:row}.dc-row2 .game-primary{flex:1}.dc-row2 .ghost{flex:0 0 auto}

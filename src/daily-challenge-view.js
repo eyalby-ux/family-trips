@@ -14,10 +14,11 @@ export function todayCardHtml(model,{esc,tabler}){
   if(!model)return '';
   const head=`<div class="dc-card-head"><span class="dc-ico">${tabler('compass')}</span><b>${DAILY_TITLE}</b></div>`;
   if(model.state==='none'){
+    // minimal: the title and the two actions only; the explanation lives on the challenge page, after they accept
     const create=model.online
       ?'<button class="btn game-primary" type="button" data-action="dc-open">יוצרים אתגר</button>'
-      :'<p class="dc-offline" role="status">צריך חיבור לאינטרנט כדי ליצור את האתגר. נסו שוב כשיש קליטה.</p>';
-    return `<section class="card dc-card" aria-label="${DAILY_TITLE}">${head}<p class="dc-lead">${VENUE_LEAD[model.venue]||'משימה משפחתית אחת להיום, ליד מקום שתבחרו'}</p><p class="muted small">${VENUE_SUB[model.venue]||'מקום מעניין במרחק הליכה, ומשימה שעושים יחד: צילום, טעימה, יצירה או גילוי.'}</p><div class="dc-card-actions">${create}<button class="btn ghost" type="button" data-action="dc-skip-today">לא היום</button></div><p class="dc-foot">צריך חיבור לאינטרנט · אתגר אחד ביום</p></section>`;
+      :'<button class="btn game-primary" type="button" disabled>יוצרים אתגר</button>';
+    return `<section class="card dc-card" aria-label="${DAILY_TITLE}">${head}<div class="dc-card-actions dc-row2">${create}<button class="btn ghost" type="button" data-action="dc-skip-today">לא היום</button></div>${model.online?'':'<p class="dc-offline" role="status">צריך חיבור לאינטרנט כדי ליצור את האתגר.</p>'}</section>`;
   }
   if(model.state==='skipped')return `<section class="card dc-card dc-quiet" aria-label="${DAILY_TITLE}">${head}<b class="dc-state">${model.title}</b><p class="muted small">${model.text}</p></section>`;
   const link=model.state==='done'?'לצפייה':'לאתגר';
