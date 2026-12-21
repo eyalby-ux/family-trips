@@ -30,7 +30,7 @@ A game, first tile in "משחקים", that gives the family **one challenge per 
 - The phone's location must never appear in the trip data.
 
 ## Test trip
-**"QA אתגר יומי"** (Israel only, 21 Dec 2026 – 4 Jan 2027, hotel "QA מלון תל אביב" at Dizengoff 99). One challenge per day on it, so for repeat runs change the trip dates (day before / flight days) or use a new QA trip. It has no flight items: add a first and a last flight (location written like `TLV → BKK`) to test the airport days. **Never use תאילנד 2027 or אתונה - יולי 2027.** The Thailand plan is: 6 Jan home, 7 Jan airport (TLV), 23 Jan ordinary, 26 Jan airport (BKK).
+**"QA אתגר יומי"** (Israel only, 21 Dec 2026 – 4 Jan 2027, hotel "QA מלון תל אביב" at Dizengoff 99). One challenge per day on it, so for repeat runs change the trip dates (day before / flight days) or use a new QA trip. It has two flights: outbound LY087 `TLV → BKK` on 22 Dec 22:20 (airport task tomorrow, home task on 20 Dec is past) and return LY084 `BKK → TLV` on 4 Jan 16:30 (final airport task). It also has two old QA flights dated 10 and 16 Dec, outside the trip: they are ignored on purpose. **Never use תאילנד 2027 or אתונה - יולי 2027.** The Thailand plan is: 6 Jan home, 7 Jan airport (TLV), 23 Jan ordinary, 26 Jan airport (BKK).
 
 ## Known limits and judgement calls
 - The browser pane has no camera and cannot register the service worker: real camera, native video, offline behaviour and cellular waiting need a phone.

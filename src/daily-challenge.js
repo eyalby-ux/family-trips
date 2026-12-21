@@ -118,7 +118,9 @@ export function departureAirport(item){
   return clip(text.split(/\s*(?:→|←|->|–|—|\s-\s)\s*/)[0],60);
 }
 export function challengeDay({trip,items,todayKey}){
-  const flights=(items||[]).filter(item=>item.type==='flight'&&item.startAt).sort((a,b)=>String(a.startAt).localeCompare(String(b.startAt)));
+  // only the trip's own flights: a flight dated far outside the trip (a leftover, a typo) must not become the "first" or "last" one
+  const from=trip?.startDate?addDays(trip.startDate,-1):'',to=trip?.endDate?addDays(trip.endDate,1):'9999-12-31';
+  const flights=(items||[]).filter(item=>item.type==='flight'&&item.startAt&&dayOfIso(item.startAt)>=from&&dayOfIso(item.startAt)<=to).sort((a,b)=>String(a.startAt).localeCompare(String(b.startAt)));
   const first=flights[0],last=flights.length>1?flights[flights.length-1]:null;
   const outDay=first?dayOfIso(first.startAt):'',backDay=last&&dayOfIso(last.startAt)!==outDay?dayOfIso(last.startAt):'';
   if(outDay&&todayKey===outDay)return {venue:'airport_out',airport:departureAirport(first)};
