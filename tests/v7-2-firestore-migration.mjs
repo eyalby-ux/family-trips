@@ -202,7 +202,7 @@ function test_0_7_2_main_js_offline_detection_recognizes_a_firestore_only_trip_n
 function test_0_7_2_offline_cold_launch_still_restores_the_persisted_auth_session(){
   const start=mainJs.indexOf('if (!navigator.onLine && hasLocalTrip())');
   const body=mainJs.slice(start,mainJs.indexOf('await serviceWorkerReady;',start));
-  assert(body.includes('await setPersistence(auth, browserLocalPersistence)'));
+  assert(!mainJs.includes('setPersistence('),'1.4 finding 15: the default persistence of getAuth() restores the session');
   assert(body.includes('onAuthStateChanged(auth, (user) => { unsubscribe(); currentUser = user; resolve(); })'));
   // getRedirectResult must still NOT be called in this branch -- it's irrelevant to a returning
   // offline user and can itself require network, unlike the local persisted-session restore above.

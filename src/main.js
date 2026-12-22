@@ -1,10 +1,8 @@
 import './styles.css';
 import './foundation.css';
 import {
-  browserLocalPersistence,
   getRedirectResult,
   onAuthStateChanged,
-  setPersistence,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -192,7 +190,6 @@ async function start() {
   // the frozen "installed PWA and last saved Trip available on first cold Offline launch" invariant
   // (ARCHITECTURE_CURRENT_STATE.md).
   if (!navigator.onLine && hasLocalTrip()) {
-    try { await setPersistence(auth, browserLocalPersistence); } catch (error) { console.error('Offline auth restore failed', error); }
     await new Promise((resolve) => {
       const unsubscribe = onAuthStateChanged(auth, (user) => { unsubscribe(); currentUser = user; resolve(); });
     });
@@ -201,7 +198,9 @@ async function start() {
   }
 
   await serviceWorkerReady;
-  try { await setPersistence(auth, browserLocalPersistence); await getRedirectResult(auth); }
+  // No setPersistence here (1.4 QA, finding 15): it moved the sign-in to localStorage while Firebase kept listening on IndexedDB, so a sign-out in another tab
+  // was never heard. getAuth() already keeps the user signed in, in IndexedDB.
+  try { await getRedirectResult(auth); }
   catch (error) { console.error('Authentication initialization failed', error); }
   onAuthStateChanged(auth, (user) => {
     clearTimeout(signOutTimer);

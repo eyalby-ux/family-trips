@@ -350,15 +350,15 @@ test('QA round 2, finding 11: neither create screen names a number of AI calls',
   for(const line of lines){assert(line.includes('אתגר אחד ביום · משתמש בקריאת AI אחת מתוך המכסה היומית המשותפת'));assert(!/מתוך \d/.test(line))}
 });
 // main.js imports Firebase and CSS, so it is run here with its imports replaced by fakes.
-async function bootMain(){
+async function bootMain({online=true}={}){
   const log={reload:0,login:0,returned:0};let listener,timers=[];
   const element=()=>({innerHTML:'',hidden:false,addEventListener(){}});
   const roots={'#auth-root':element(),'#account-bar':element(),'#app':element()};
   const auth={currentUser:null};
   const source=read('../src/main.js').replace(/^import[\s\S]*?;$/gm,'').replace("await import('./v5-app.js')","document.querySelector('#app').innerHTML='APP'").replace("await import('./cloud-store.js')","{getInvitation:async()=>({state:'active'})}");
-  const fakes={dispatchEvent:event=>{if(event.type==='familytrips:user-returned')log.returned++},document:{querySelector:key=>roots[key]||null},window:{addEventListener(){}},navigator:{onLine:true},location:{reload:()=>{log.reload++}},localStorage:{getItem:()=>null},
-    setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout:id=>{timers[id-1]=null},auth,browserLocalPersistence:{},setPersistence:async()=>{},getRedirectResult:async()=>null,
-    onAuthStateChanged:(a,fn)=>{listener=fn},appVersionLabel:()=>'x',largePalm:()=>'',console};
+  const fakes={dispatchEvent:event=>{if(event.type==='familytrips:user-returned')log.returned++},document:{querySelector:key=>roots[key]||null},window:{addEventListener(){}},navigator:{onLine:online},location:{reload:()=>{log.reload++}},localStorage:{getItem:()=>online?null:'trip'},
+    setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout:id=>{timers[id-1]=null},auth,getRedirectResult:async()=>null,
+    onAuthStateChanged:(a,fn)=>{listener=fn;return ()=>{}},appVersionLabel:()=>'x',largePalm:()=>'',console};
   new Function(...Object.keys(fakes),source)(...Object.values(fakes));
   const settle=()=>new Promise(resolve=>setImmediate(resolve));await settle();
   return {log,app:roots['#app'],login:()=>roots['#auth-root'].innerHTML.includes('google-sign-in'),
@@ -421,6 +421,12 @@ test('QA round 4, finding 14: a create that ends after the trip was switched cha
     world.calls[1].resolve({challenge:'for B'});await second;
     assert.deepEqual(world.commits,[['B','for B']]);assert.equal(run.dcUi.busy,false);
   }
+});
+test('QA round 4, finding 15: the sign-in is left where getAuth() keeps it, and an offline start with a saved trip still opens',async()=>{
+  assert(!/setPersistence|browserLocalPersistence/.test(read('../src/main.js').replace(/\/\/.*$/gm,'')));
+  assert(read('../src/firebase.js').includes('getAuth(firebaseApp)'),'default persistence: IndexedDB first');
+  const offline=await bootMain({online:false});assert.equal(offline.app.innerHTML,'','waits for the saved sign-in');
+  await offline.user('a');assert.equal(offline.app.innerHTML,'APP');assert.equal(offline.login(),false);
 });
 //@@TESTS@@
 

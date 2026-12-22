@@ -15,7 +15,6 @@ const main = fs.readFileSync('src/main.js','utf8');
 for (const marker of [
   'signInWithPopup',
   'signInWithRedirect',
-  'browserLocalPersistence',
   'onAuthStateChanged',
   'signOut'
 ]) {
