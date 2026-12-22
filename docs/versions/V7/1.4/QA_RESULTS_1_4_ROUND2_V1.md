@@ -1,6 +1,6 @@
 # QA results — Release 1.4 (האתגר היומי), round 2 (browser pane)
 
-**Current qa build: `1.4-f0456ccc`.** Most results below are from `1.4-ea49ac7c` (22 Dec 2026, 20:30–20:50); findings 6 and 7 were fixed after that, and item 31 ran on `1.4-acc2ab91`. Production: `1.3-0ffbe942`.
+**Current qa build: `1.4-c80ca54f`** (deploy `6b2ad8d19db1c54d7dfcaa20`). Most results below are from `1.4-ea49ac7c` (22 Dec 2026, 20:30–20:50); findings 6, 7 and 8 were fixed after that, and item 31 ran on `1.4-acc2ab91`. Production: `1.3-0ffbe942`.
 **Device:** desktop app browser pane at 390 × 844 and 375 × 667. Not a phone. Location is **refused** for the site in this pane. Photos are a generated image sent through the file input, not the camera.
 **Location counter:** the browser's location functions were wrapped to count calls. The counter was proven on item 7, where it read 1.
 
@@ -60,9 +60,10 @@
    Worse case, **from reading the code, not reproduced:** if the same trip has an accepted challenge today, the Bingo photo is attached to the challenge and replaces its photo or video.
    **Fixed and on qa:** commit `f0456cc`, build `1.4-f0456ccc`, deploy `6b2ad6bc62eaab3e57153dd2` (22 Dec). `startBingoCapture()` now resets `cameraSink`, which also covers the worse case and a cancelled file picker. New test; all 73 test files pass. Same steps repeated on qa with the fake camera: the photo is saved (3/16 to 4/16). The worse case is covered by the code change but not run live. Confirm both on a phone.
 8. **Today can suggest the Daily Challenge twice (suggested: Low).** On a new trip with nothing planned today, "הצעת משחק ליום פנוי" suggests "האתגר היומי" right above the challenge's own card (seen on "QA טלפון ב בית 22.12").
+   **Fixed and on qa** (owner decision, 22 Dec): commit `c80ca54`, build `1.4-c80ca54f`. The suggestion skips the Daily Challenge, also when it is a favourite; it stays the first tile in the games list. New test; the 1.3 test that locks Today to 1.2 lists this as an approved change.
 
 **Question for the owner (not a bug):** an ordinary challenge created at 20:44 tells the family to go "באור יום" and "בשעות היום", and there is no second challenge that day. Is that acceptable in the evening?
-**Decided (22 Dec): no daylight condition at all.** Removed from the AI prompt, the safety line ("עם מבוגר, ובלי להתרחק מהקבוצה.") and the note on "ליד איפה?"; the prompt now also tells the AI not to mention the time of day. In code, not on qa yet. Challenges created before the change keep their saved text.
+**Decided (22 Dec): no daylight condition at all.** Removed from the AI prompt, the safety line ("עם מבוגר, ובלי להתרחק מהקבוצה.") and the note on "ליד איפה?"; the prompt now also tells the AI not to mention the time of day. Commit `ed6f80c`, on qa in `1.4-c80ca54f`. A challenge created after this change has not been read yet. Challenges created before the change keep their saved text.
 
 ## Automated checks (branch `claude/1-4-qa-round1-fixes`)
 - All 73 test files in `npm test`, all `node --check` files and `vite build`: pass.
