@@ -11,7 +11,8 @@ QA changed no code. Browser pane, with a simulated camera and location.
 | Regression | **PASS** | Retake, Back from the camera then a Bingo photo (Bingo 1 → 2, challenge photo unchanged), accept, photo, "ביצענו!", done after a reload. The home day shows no "יום 1" |
 | 14. Switching trips while a challenge is created | **NEW, Low** | See below |
 
-## 14. A challenge lands in the wrong trip (suggested: Low; can wait until after 1.4)
+## 14. A challenge lands in the wrong trip (Low)
+**Decision (Product Owner, 22 December):** not fixed in 1.4; fix it after 1.4.
 Development saw this in the code; QA reproduced it once.
 **Steps:** tap create in trip A. Within about 3 seconds, before the challenge appears, switch to trip B, which has no challenge today.
 **Result:** trip A's challenge appears in trip B and is still there after a reload. Trip B started the next day, so it should have had a home task and got a nearby place instead. Trip A still offers "יוצרים אתגר".
