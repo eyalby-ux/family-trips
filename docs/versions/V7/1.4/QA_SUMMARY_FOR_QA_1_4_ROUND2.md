@@ -1,6 +1,6 @@
 # Release 1.4 — summary for QA, round 2
 
-**Build to test:** `1.4-c80ca54f` on **qa** (Settings › אודות shows it): `ea49ac7c` plus the fixes for round 2 findings 6, 7 and 8 and no daylight condition, see `QA_RESULTS_1_4_ROUND2_V1.md`. Later commits are docs only, so build from `c80ca54` to get this id. If the app shows an older build: open qa online once, close it, reopen.
+**Build to test:** `1.4-33dc8061` on **qa** (Settings › אודות shows it): adds the fixes for findings 9, 10 and 11. To retest: 9 with two tabs and sign-out from a second tab; 10 for the three mall places and a standalone one; 11 on an ordinary day and a home or airport day; a short regression of the challenge page and Bingo. Build from `33dc806` to get this id.
 **Not promoted.** Production runs 1.3. Deadline for promotion: **2 January 2027**; if QA is not clean by then, the Thailand trip stays on 1.3.
 **Trips (updated 22 December, evening):** "QA אתגר יומי" and "QA אתגר יומי 2" were deleted by the owner. Never use תאילנד 2027 or אתונה - יולי 2027. Use:
 

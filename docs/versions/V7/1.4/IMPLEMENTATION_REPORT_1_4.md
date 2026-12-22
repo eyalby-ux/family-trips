@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
 **Status:** QA round 1 and round 2 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
-**Current build:** `1.4-c80ca54f` (code commit `c80ca54`), qa deploy `6b2ad8d19db1c54d7dfcaa20`. Docs commits come after it, so build from `c80ca54` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
+**Current build:** `1.4-33dc8061` (code commit `33dc806`), qa deploy `6b2ae13f75500020ab389805`. Docs commits come after it, so build from `33dc806` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -139,3 +139,13 @@ Results: `QA_RESULTS_1_4_ROUND2_V1.md` (browser pane; phone checks still open).
 
 ## Not done / deferred
 Not merged into `version/V7`, not promoted. CSP enforcement, prompt-injection hardening, Storage limits (Part A #8) remain deferred as before.
+
+## Findings 9, 10 and 11 (build `1.4-33dc8061`, on qa)
+
+Request: `FIX_REQUEST_1_4_FINDINGS_9_10.md`. Nothing else changed.
+
+- **9:** with the app on screen, "no user" is believed only after 3 seconds, and then the page reloads (ends on the sign-in screen, leaves no listener or trip data). A different account reloads at once, with the screen emptied first. **Differs from the suggestion:** a reload instead of calling `renderLogin()`, so no separate "draw the app again" safety net is needed. A real sign-out from another tab shows the trip for up to 3 more seconds.
+- **10:** `directionsUrl()` sends the place name as the destination, with the place id; coordinates when the name or id is missing.
+- **11:** both create screens say "…מתוך המכסה היומית המשותפת". The limit is unchanged. The line is in normal flow below the create button, so a second line cannot push the button.
+- **Tests:** three new ones in `tests/release-1-4.mjs` (36 in all), each failing on the old code; the old link assertion updated. `npm run check`: EXIT 0. On qa: 12 of 12 files identical, three functions 401 unsigned, Production still `1.3-0ffbe942`.
+- **Not run live:** two signed-in tabs (9), the three mall links in Google Maps (10), and the fit of the longer line at 375 × 667 (11).
