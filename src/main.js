@@ -27,6 +27,10 @@ const LOCAL_DATA_KEY = 'family-trips-alpha-0.2';
 const ACTIVE_TRIP_KEY = 'family-trips-active-trip';
 let appLoaded = false;
 let currentUser = null;
+let shownUid = null;
+let signOutTimer = null;
+// Another tab loading the app can report "no user" and then the same user about a second later (1.4 QA, finding 9).
+const SIGN_OUT_GRACE_MS = 3000;
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -106,6 +110,7 @@ async function handleSignOut() {
 
 async function renderApplication(user = null) {
   currentUser = user;
+  if (user) shownUid = user.uid;
   authRoot.innerHTML = '';
   accountBar.hidden = false;
   accountBar.innerHTML = accountMarkup(user);
@@ -198,8 +203,13 @@ async function start() {
   try { await setPersistence(auth, browserLocalPersistence); await getRedirectResult(auth); }
   catch (error) { console.error('Authentication initialization failed', error); }
   onAuthStateChanged(auth, (user) => {
-    if (user) renderSignedIn(user);
+    clearTimeout(signOutTimer);
+    // A different account must never keep seeing the first one's trip: start over.
+    if (user && shownUid && user.uid !== shownUid) { appRoot.innerHTML = ''; location.reload(); }
+    else if (user) renderSignedIn(user);
     else if (!navigator.onLine && hasLocalTrip()) renderOfflineSession();
+    // With the app on screen, wait before believing it. A real sign-out reloads, so no trip data or listener survives it.
+    else if (appLoaded) signOutTimer = setTimeout(() => { if (!auth.currentUser) location.reload(); }, SIGN_OUT_GRACE_MS);
     else renderLogin();
   });
 }

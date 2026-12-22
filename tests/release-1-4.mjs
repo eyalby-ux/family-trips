@@ -176,7 +176,7 @@ test('1.4 client: location is never kept; plan points; Maps links',()=>{
   const items=[{type:'hotel',title:'המלון',location:'רחוב 1',startAt:'2026-12-10T12:00',endAt:'2026-12-16T10:00'},{type:'restaurant',title:'מסעדה',location:'רחוב 2',startAt:'2026-12-12T19:00'},{type:'flight',title:'טיסה',location:'נתב"ג',startAt:'2026-12-12T08:00'},{type:'activity',title:'מחר',location:'x',startAt:'2026-12-13T10:00'}];
   assert.deepEqual(dc.planPoints(items,'2026-12-12').map(p=>p.name),['המלון','מסעדה']);
   assert.equal(dc.pickPlanPoint([],()=>0),null);
-  assert.match(dc.directionsUrl(challenge('2026-12-12')),/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=32%2C34&destination_place_id=p1&travelmode=walking$/);
+  assert.match(dc.directionsUrl(challenge('2026-12-12')),/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=[^&]+&destination_place_id=p1&travelmode=walking$/);
   assert.match(dc.directionsUrl({placeKind:'פארק',mapsQuery:'פארק',anchor:{lat:1,lng:2}}),/maps\/search\/\?api=1&query=/);
 });
 test('1.4 client: media rules -- 50 MB / about a minute; photos up at once; videos wait on cellular, unknown type uploads',()=>{
@@ -337,6 +337,41 @@ test('QA round 2, finding 8: Today never suggests the Daily Challenge as the fre
   const pick=games=>new Function('leading','state','DAILY_ID',`return ${line}`)(null,{games},'game-daily-challenge')?.id;
   const daily={id:'game-daily-challenge',favorite:true},other={id:'game-20-questions',favorite:false},star={id:'game-airport-bingo',favorite:true};
   assert.equal(pick([daily,other]),'game-20-questions');assert.equal(pick([daily,other,star]),'game-airport-bingo');assert.equal(pick([daily]),undefined);
+});
+test('QA round 2, finding 10: directions name the place, so a mall does not turn it into its neighbour; coordinates only without a name or id',()=>{
+  const url=place=>new URL(dc.directionsUrl({place:{lat:32,lng:34,...place}})).searchParams;
+  const name='מאפיית "אבו", סניף סנטר & בניו';
+  assert.equal(url({id:'p1',name}).get('destination'),name);assert.equal(url({id:'p1',name}).get('destination_place_id'),'p1');assert.equal(url({id:'p1',name}).get('travelmode'),'walking');
+  assert.equal(url({id:'p1'}).get('destination'),'32,34');assert.equal(url({name}).get('destination'),'32,34');assert.equal(url({name}).has('destination_place_id'),false);
+});
+test('QA round 2, finding 11: neither create screen names a number of AI calls',()=>{
+  const lines=read('../src/daily-challenge-view.js').split('\n').filter(line=>line.includes('אתגר אחד ביום · '));
+  assert.equal(lines.length,2,'the home/airport screen and the ordinary-day screen');
+  for(const line of lines){assert(line.includes('אתגר אחד ביום · משתמש בקריאת AI אחת מתוך המכסה היומית המשותפת'));assert(!/מתוך \d/.test(line))}
+});
+// main.js imports Firebase and CSS, so it is run here with its imports replaced by fakes.
+async function bootMain(){
+  const log={reload:0,login:0};let listener,timers=[];
+  const element=()=>({innerHTML:'',hidden:false,addEventListener(){}});
+  const roots={'#auth-root':element(),'#account-bar':element(),'#app':element()};
+  const auth={currentUser:null};
+  const source=read('../src/main.js').replace(/^import[\s\S]*?;$/gm,'').replace("await import('./v5-app.js')","document.querySelector('#app').innerHTML='APP'").replace("await import('./cloud-store.js')","{getInvitation:async()=>({state:'active'})}");
+  const fakes={document:{querySelector:key=>roots[key]||null},window:{addEventListener(){}},navigator:{onLine:true},location:{reload:()=>{log.reload++}},localStorage:{getItem:()=>null},
+    setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout:id=>{timers[id-1]=null},auth,browserLocalPersistence:{},setPersistence:async()=>{},getRedirectResult:async()=>null,
+    onAuthStateChanged:(a,fn)=>{listener=fn},appVersionLabel:()=>'x',largePalm:()=>'',console};
+  new Function(...Object.keys(fakes),source)(...Object.values(fakes));
+  const settle=()=>new Promise(resolve=>setImmediate(resolve));await settle();
+  return {log,app:roots['#app'],login:()=>roots['#auth-root'].innerHTML.includes('google-sign-in'),
+    user:async uid=>{auth.currentUser=uid?{uid,email:'a@example.com'}:null;listener(auth.currentUser);await settle()},
+    wait:()=>{const due=timers;timers=[];for(const fn of due)fn?.()}};
+}
+test('QA round 2, finding 9: "user, no user, same user" leaves the loaded app alone; a real sign-out and another account do not',async()=>{
+  const same=await bootMain();await same.user('a');assert.equal(same.app.innerHTML,'APP');
+  await same.user(null);assert.equal(same.app.innerHTML,'APP');assert.equal(same.login(),false);
+  await same.user('a');same.wait();assert.equal(same.app.innerHTML,'APP');assert.equal(same.log.reload,0);
+  const out=await bootMain();await out.user('a');await out.user(null);out.wait();assert.equal(out.log.reload,1,'still no user: start over, which ends on the sign-in screen');
+  const other=await bootMain();await other.user('a');await other.user(null);await other.user('b');assert.equal(other.log.reload,1);assert.equal(other.app.innerHTML,'','the first account\'s trip is gone at once');
+  const cold=await bootMain();await cold.user(null);assert.equal(cold.login(),true,'nothing loaded yet: the sign-in screen at once');
 });
 //@@TESTS@@
 

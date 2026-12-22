@@ -170,7 +170,8 @@ export function locationMessage(code,hasPlan){
 
 // ---- Google Maps links (the family taps; nothing is fetched from Google here) ----
 export function directionsUrl(entry){
-  if(entry?.place)return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${entry.place.lat},${entry.place.lng}`)}&destination_place_id=${encodeURIComponent(entry.place.id)}&travelmode=walking`;
+  // The NAME as destination: with coordinates, Google Maps ignores the place id and names whatever else shares the building (1.4 QA, finding 10). Coordinates only when name or id is missing.
+  if(entry?.place){const {name,id,lat,lng}=entry.place;return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(name&&id?name:`${lat},${lng}`)}${id?`&destination_place_id=${encodeURIComponent(id)}`:''}&travelmode=walking`}
   const phrase=entry?.mapsQuery||entry?.placeKind||'';   // near a plan item: the viewport of that (public) place; near the family: Maps uses the phone's own location, nothing of it is kept here
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(entry?.anchor?`${phrase} @${entry.anchor.lat},${entry.anchor.lng}`:phrase)}`;
 }
