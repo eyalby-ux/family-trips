@@ -6,13 +6,13 @@ QA changed no code. Browser pane, with a simulated camera and location.
 | Item | Result | Evidence |
 |---|---|---|
 | 14. Switching trips while a challenge is created | **PASS** | The first trip's answer was held back 9 seconds. Meanwhile the second trip made its own challenge. The late answer changed nothing there. Tapping create again in the first trip gave its challenge. All correct after a reload |
-| 15. Sign-out from a second tab | **Not tested yet: Product Owner** | Checked by QA: still signed in after the update, and the sign-in is now kept only in IndexedDB, the store Firebase listens to |
+| 15. Sign-out from a second tab | **PASS** | Product Owner, own computer and phone: all four steps below passed. Checked by QA: still signed in after the update, and the sign-in is now kept only in IndexedDB, the store Firebase listens to |
 | 9. Second tab | **PASS** | 10 loads of tab B, no "no user" moment at all (2 in round 4). Form text stayed; two renames made in tab B reached tab A |
 | 12. New trip's games | **PASS** | 3 new trips started right after a save. No sync errors; the choice in "QA שמירה 5" was still there after a reload |
 | 13. Create screen after a trip switch | **PASS** | The other trip's challenge opens |
 | Regression | **PASS** | Retake, Back from the camera then a Bingo photo (2 → 3, challenge photo unchanged), accept, photo, "ביצענו!" on a home day, done after a reload |
 
-## Product Owner's test for 15 (about 5 minutes)
+## Product Owner's test for 15: all four steps PASS (22 December)
 1. Open qa in the normal browser and reload. Still signed in; אודות shows `1.4-6552d8c4`.
 2. Open a second tab, sign out there. The first tab shows sign-in within about 5 seconds, without a reload.
 3. Sign in, close the whole browser, reopen it. Still signed in.
@@ -22,7 +22,6 @@ QA changed no code. Browser pane, with a simulated camera and location.
 From development's code reading, not tested: a tab that was started offline does not notice a sign-out in another tab until it is reloaded.
 
 ## Still open for 1.4
-- 15: the test above.
 - 24 at the real midnight ("QA חצות 22.12", "QA סוג מקום").
 - Optional: a mall place in the Google Maps phone app; reaching the real daily limit; a different account in a second tab.
 
