@@ -22,7 +22,7 @@ Development saw this in the code; QA reproduced it once.
 **Suggested fix:** remember the trip id at the start, and ignore the answer if another trip is open. Trip A then gets the same challenge from the server on the next tap.
 
 ## 15. Signing out in one tab does not sign out the other (suggested: Medium)
-**Status:** waits for the Product Owner's decision.
+**Status:** approved by the Product Owner (22 December): fix it in 1.4. Deploy to qa only; do not promote.
 **Steps (Product Owner):** two signed-in tabs, sign out in the second.
 **Result:** the first tab stayed signed in, with the trip on screen, until it was reloaded. After the reload: sign-in screen, no trip visible.
 **Expected:** the first tab shows sign-in within a few seconds, without a reload.
@@ -42,7 +42,7 @@ Development saw this in the code; QA reproduced it once.
 
 ## Still open for 1.4
 - 24 at the real midnight ("QA חצות 22.12").
-- Finding 15: fix now or after 1.4 (Product Owner). A different account in a second tab was not tested.
+- Finding 15: fix and retest. A different account in a second tab was not tested.
 - Optional: a mall place in the Google Maps phone app; reaching the real daily limit.
 
 ## Test data
