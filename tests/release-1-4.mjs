@@ -332,6 +332,12 @@ test('PO decision, 22 December: no daylight condition: not in the prompt, the sa
   assert.match(where,/<span>עם מבוגר, בלי מים, כבישים/);
   for(const text of [where,server])assert.doesNotMatch(text,/באור יום|בשעות היום/);
 });
+test('QA round 2, finding 8: Today never suggests the Daily Challenge as the free-day game, even when it is first or a favourite',()=>{
+  const line=read('../src/v5-app.js').match(/const suggestedGame=(.*);/)[1];
+  const pick=games=>new Function('leading','state','DAILY_ID',`return ${line}`)(null,{games},'game-daily-challenge')?.id;
+  const daily={id:'game-daily-challenge',favorite:true},other={id:'game-20-questions',favorite:false},star={id:'game-airport-bingo',favorite:true};
+  assert.equal(pick([daily,other]),'game-20-questions');assert.equal(pick([daily,other,star]),'game-airport-bingo');assert.equal(pick([daily]),undefined);
+});
 //@@TESTS@@
 
 let failed=0;

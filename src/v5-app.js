@@ -634,7 +634,8 @@ function todayView(){
   const leading=split.leading;
   const planItems=outOfRange.length?outOfRange:split.plan;
   const nothingLeft=!leading&&!planItems.length;
-  const suggestedGame=!leading&&state.games.length?[...state.games].sort((a,b)=>Number(b.favorite)-Number(a.favorite))[0]:null;
+  // never the Daily Challenge: it has its own card on Today (1.4 QA round 2, finding 8)
+  const suggestedGame=!leading&&state.games.length?state.games.filter(game=>game.id!==DAILY_ID).sort((a,b)=>Number(b.favorite)-Number(a.favorite))[0]:null;
   const outOfRangeNote=outOfRange.length?'<p class="muted small">אין אירועים רלוונטיים היום — מוצגים פריטים מחוץ לטווח תאריכי הטיול לבדיקה.</p>':'';
   const planBlock=planItems.length?`${leading?'<div class="today-section-label">היום בתכנית</div>':''}<div class="list">${planItems.map(item=>dayItemCard(item,{current:item===split.current})).join('')}</div>`:'';
   // P11-F10: with nothing left today the plan heading becomes the "הבא בתור" heading over the quiet
