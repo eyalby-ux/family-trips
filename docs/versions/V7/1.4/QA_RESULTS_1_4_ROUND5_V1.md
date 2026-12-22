@@ -11,6 +11,7 @@ QA changed no code. Browser pane, with a simulated camera and location.
 | 12. New trip's games | **PASS** | 3 new trips started right after a save. No sync errors; the choice in "QA שמירה 5" was still there after a reload |
 | 13. Create screen after a trip switch | **PASS** | The other trip's challenge opens |
 | Regression | **PASS** | Retake, Back from the camera then a Bingo photo (2 → 3, challenge photo unchanged), accept, photo, "ביצענו!" on a home day, done after a reload |
+| 24. Real midnight | **PASS** | 23 December, 00:01. "QA חצות 22.12", left open on Today, showed "יוצרים אתגר" without a reload. After a reload the unfinished challenges of "QA חצות 22.12" and "QA סוג מקום" were gone; the trips with a done or skipped day also offered a new challenge. Creating again in "QA חצות 22.12" gave a different one |
 
 ## Product Owner's test for 15: all four steps PASS (22 December)
 1. Open qa in the normal browser and reload. Still signed in; אודות shows `1.4-6552d8c4`.
@@ -21,9 +22,10 @@ QA changed no code. Browser pane, with a simulated camera and location.
 ## Known limit
 From development's code reading, not tested: a tab that was started offline does not notice a sign-out in another tab until it is reloaded.
 
-## Still open for 1.4
-- 24 at the real midnight ("QA חצות 22.12", "QA סוג מקום").
-- Optional: a mall place in the Google Maps phone app; reaching the real daily limit; a different account in a second tab.
+## QA status for 1.4
+All required checks pass and no finding is open on `1.4-6552d8c4`. Promotion is the Product Owner's decision.
+- Before promotion: commits `c837984` and `6552d8c` must be on GitHub.
+- Optional, not run: a mall place in the Google Maps phone app; reaching the real daily limit; a different account in a second tab.
 
 ## Test data
-New trips: "QA שמירה 5", "QA שמירה 6", "QA יעד 2". 3 create requests, up to 3 AI calls.
+New trips: "QA שמירה 5", "QA שמירה 6", "QA יעד 2". 4 create requests, up to 4 AI calls.
