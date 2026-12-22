@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
 **Status:** QA round 1 and round 2 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
-**Current build:** `1.4-d4519eca` (code commit `d4519ec`), qa deploy `6b2ae5a182426a6ff6872ed9`. Docs commits come after it, so build from `d4519ec` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
+**Current build:** `1.4-6552d8c4` (code commit `6552d8c`), qa deploy `6b2aead16b3705745aa902cd`. Docs commits come after it, so build from `6552d8c` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -161,3 +161,13 @@ Request: `QA_SUMMARY_FOR_DEVELOPMENT_1_4_ROUND3.md`, approved by the Product Own
 - **Tests:** 39 in `tests/release-1-4.mjs`; the new ones fail on the old code. `npm run check`: EXIT 0. On qa: 12 of 12 files identical, functions 401, bundle contains the project id, app opens.
 - **Live on qa (9 only):** with a trip and an open form, 6 loads of a second tab gave 2 "no user" moments; the typed text stayed and an item added afterwards in the second tab appeared in the first. **12 and 13 were not run live.**
 - **Seen, not changed:** a challenge still being created when the trip is switched is saved to the trip that is open when the answer arrives (from reading `dcCreate`; not reproduced).
+
+## QA round 4: findings 14 and 15 (build `1.4-6552d8c4`, on qa)
+
+Request: `QA_RESULTS_1_4_ROUND4_V1.md`, both approved by the Product Owner. One commit each, so either can be reverted alone.
+
+- **14** (`c837984`): a create belongs to the screen it started on. After a trip switch its answer or error changes nothing, `busy` is cleared at once, and a late request does not touch a create running in the second trip. Tapping create again in the first trip gets the same challenge from the server.
+- **15** (`6552d8c`): both `setPersistence()` calls are removed; `getAuth()` keeps the sign-in in IndexedDB. The offline start waits on `onAuthStateChanged` alone. Two older tests required the call and were changed (`smoke.mjs`, `v7-2-firestore-migration.mjs`).
+- **Tests:** 41 in `tests/release-1-4.mjs`; `npm run check`: EXIT 0. On qa: 12 of 12 files identical, functions 401, bundle has the project id.
+- **Live on qa:** the browser already signed in on `1.4-d4519eca` stayed signed in after the update and a second reload. **Not run live:** 14; sign-out with two tabs; browser restart; offline start from the home screen; a phone.
+- **Seen, not changed:** a tab that was started offline does not subscribe to sign-in changes until it is reloaded, so it would not notice a sign-out elsewhere (from reading `start()`; same as before).
