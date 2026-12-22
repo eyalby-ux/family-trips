@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
 **Status:** QA round 1 and round 2 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
-**Current build:** `1.4-33dc8061` (code commit `33dc806`), qa deploy `6b2ae28b4689b613459f0d5e`. Docs commits come after it, so build from `33dc806` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
+**Current build:** `1.4-d4519eca` (code commit `d4519ec`), qa deploy `6b2ae5a182426a6ff6872ed9`. Docs commits come after it, so build from `d4519ec` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -150,3 +150,14 @@ Request: `FIX_REQUEST_1_4_FINDINGS_9_10.md`. Nothing else changed.
 - **11:** both create screens say "…מתוך המכסה היומית המשותפת". The limit is unchanged. The line is in normal flow below the create button, so a second line cannot push the button.
 - **Tests:** three new ones in `tests/release-1-4.mjs` (36 in all), each failing on the old code; the old link assertion updated. `npm run check`: EXIT 0. On qa: 12 of 12 files identical, three functions 401 unsigned, Production still `1.3-0ffbe942`.
 - **Not run live:** two signed-in tabs (9), the three mall links in Google Maps (10), and the fit of the longer line at 375 × 667 (11).
+
+## QA round 3: rest of 9, and 12, 13 (build `1.4-d4519eca`, on qa)
+
+Request: `QA_SUMMARY_FOR_DEVELOPMENT_1_4_ROUND3.md`, approved by the Product Owner.
+
+- **9:** when the same user returns after a "no user" moment, `main.js` sends `familytrips:user-returned` and the open trip is subscribed again (save baseline and open form kept). The listener error handler never redraws an open form, and says nothing while there is no user.
+- **12:** a finished save advances `lastSyncedSnapshot` only if its trip is still the open one.
+- **13:** switching or starting a trip resets the challenge's create screen (not a create that is in progress).
+- **Tests:** 39 in `tests/release-1-4.mjs`; the new ones fail on the old code. `npm run check`: EXIT 0. On qa: 12 of 12 files identical, functions 401, bundle contains the project id, app opens.
+- **Live on qa (9 only):** with a trip and an open form, 6 loads of a second tab gave 2 "no user" moments; the typed text stayed and an item added afterwards in the second tab appeared in the first. **12 and 13 were not run live.**
+- **Seen, not changed:** a challenge still being created when the trip is switched is saved to the trip that is open when the answer arrives (from reading `dcCreate`; not reproduced).
