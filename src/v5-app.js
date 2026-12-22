@@ -308,7 +308,7 @@ function listenToTrip(tripId){
 // Same trip, same save baseline and same open form: only the listeners are replaced.
 function resubscribeTrip(){if(!unsubscribeTrip)return;unsubscribeTrip();listenToTrip(listeningTripId)}
 // The daily challenge's screen state belongs to the trip it was opened on (1.4 QA, finding 13).
-function resetDailyScreen(){Object.assign(dcUi,{step:'',error:'',mediaError:'',viewing:''})}
+function resetDailyScreen(){Object.assign(dcUi,{step:'',error:'',mediaError:'',viewing:'',busy:false,run:dcUi.run+1})}   // run: a create still in the air belongs to the screen that was left
 function switchTrip(tripId){resetDailyScreen();route('today');openTrip(tripId);notify('הטיול הוחלף')}
 async function startNewTripFlow(){
   resetDailyScreen();
@@ -1315,7 +1315,7 @@ const imUi={building:false,looking:false,peek:'',exhausted:false};
 // (game.daily), so every family member sees the same list. UI-only state (not saved): the step the family is in, where to search, errors. The phone's location is held in a local variable for ONE call and never stored. ----
 const dcGame=()=>state.games.find(candidate=>candidate.id===DAILY_ID);
 const dcDaily=()=>dcNormalize(dcGame()?.daily);
-const dcUi={step:'',where:'plan',error:'',mediaError:'',busy:false,viewing:''};
+const dcUi={step:'',where:'plan',error:'',mediaError:'',busy:false,viewing:'',run:0};
 const dcMediaUrls=new Map(),dcLoading=new Set(),dcFailed=new Set();
 function dcCommit(next){const game=dcGame();if(!game)return;game.daily=next;save();render()}
 function todayWithChallenge(){
@@ -1345,19 +1345,23 @@ async function dcCreate(){
   if(!navigator.onLine){dcUi.error='צריך חיבור לאינטרנט כדי ליצור את האתגר.';render();return}
   const points=dcPlanPoints(state.items,today());
   let here=null,request=null;dcUi.error='';
+  // 1.4 QA finding 14: an answer that arrives after another trip was opened changes nothing; asking again in the first trip returns the same challenge from the server.
+  const run=dcUi.run,trip=state.trip,left=()=>run!==dcUi.run||state.trip?.id!==trip?.id;
   try{({here,...request}=await dcChallengeRequest({day:dcVenue(),where:dcUi.where,points,locate:dcLocate}))}   // the phone is asked for its location only for "לידנו עכשיו"; never on a home or airport day
-  catch(error){dcUi.error=dcLocationMessage(error.code,points.length>0);render();return}
+  catch(error){if(left())return;dcUi.error=dcLocationMessage(error.code,points.length>0);render();return}
+  if(left())return;
   dcUi.step='creating';dcUi.busy=true;render();
   try{
-    let result=null;
-    for(let attempt=0;attempt<4&&!result;attempt+=1){
-      try{result=await generateDailyChallenge({trip:state.trip,day:today(),...request,here,offered:dcOffered(dcDaily())})}
+    let result=null;const offered=dcOffered(dcDaily());
+    for(let attempt=0;attempt<4&&!result&&!left();attempt+=1){
+      try{result=await generateDailyChallenge({trip,day:today(),...request,here,offered})}
       catch(error){if(error.code==='challenge_in_progress'&&attempt<3){await sleep(3000);continue}throw error}
     }
     here=null;
+    if(left())return;
     dcUi.step='';dcUi.busy=false;dcCommit(dcAddOffer(dcDaily(),result.challenge));
-  }catch(error){dcUi.step='where';dcUi.error=error.message||'יצירת האתגר נכשלה. נסו שוב בעוד רגע.'}
-  finally{here=null;dcUi.busy=false;render()}
+  }catch(error){if(left())return;dcUi.step='where';dcUi.error=error.message||'יצירת האתגר נכשלה. נסו שוב בעוד רגע.'}
+  finally{here=null;if(run===dcUi.run){dcUi.busy=false;render()}}
 }
 // the photo: the same viewfinder as Bingo's (rear camera, flip, fallback to the device picker); the video: the phone's own camera (about a minute, up to 50 MB)
 function dcPhotoStart(){

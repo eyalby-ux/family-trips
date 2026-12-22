@@ -399,10 +399,28 @@ test('QA round 3, finding 12: a save that finishes after another trip is open do
   const switched=make({});switched.save({id:'A'});switched.open({id:'B'});await switched.done();assert.equal(switched.baseline(),null,'B is new: everything in it must still be created');
 });
 test('QA round 3, finding 13: switching or starting a trip leaves the create screen behind',async()=>{
-  const make=new Function(`const dcUi={step:'where',error:'x',mediaError:'y',viewing:'z',busy:false};let unsubscribeTrip=null,lastSyncedSnapshot,bufferedRemoteState,state;
+  const make=new Function(`const dcUi={step:'where',error:'x',mediaError:'y',viewing:'z',busy:true,run:0};let unsubscribeTrip=null,lastSyncedSnapshot,bufferedRemoteState,state;
     const route=()=>{},openTrip=()=>{},notify=()=>{},render=()=>{},ensureTrip=()=>{},clone=v=>v,EMPTY={};
     ${appFunction('resetDailyScreen')}\n${appFunction('switchTrip')}\n${appFunction('startNewTripFlow')}\nreturn {dcUi,switchTrip,startNewTripFlow}`);
-  for(const go of [run=>run.switchTrip('B'),run=>run.startNewTripFlow()]){const run=make();await go(run);assert.deepEqual([run.dcUi.step,run.dcUi.error,run.dcUi.viewing],['','',''])}
+  for(const go of [run=>run.switchTrip('B'),run=>run.startNewTripFlow()]){const run=make();await go(run);assert.deepEqual([run.dcUi.step,run.dcUi.error,run.dcUi.viewing,run.dcUi.busy,run.dcUi.run],['','','',false,1])}
+});
+test('QA round 4, finding 14: a create that ends after the trip was switched changes nothing, and a create in the second trip is not disturbed',async()=>{
+  const make=new Function('world',`const dcUi={step:'',where:'here',error:'',mediaError:'',busy:false,viewing:'',run:0};let state={trip:{id:'A'},items:[]};
+    const navigator={onLine:true},today=()=>'2026-12-23',dcPlanPoints=()=>[],dcVenue=()=>'',dcLocate=()=>{},dcLocationMessage=()=>'',dcOffered=()=>({}),dcDaily=()=>state.trip.id,
+      dcChallengeRequest=async()=>({here:null}),render=()=>{world.renders++},sleep=async()=>{},dcAddOffer=(daily,challenge)=>[daily,challenge],dcCommit=entry=>world.commits.push(entry),
+      generateDailyChallenge=({trip})=>new Promise((resolve,reject)=>world.calls.push({trip:trip.id,resolve,reject}));
+    ${appFunction('resetDailyScreen')}\n${appFunction('dcCreate')}\nreturn {dcUi,dcCreate,open:id=>{resetDailyScreen();state={trip:{id},items:[]}}}`);
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  for(const end of ['resolve','reject']){
+    const world={renders:0,commits:[],calls:[]},run=make(world);
+    const first=run.dcCreate();await tick();run.open('B');assert.equal(run.dcUi.busy,false);
+    const second=run.dcCreate();await tick();assert.deepEqual(world.calls.map(c=>c.trip),['A','B']);
+    const renders=world.renders;
+    world.calls[0][end](end==='resolve'?{challenge:'for A'}:new Error('late'));await first;
+    assert.deepEqual([world.commits.length,world.renders,run.dcUi.step,run.dcUi.busy,run.dcUi.error],[0,renders,'creating',true,''],end);
+    world.calls[1].resolve({challenge:'for B'});await second;
+    assert.deepEqual(world.commits,[['B','for B']]);assert.equal(run.dcUi.busy,false);
+  }
 });
 //@@TESTS@@
 
