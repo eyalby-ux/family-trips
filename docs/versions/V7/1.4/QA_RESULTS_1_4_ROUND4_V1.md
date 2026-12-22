@@ -13,7 +13,7 @@ QA changed no code. Browser pane, with a simulated camera and location.
 | 15. Sign-out from a second tab (Product Owner, own computer) | **FAIL** | See below |
 
 ## 14. A challenge lands in the wrong trip (Low)
-**Decision (Product Owner, 22 December):** not fixed in 1.4; fix it after 1.4.
+**Status:** approved by the Product Owner (22 December): fix it in 1.4 together with finding 15. This replaces the earlier decision to wait.
 Development saw this in the code; QA reproduced it once.
 **Steps:** tap create in trip A. Within about 3 seconds, before the challenge appears, switch to trip B, which has no challenge today.
 **Result:** trip A's challenge appears in trip B and is still there after a reload. Trip B started the next day, so it should have had a home task and got a nearby place instead. Trip A still offers "יוצרים אתגר".
@@ -42,7 +42,7 @@ Development saw this in the code; QA reproduced it once.
 
 ## Still open for 1.4
 - 24 at the real midnight ("QA חצות 22.12").
-- Finding 15: fix and retest. A different account in a second tab was not tested.
+- Findings 14 and 15: fix and retest. A different account in a second tab was not tested.
 - Optional: a mall place in the Google Maps phone app; reaching the real daily limit.
 
 ## Test data
