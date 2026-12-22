@@ -1,7 +1,7 @@
 # Release 1.4 — QA round 3: retest of findings 9, 10 and 11
 
 **From:** QA agent, 22 December 2026. **Build:** `1.4-33dc8061` (code `33dc806`, qa deploy `6b2ae28b4689b613459f0d5e`). **Production:** `1.3-0ffbe942`.
-QA changed no code. **Open findings below wait for Product Owner approval.** Tested in the browser pane, with a simulated camera.
+QA changed no code. **Approved by the Product Owner (22 December): fix the rest of 9, plus 12 and 13. Deploy to qa only; do not promote.** Tested in the browser pane, with a simulated camera.
 
 | Finding | Result |
 |---|---|
