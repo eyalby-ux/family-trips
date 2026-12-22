@@ -294,6 +294,14 @@ test('QA round 1, findings 3 and 5: Thailand is home on 6 January and airport on
   assert.equal(dc.summaryLine(daily,trip,'2027-01-06'),'אתגר אחד בוצע');
   assert.equal(dc.summaryLine(daily,trip,'2027-01-07'),'אתגר אחד בוצע מתוך 1 ימים');
 });
+test('QA round 2, finding 6: the home day has no day number in the history; the first day of the trip is day 1',async()=>{
+  const view=await import('../src/daily-challenge-view.js');
+  const trip={startDate:'2026-12-23',endDate:'2026-12-30'},done=date=>({date,status:'done',title:'א',task:'ב',safety:'ג',kind:'create',venue:'home',completedAt:`${date}T10:00:00.000Z`});
+  const html=view.dailyPage({esc:String,tabler:()=>'',top:()=>'',game:{},trip,todayKey:'2026-12-24',ui:{step:''},venue:{venue:''},online:true,planList:[],mediaUrls:new Map(),daily:{days:{'2026-12-22':done('2026-12-22'),'2026-12-23':done('2026-12-23')}}});
+  assert.equal((html.match(/יום 1 · /g)||[]).length,1);
+  assert.match(html,/יום 1 · [^<]*23 בדצמבר/);
+  assert.match(html,/22 בדצמבר/);assert.doesNotMatch(html,/יום \d+ · [^<]*22 בדצמבר/);
+});
 //@@TESTS@@
 
 let failed=0;

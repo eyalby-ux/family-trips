@@ -4,7 +4,8 @@ import {DAILY_ID,DAILY_INSTRUCTIONS,KIND_CHIP_ICON,KIND_LABEL,canFinish,dayNumbe
 
 export const DAILY_TITLE='האתגר היומי';
 export {DAILY_INSTRUCTIONS};
-const dayLabel=(date,trip)=>{const label=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long'}).format(new Date(`${date}T12:00:00`));return `${trip?.startDate?`יום ${dayNumber(trip,date)} · `:''}${label}`};
+// a day before the trip starts (the home day) has no day number: the first day of the trip is day 1 (1.4 QA round 2, finding 6)
+const dayLabel=(date,trip)=>{const label=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long'}).format(new Date(`${date}T12:00:00`));return `${trip?.startDate&&date>=trip.startDate?`יום ${dayNumber(trip,date)} · `:''}${label}`};
 const timeLabel=iso=>iso?new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit'}).format(new Date(iso)):'';
 
 const VENUE_LEAD={home:'משימת היערכות משפחתית, בבית',airport_out:'משימה משפחתית בשדה התעופה',airport_back:'המשימה האחרונה: בשדה התעופה, לפני החזרה'};
