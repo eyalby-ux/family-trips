@@ -40,7 +40,8 @@ Development saw this in the code; QA reproduced it once.
 **Not new in 1.4:** the 1.3 code has the same calls. Not tested on Production.
 **Risk:** this changes how every user's sign-in is kept. Retest: an existing user stays signed in after the update, after closing the browser and on an offline start from the home screen; sign-in; sign-out with two tabs; finding 9.
 
-## Still open for 1.4
+## Still open for 1.4 (at the end of this round)
+**Update:** 14 and 15 are fixed and pass on `1.4-6552d8c4`; see `QA_RESULTS_1_4_ROUND5_V1.md`.
 - 24 at the real midnight ("QA חצות 22.12").
 - Findings 14 and 15: fix and retest. A different account in a second tab was not tested.
 - Optional: a mall place in the Google Maps phone app; reaching the real daily limit.
