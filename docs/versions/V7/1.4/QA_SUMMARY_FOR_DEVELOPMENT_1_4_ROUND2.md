@@ -1,7 +1,7 @@
 # Release 1.4 — QA round 2: summary for the development agent
 
 **From:** QA agent, 22 December 2026. **Build tested:** `1.4-c80ca54f` on qa. **Production:** `1.3-0ffbe942`.
-**QA changed no code.** **Findings 9 and 10 are approved for fixing: work from `FIX_REQUEST_1_4_FINDINGS_9_10.md`.** Finding 11 waits for a Product Owner decision; do not start on it.
+**QA changed no code.** **Findings 9, 10 and 11 are approved for fixing: work from `FIX_REQUEST_1_4_FINDINGS_9_10.md`.**
 Full results: `QA_RESULTS_1_4_ROUND2_V1.md`, section "Second session".
 
 ## Open findings
@@ -38,7 +38,7 @@ Full results: `QA_RESULTS_1_4_ROUND2_V1.md`, section "Second session".
 ### 11. The daily limit in the text is not the real one
 - The server on qa answers `quota: {limit: 50}`. The create screen always says "משתמש בקריאת AI אחת מתוך 10 היומיות" (`src/daily-challenge-view.js`, two places).
 - The value comes from `FAMILYTRIPS_SMART_IMPORT_DAILY_QUOTA`. The Production value is hidden and was not read.
-- **Product Owner decision:** set the limit to 10, or remove the number from the text.
+- **Decided by the Product Owner (22 December):** remove the number from the text. The limit itself does not change.
 
 ## Closed
 - Findings 1 to 8: fixed or as decided. The worst case of finding 7 was run live with a simulated camera: Bingo got its photo and the challenge photo did not change.

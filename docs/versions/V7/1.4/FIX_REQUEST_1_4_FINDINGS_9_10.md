@@ -1,7 +1,7 @@
-# Release 1.4 — fix request for development: findings 9 and 10
+# Release 1.4 — fix request for development: findings 9, 10 and 11
 
-**From:** QA agent, 22 December 2026. **Approved by the Product Owner:** fix 9 and 10.
-**Not in scope:** finding 11 (the "10" in the daily limit text) waits for a Product Owner decision. No other changes.
+**From:** QA agent, 22 December 2026. **Approved by the Product Owner:** fix 9 and 10, and for 11 remove the number from the text.
+**Not in scope:** any other change, including the limit itself.
 **Work on:** branch `claude/1-4-qa-round1-fixes`. The code on qa is `c80ca54` (`1.4-c80ca54f`); the commits after it are docs only.
 **Deadline:** 1.4 must be promoted by 2 January 2027, and QA needs time to retest before that.
 
@@ -68,10 +68,22 @@ A standalone place shows the right name, on a phone and on desktop. A mall place
 - `tests/release-1-4.mjs:179` is updated. It expects the old link (`destination=32%2C34`), so it will fail after the fix; that is intended.
 - Tests cover a Hebrew name with a comma or quotes, and the fallback to coordinates.
 
+## Finding 11 (Low): the text names a daily limit that is not the real one
+
+**Now:** the create screen says "אתגר אחד ביום · משתמש בקריאת AI אחת מתוך 10 היומיות". The limit is a server setting, and on qa it is 50.
+**Product Owner decision:** remove the number.
+**Suggested text:** "אתגר אחד ביום · משתמש בקריאת AI אחת מתוך המכסה היומית המשותפת". The packing suggestions screen already uses this wording (`src/packing-suggestions-view.js:53`).
+**Where:** `src/daily-challenge-view.js`, lines 31 (home and airport days) and 35 (ordinary day). No other place in `src` has the number.
+**Do not change:** `FAMILYTRIPS_SMART_IMPORT_DAILY_QUOTA` or the server's limit.
+
+**Done when**
+- Neither create screen shows a number of calls, and a test covers both.
+- The line still fits at 375 × 667 without pushing the create button off the screen.
+
 ## Before handing back to QA
 1. Run the full `npm test`, the syntax checks and the build. Read "Building and deploying: two traps" in `IMPLEMENTATION_REPORT_1_4.md` first.
 2. Deploy to **qa only**, following the project's usual approval. Check that the three functions answer 401 unsigned. Do not promote.
 3. Update the build id in `IMPLEMENTATION_REPORT_1_4.md`, `QA_PHONE_CHECKLIST_1_4.md` and `QA_SUMMARY_FOR_QA_1_4_ROUND2.md`.
 4. Tell QA the new build id and anything you solved differently.
 
-**QA will then retest:** 9 with two tabs, sign-out from a second tab, 10 for the three places and a standalone place, and a short regression of the challenge page and Bingo.
+**QA will then retest:** 9 with two tabs, sign-out from a second tab, 10 for the three places and a standalone place, 11 on an ordinary day and a home or airport day, and a short regression of the challenge page and Bingo.
