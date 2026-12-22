@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
 **Status:** QA round 1 and round 2 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
-**Current build:** `1.4-33dc8061` (code commit `33dc806`), qa deploy `6b2ae13f75500020ab389805`. Docs commits come after it, so build from `33dc806` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
+**Current build:** `1.4-33dc8061` (code commit `33dc806`), qa deploy `6b2ae28b4689b613459f0d5e`. Docs commits come after it, so build from `33dc806` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -136,6 +136,7 @@ Results: `QA_RESULTS_1_4_ROUND2_V1.md` (browser pane; phone checks still open).
 ### Building and deploying: two traps
 1. **Never deploy with a linked `node_modules`** (a junction or symlink, for example in a git worktree). The function bundles then leave out their dependencies: the deploy succeeds, but every function answers **502**. This happened on qa for a few minutes on 22 December (deploy `6b2ad31fced7a4f9e645458a`). Run `npm ci` in the folder you deploy from, and after each deploy check that the three functions answer **401** unsigned.
 2. **Run the tests on files with LF line endings.** With `core.autocrlf` on, a fresh Windows checkout or `git archive` gets CRLF, and 17 of the 73 test files fail because they match source text. Use `git -c core.autocrlf=false worktree add …`.
+3. **A fresh worktree has no `.env.local`, so the build has no Firebase settings.** The build and tests pass, the file comparison and the 401 checks pass, and the app is a blank page (`auth/invalid-api-key`). This happened on qa on 22 December (deploy `6b2ae13f75500020ab389805`, replaced by `6b2ae28b4689b613459f0d5e`). Copy the file in for the build, remove it afterwards, check that `dist/assets/*.js` contains `family-trips-9aef4`, and open the deployed page once.
 
 ## Not done / deferred
 Not merged into `version/V7`, not promoted. CSP enforcement, prompt-injection hardening, Storage limits (Part A #8) remain deferred as before.
