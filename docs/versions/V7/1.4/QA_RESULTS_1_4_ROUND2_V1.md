@@ -65,15 +65,45 @@
 **Question for the owner (not a bug):** an ordinary challenge created at 20:44 tells the family to go "באור יום" and "בשעות היום", and there is no second challenge that day. Is that acceptable in the evening?
 **Decided (22 Dec): no daylight condition at all.** Removed from the AI prompt, the safety line ("עם מבוגר, ובלי להתרחק מהקבוצה.") and the note on "ליד איפה?"; the prompt now also tells the AI not to mention the time of day. Commit `ed6f80c`, on qa in `1.4-c80ca54f`. A challenge created after this change has not been read yet. Challenges created before the change keep their saved text.
 
+## Second session (22 December, from 22:15, build `1.4-c80ca54f`)
+
+Browser pane at 390 × 844. "Simulated" means the browser reported it because the test told it to; those items still need a phone. These results replace PARTIAL and "Not run" for the same numbers elsewhere in this file.
+
+| # | Result | How it was tested |
+|---|---|---|
+| 3 | PASS (simulated offline) | "יוצרים אתגר" disabled, "צריך חיבור לאינטרנט כדי ליצור את האתגר."; works again online |
+| 6 | PASS (simulated location) | Location asked once, only on create; a place 13 m away |
+| 8 | PASS | The test position is not in the trip data on the device (27 records of the trip), not in local storage and not in the two server records read. Only the public place is stored |
+| 10 | **FAIL, finding 10** | Walking directions open, wrong destination name |
+| 11 | PASS (simulated location) | Point in the Negev, 0 places found: kind "פארק", Maps search link, no "נבדק ב-Google Maps" |
+| 14 | PASS (simulated camera) | Rear camera first, flip and back, photo saved, retake replaces it |
+| 15 | PARTIAL | A 5 s video from a file: preview, full screen, plays. Recording needs a phone |
+| 16 | PASS | 51 MB: "הסרטון גדול מדי (עד 50 מ״ב)…". 95 s (simulated length): "הסרטון ארוך מדי (עד כדקה)…". The earlier photo stays |
+| 17 | PASS (simulated cellular) | "ממתין להעלאה" on cellular, uploaded on Wi-Fi |
+| 18 | PASS (simulated offline) | Photo kept offline, uploaded when back online |
+| 21 | PASS | Row with day, place and "וידאו 0:05". After its local copy was deleted, a second tab downloaded the video from the cloud |
+| 23 | PASS (two tabs, one account) | Create tapped at the same moment: the second got "being created", waited, and showed the same challenge. The quota was used once |
+| 24 | PASS with a changed clock | An unfinished challenge is gone the next day and create is back. Real midnight: see below |
+| 25 | PASS with a changed clock | 21, 22 and 23 December from the same point: 3 different places, 3 different titles |
+| 26 | PARTIAL | Simulated server answer: "נגמרו הקריאות החכמות להיום. נסו מחר." The real limit was not reached (50 on qa, finding 11). The returned call after a failure is covered by the code only |
+| 28 | PASS | "משימה משפחתית בשדה התעופה", TLV, first try, 0 location calls with location refused |
+| 30 | PASS | Each create lowered the counter by exactly 1. Server records read for an ordinary day and an airport day: one challenge each |
+| Finding 7 | PASS (simulated camera) | Worst case: challenge photo, Back from the camera, Bingo photo. Bingo cell found, challenge photo unchanged |
+
+**New findings 9, 10 and 11:** steps, causes and evidence are in `QA_SUMMARY_FOR_DEVELOPMENT_1_4_ROUND2.md`.
+
+**Test data:** new trips "QA שני מכשירים", "QA סוג מקום", "QA יום טיסה", "QA מכסה" and "QA אופליין", with test media only. 6 AI calls.
+
 ## Automated checks (branch `claude/1-4-qa-round1-fixes`)
 - All 73 test files in `npm test`, all `node --check` files and `vite build`: pass.
 - The three functions answer 401 when unsigned.
 - Service worker does not register in this pane (known limit from the implementation report). Offline behaviour needs a phone.
 
 ## Not run
-- **Phone:** 3, 6, 11, 14 (camera), 15, 16, 17, 18, 23; also 27–29 with location refused on a real phone.
-- **Real days:** 24, 25. **Quota:** 26.
-- **Records:** 8 (Firebase), 30 (daily AI counter and audit log, in Netlify Blobs).
+- **Real phone:** 6, 10, 14, 15, 17, 18, 23 (two accounts), 27–29 with location refused.
+- **Real midnight:** 24.
+- **Real limit:** 26.
+- **Thailand flights:** the airport label, by the owner. QA does not open that trip.
 
 **24 is set up (22 Dec, about 21:50, build `1.4-acc2ab91`).** New trip "QA חצות 22.12" (20–30 Dec): challenge "ציור משפחתי בסנטר" accepted and not finished. After midnight it must be gone from Today and "יוצרים אתגר" must be back. It used one more daily AI call (4 in total this session).
 The trips prepared earlier for this check, and five other QA trips, were deleted by the owner (confirmed 22 Dec); not a bug.
