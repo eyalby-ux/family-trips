@@ -1,11 +1,11 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
-**Status:** QA round 1 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
-**New build:** `1.4-ea49ac7c` (code commit `ea49ac7`), qa deploy `6b2a6d60de1352c88ee54778`. Docs commits come after it, so build from `ea49ac7` to get this id. QA round 1 ran on `1.4-c15f1b55`.
+**Status:** QA round 1 and round 2 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
+**Current build:** `1.4-c80ca54f` (code commit `c80ca54`), qa deploy `6b2ad8d19db1c54d7dfcaa20`. Docs commits come after it, so build from `c80ca54` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
-## Commits (local, `version/V7`, on top of `60d3e2f`)
+## Commits (on top of `60d3e2f`; all pushed on `claude/1-4-qa-round1-fixes`)
 | Commit | What |
 |---|---|
 | `308c117` | Server operation `generate_daily_challenge` (real places, one per trip per day, quota refund) + tests |
@@ -14,10 +14,17 @@
 | `a550751` | Card placed under the hero block as in the mockup; text fixes |
 | `41d5a76` | Home task the day before the trip; airport tasks on the first and last flight day |
 | `ea49ac7` | QA round 1 fixes (findings 1, 2 and 4) + tests; see "QA round 1" below |
+| `acc2ab9` | Round 2 finding 6: no day number for a day before the trip starts |
+| `f0456cc` | Round 2 finding 7: a Bingo photo is never taken for the challenge's |
+| `ed6f80c` | No daylight condition (owner decision) |
+| `c80ca54` | Round 2 finding 8: Today never suggests the Daily Challenge |
 
 ## Owner decisions applied
 1. **No on/off switch.** The kickoff asked for one; the Product Owner decided to leave it out ("ready with 1.4 on production with no risk, there is enough time"). No flag, no env var. Rollback is a deploy restore.
 2. **Video cap 50 MB and about 60 seconds**, checked on the phone before saving. The existing Storage rule for `trips/{tripId}/sources/{sourceId}/{fileName}` has no type or size limit, so **no `storage.rules` change and nothing to publish**. Storage limits stay the deferred Part A #8.
+
+3. **No daylight condition (22 December).** `BASE_SAFETY` is now "עם מבוגר, ובלי להתרחק מהקבוצה.", the "ליד איפה?" note starts "עם מבוגר, בלי מים…", and the AI is told not to mention the time of day. Do not add it back. Challenges created earlier keep their saved text.
+4. **Today never suggests the Daily Challenge as the free-day game (22 December).** It has its own card. It stays the first tile in the games list.
 
 ## Home and airport days (added 21 Dec, owner request)
 Decided with the Product Owner: AI task with no place on the home day; airports read from the flight items; first and last flight only.
@@ -46,7 +53,7 @@ Decided with the Product Owner: AI task with no place on the home day; airports 
 - Kickoff discrepancy: it names the key `GOOGLE_PLACES_API_KEY`; the code and Netlify use `FAMILYTRIPS_GOOGLE_PLACES_API_KEY` (set for production, branch-deploy and deploy-preview). A stale unused `FAMILYTRIPS_V13_GOOGLE_PLACES_API_KEY` also exists; harmless.
 
 ## Verification
-- `npm run check`: **EXIT 0**. New suite `tests/release-1-4.mjs`: 29 tests after QA round 1 (server rules, one per day, refunds, no repeats, location, client model, card states, Today regression, media rules, registration).
+- `npm run check`: **EXIT 0**. New suite `tests/release-1-4.mjs`: 33 tests after QA round 2 (29 after round 1) (server rules, one per day, refunds, no repeats, location, client model, card states, Today regression, media rules, registration).
 - Existing tests changed only where 1.4 legitimately changes them: version pins widened to include 1.4; the games-catalog test (the new tile is first; favourite pinned by id); the built-in-games sync test (one more game id); the icon test (nine games); a wording change to keep `partner/phone` words out of the client prompt slice.
 - Live on **qa** (`verify-site.mjs`): 12/12 files identical, functions 401 when unsigned, build `1.4-c15f1b55`.
 - Live run on the QA trip "טיול חדש" (Israel/Greece; **never** Thailand or Athens), dates temporarily set to 19–26 Dec and **restored to 10–16 Dec**:
@@ -112,5 +119,23 @@ This was built in a cloud session with no access to Firebase or the audit and qu
 4. **Item 30** (one AI call per challenge, none for "לא היום"). Code side only: the tests pin one quota use per created challenge, and "לא היום" makes no server call. If the model's first answer is invalid the server asks it once more; that retry is not counted against the daily 10. The 21 December records were not read.
 5. **`departureAirport()` on the real LY087 and LY084 items** of תאילנד 2027 (read-only). Not read, so what it returns is unknown. It uses the ticket's saved airport name and code first, and otherwise the part of the location before an arrow or a dash.
 
+## QA round 2 — changes (build `1.4-c80ca54f`, on qa)
+
+Results: `QA_RESULTS_1_4_ROUND2_V1.md` (browser pane; phone checks still open).
+
+| # | Finding | Cause | Fix |
+|---|---|---|---|
+| **6 (Low)** | The home day was listed as "יום 1", like the real first day | `dayNumber()` never returns less than 1 and `dayLabel()` always printed it | `dayLabel()` in `src/daily-challenge-view.js` prints a number only from the trip's first day |
+| **7 (Medium)** | After leaving the challenge camera with Back, the next Bingo photo was lost without a message. From the code (not reproduced): with an accepted challenge that day it would replace the challenge's photo or video | The two games share one viewfinder; `cameraSink` stayed `'daily'` | `startBingoCapture()` in `src/v5-app.js` resets `cameraSink`. **Any new user of this viewfinder must set `cameraSink` when it opens the camera** |
+| **8 (Low)** | Today suggested the Daily Challenge right above its own card | The suggestion took the first or favourite game | `todayView()` skips `DAILY_ID` |
+
+- One new test for each finding and one for the daylight decision. Each finding's test fails on the old code.
+- `tests/release-1-3.mjs` locks `todayView()` to 1.2 by a hash. Finding 8 was added to its list of approved changes; the hash itself is unchanged. Do the same for any later approved change there.
+- **Gate:** all 73 test files, the `node --check` files and the build pass. The three functions answer 401 unsigned, 12 of 12 served files match `dist`, Production still `1.3-0ffbe942`.
+
+### Building and deploying: two traps
+1. **Never deploy with a linked `node_modules`** (a junction or symlink, for example in a git worktree). The function bundles then leave out their dependencies: the deploy succeeds, but every function answers **502**. This happened on qa for a few minutes on 22 December (deploy `6b2ad31fced7a4f9e645458a`). Run `npm ci` in the folder you deploy from, and after each deploy check that the three functions answer **401** unsigned.
+2. **Run the tests on files with LF line endings.** With `core.autocrlf` on, a fresh Windows checkout or `git archive` gets CRLF, and 17 of the 73 test files fail because they match source text. Use `git -c core.autocrlf=false worktree add …`.
+
 ## Not done / deferred
-Not pushed, not promoted. CSP enforcement, prompt-injection hardening, Storage limits (Part A #8) remain deferred as before.
+Not merged into `version/V7`, not promoted. CSP enforcement, prompt-injection hardening, Storage limits (Part A #8) remain deferred as before.

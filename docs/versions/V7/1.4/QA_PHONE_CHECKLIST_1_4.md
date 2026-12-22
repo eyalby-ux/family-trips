@@ -50,5 +50,11 @@ Build to test: **`1.4-c80ca54f`** on https://qa--familytripz.netlify.app (see א
 29. Day of the last flight (a different day from the first): card "המשימה האחרונה: בשדה התעופה, לפני החזרה", the airport it leaves from. A connection flight day is an ordinary day.
 30. Each of these uses one of the 10 daily AI calls and is created once per day; "לא היום" before creating uses no call.
 
-## H. Regression
+## H. Round 2 fixes (build `1.4-c80ca54f` or later)
+- **Finding 6:** in "האתגרים שביצענו", a challenge done on the home day shows only the date, with no "יום 1". The trip's first day is "יום 1".
+- **Finding 7:** with a photo on an accepted challenge, tap "צילום מחדש" and leave the camera with the phone's **Back** gesture. Open Bingo in the same trip and take a photo → the Bingo cell is found, and the challenge photo has not changed.
+- **Finding 8:** on a day with no plans, Today's suggested game is never האתגר היומי, even when it is a favourite.
+- **No daylight:** a newly created ordinary challenge and "ליד איפה?" do not mention "אור יום" or "שעות היום".
+
+## I. Regression
 31. Today on a trip in progress is unchanged apart from the card. Bingo camera still works (photo, flip). Imposter, 21 שאלות, other games open as before. Settings → אודות shows the new build.

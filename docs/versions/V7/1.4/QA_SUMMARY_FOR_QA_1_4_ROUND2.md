@@ -2,7 +2,18 @@
 
 **Build to test:** `1.4-c80ca54f` on **qa** (Settings › אודות shows it): `ea49ac7c` plus the fixes for round 2 findings 6, 7 and 8 and no daylight condition, see `QA_RESULTS_1_4_ROUND2_V1.md`. Later commits are docs only, so build from `c80ca54` to get this id. If the app shows an older build: open qa online once, close it, reopen.
 **Not promoted.** Production runs 1.3. Deadline for promotion: **2 January 2027**; if QA is not clean by then, the Thailand trip stays on 1.3.
-**Trips:** use "QA אתגר יומי", "QA אתגר יומי 2" or "טיול דמו · תאילנד" and restore their dates afterwards. Never use תאילנד 2027 or אתונה - יולי 2027.
+**Trips (updated 22 December, evening):** "QA אתגר יומי" and "QA אתגר יומי 2" were deleted by the owner. Never use תאילנד 2027 or אתונה - יולי 2027. Use:
+
+| Trip | For |
+|---|---|
+| "QA טלפון א 22.12" (20–30 Dec) | Ordinary day, phones: 3, 6, 10, 14–18, 19, 21, 23, finding 7 |
+| "QA טלפון ב בית 22.12" (23–30 Dec) | Home day on 22 Dec: 27 with location refused. On a later day move the trip start to the day after |
+| "QA חצות 22.12" (20–30 Dec) | 24: accepted, not finished. Do not add a photo, finish or decline before midnight |
+| "QA רגיל ב 22.12" (20–30 Dec) | 25: a new challenge each day |
+| "QA בית ב 22.12" (23–30 Dec) | Finding 6: the history shows the home day without a number |
+
+**AI calls:** 10 per account per UTC day, so the count resets at 02:00 Israel time. Run 26 last.
+**Round 2 browser part is done:** results in `QA_RESULTS_1_4_ROUND2_V1.md`. What is left is in its "Not run" section.
 
 ## 1. Start now: these need real days
 - **24** (a challenge not finished is gone after midnight) and **25** (no place or title repeats over several days). Start them on the first day the build is on qa.

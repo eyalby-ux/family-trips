@@ -1,7 +1,7 @@
 # Release 1.4 — summary for the QA agent (האתגר היומי, the Daily Challenge)
 
 **Round 2:** start with `QA_SUMMARY_FOR_QA_1_4_ROUND2.md`.
-**Build under test:** `1.4-ea49ac7c` (round 1 ran on `1.4-c15f1b55`) on https://qa--familytripz.netlify.app (Settings → אודות). Production is still 1.3. Full test plan with numbered cases: `QA_PHONE_CHECKLIST_1_4.md`. Full detail: `IMPLEMENTATION_REPORT_1_4.md`.
+**Build under test:** `1.4-c80ca54f` (round 1 ran on `1.4-c15f1b55`) on https://qa--familytripz.netlify.app (Settings → אודות). Production is still 1.3. Full test plan with numbered cases: `QA_PHONE_CHECKLIST_1_4.md`. Full detail: `IMPLEMENTATION_REPORT_1_4.md`.
 
 ## What it is
 A game, first tile in "משחקים", that gives the family **one challenge per trip per day**: a small task done together, proven with a photo or a short video. Each created challenge uses **one of the 10 shared daily AI calls** (per account, per UTC day), refunded if creation fails. "לא היום" before creating uses no call.
@@ -31,8 +31,12 @@ A game, first tile in "משחקים", that gives the family **one challenge per 
 - Taste challenges always carry "מבוגר מאשר את האוכל לפני שטועמים".
 - Photos upload at once. Videos: up to **50 MB and about 60 s**; wait ("ממתין להעלאה") only when the browser reports cellular or data-saver; on iPhone Safari the type is unknown, so a video uploads as soon as online (expected, not a defect).
 - The phone's location must never appear in the trip data.
+- No challenge, safety line or note mentions daylight or a time of day (owner decision, 22 December). Challenges created before `1.4-c80ca54f` keep their old text.
+- Today never suggests האתגר היומי as the free-day game.
 
 ## Test trip
+**Updated 22 December:** the trip below was deleted by the owner. Current test trips are in `QA_SUMMARY_FOR_QA_1_4_ROUND2.md`. The description is kept as an example of how to set one up.
+
 **"QA אתגר יומי"** (Israel only, 21 Dec 2026 – 4 Jan 2027, hotel "QA מלון תל אביב" at Dizengoff 99). One challenge per day on it, so for repeat runs change the trip dates (day before / flight days) or use a new QA trip. It has two flights: outbound LY087 `TLV → BKK` on 22 Dec 22:20 (airport task on 22 Dec; the flight is after the trip start, so the first day is 21 Dec and the home day is 20 Dec) and return LY084 `BKK → TLV` on 4 Jan 16:30 (final airport task). It also has two old QA flights dated 10 and 16 Dec, outside the trip: they are ignored on purpose. **Never use תאילנד 2027 or אתונה - יולי 2027.** The Thailand plan is: 6 Jan home, 7 Jan airport (TLV), 23 Jan ordinary, 26 Jan airport (BKK).
 
 ## Known limits and judgement calls
@@ -40,7 +44,7 @@ A game, first tile in "משחקים", that gives the family **one challenge per 
 - The airport name comes from the flight's saved location/airport; with no location the card text says just "שדה התעופה".
 - The card sits under the first Today block; on a busy day it may be below the fold.
 - The history list also shows under the done screen, so the "N בוצעו" line can appear twice there.
-- Not yet covered live: "לא היום" screens, kind-of-place screen, two phones at once, midnight expiry.
+- Not yet covered live: kind-of-place screen, two phones at once, midnight expiry.
 
 ## Report back
 Per checklist number: pass / fail / not run, with a screenshot (crop the top bar; no family email addresses in any note) and the build id.
