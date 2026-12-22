@@ -1,6 +1,6 @@
 # Release 1.4 — summary for QA, round 2
 
-**Build to test:** `1.4-ea49ac7c` on **qa** (Settings › אודות shows it). **It is not on qa yet.** If the app shows `1.4-c15f1b55` after opening qa online once, closing it and reopening, wait for the deploy.
+**Build to test:** `1.4-ea49ac7c` on **qa** (Settings › אודות shows it). If the app shows an older build: open qa online once, close it, reopen.
 **Not promoted.** Production runs 1.3. Deadline for promotion: **2 January 2027**; if QA is not clean by then, the Thailand trip stays on 1.3.
 **Trips:** use "QA אתגר יומי", "QA אתגר יומי 2" or "טיול דמו · תאילנד" and restore their dates afterwards. Never use תאילנד 2027 or אתונה - יולי 2027.
 

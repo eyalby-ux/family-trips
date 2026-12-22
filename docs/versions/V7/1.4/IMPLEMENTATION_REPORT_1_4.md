@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
-**Status:** QA round 1 fixes built and tested on branch `claude/1-4-qa-round1-fixes`. **Not on qa yet, not pushed, not on Production.**
-**New build:** `1.4-ea49ac7c` (code commit `ea49ac7`), to be deployed to qa from that commit. Docs commits come after it, so build from `ea49ac7` to get this id. **qa still runs** `1.4-c15f1b55` (QA round 1).
+**Status:** QA round 1 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
+**New build:** `1.4-ea49ac7c` (code commit `ea49ac7`), qa deploy `6b2a6d60de1352c88ee54778`. Docs commits come after it, so build from `ea49ac7` to get this id. QA round 1 ran on `1.4-c15f1b55`.
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -69,7 +69,7 @@ Decided with the Product Owner: AI task with no place on the home day; airports 
 - The history list also appears under the done screen, so "N בוצעו מתוך M ימים" can show twice on that screen.
 - "Days so far" in "N בוצעו מתוך M ימים" counts the trip days up to today.
 
-## QA round 1 — development response (build `1.4-ea49ac7c`, commit `ea49ac7`, **not on qa yet**, not pushed)
+## QA round 1 — development response (build `1.4-ea49ac7c`, commit `ea49ac7`, on qa)
 
 QA ran on 21 December on `1.4-c15f1b55`. `QA_RESULTS_1_4_ROUND1_V1.md` was not on origin, so this answers the findings as written in the correction prompt of 22 December.
 
@@ -105,8 +105,8 @@ Longest text = the server's own limits: title 60 characters, task 360, place nam
 - **Not checked on a real phone.**
 
 ### Still open from the correction prompt
-This was built in a cloud session with no access to Firebase, the audit and quota records, or the qa site, so these were **not done**:
-1. **Deploy `1.4-ea49ac7c` to qa**, then `verify-site.mjs` (files identical, functions 401 when unsigned).
+This was built in a cloud session with no access to Firebase or the audit and quota records, so items 2 to 5 were **not done**:
+1. **Done:** `1.4-ea49ac7c` deployed to qa with `netlify deploy --alias qa --dir dist --no-build` (deploy `6b2a6d60de1352c88ee54778`). `verify-site.mjs` is not in the repo, so the same checks were made by hand: 12 of 12 served files identical to `dist`, the three functions answer 401 unsigned, Production still `1.3-0ffbe942`.
 2. **Live run on a QA trip** set so today is its home day: create with location refused, and the phone never asks.
 3. **Item 8** (no coordinates saved for the 21 December challenges). Code side only: the tests pin that the phone's location never reaches the returned challenge, the stored record or the audit entry. The live records were not read. Note for whoever reads them: a challenge does store the **found place's** coordinates, and for a plan-based one the rounded point of the plan item (`anchor`); neither is the phone's location.
 4. **Item 30** (one AI call per challenge, none for "לא היום"). Code side only: the tests pin one quota use per created challenge, and "לא היום" makes no server call. If the model's first answer is invalid the server asks it once more; that retry is not counted against the daily 10. The 21 December records were not read.

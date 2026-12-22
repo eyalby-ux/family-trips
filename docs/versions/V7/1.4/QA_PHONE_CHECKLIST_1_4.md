@@ -1,6 +1,6 @@
 # QA phone checklist — Release 1.4 (האתגר היומי)
 
-Build to test: **`1.4-ea49ac7c`** on https://qa--familytripz.netlify.app (see אודות). If אודות still shows `1.4-c15f1b55`, the round 1 fixes are not on qa yet: do not start round 2. Use a **QA trip in Israel whose dates include today**. Never use תאילנד 2027 or אתונה - יולי 2027. Each trip can create one challenge per day, so use a fresh day (or a fresh QA trip) for each numbered case below.
+Build to test: **`1.4-ea49ac7c`** on https://qa--familytripz.netlify.app (see אודות). If אודות still shows `1.4-c15f1b55`, open qa online once, close it and reopen. Use a **QA trip in Israel whose dates include today**. Never use תאילנד 2027 or אתונה - יולי 2027. Each trip can create one challenge per day, so use a fresh day (or a fresh QA trip) for each numbered case below.
 
 ## A. Today card
 1. Trip in progress, no challenge yet → under the first block of Today: a small card "האתגר היומי" with only two buttons, "יוצרים אתגר" and "לא היום". **No instructions or description on the card.**
