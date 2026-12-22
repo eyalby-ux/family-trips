@@ -29,6 +29,7 @@ let appLoaded = false;
 let currentUser = null;
 let shownUid = null;
 let signOutTimer = null;
+let wasSignedOut = false;
 // Another tab loading the app can report "no user" and then the same user about a second later (1.4 QA, finding 9).
 const SIGN_OUT_GRACE_MS = 3000;
 
@@ -206,10 +207,14 @@ async function start() {
     clearTimeout(signOutTimer);
     // A different account must never keep seeing the first one's trip: start over.
     if (user && shownUid && user.uid !== shownUid) { appRoot.innerHTML = ''; location.reload(); }
-    else if (user) renderSignedIn(user);
+    else if (user) {
+      // Firestore ended the trip's listeners in the "no user" moment; v5-app.js subscribes again (the same bridge as open-settings).
+      if (wasSignedOut) { wasSignedOut = false; dispatchEvent(new CustomEvent('familytrips:user-returned')); }
+      renderSignedIn(user);
+    }
     else if (!navigator.onLine && hasLocalTrip()) renderOfflineSession();
     // With the app on screen, wait before believing it. A real sign-out reloads, so no trip data or listener survives it.
-    else if (appLoaded) signOutTimer = setTimeout(() => { if (!auth.currentUser) location.reload(); }, SIGN_OUT_GRACE_MS);
+    else if (appLoaded) { wasSignedOut = true; signOutTimer = setTimeout(() => { if (!auth.currentUser) location.reload(); }, SIGN_OUT_GRACE_MS); }
     else renderLogin();
   });
 }

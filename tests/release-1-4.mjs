@@ -351,12 +351,12 @@ test('QA round 2, finding 11: neither create screen names a number of AI calls',
 });
 // main.js imports Firebase and CSS, so it is run here with its imports replaced by fakes.
 async function bootMain(){
-  const log={reload:0,login:0};let listener,timers=[];
+  const log={reload:0,login:0,returned:0};let listener,timers=[];
   const element=()=>({innerHTML:'',hidden:false,addEventListener(){}});
   const roots={'#auth-root':element(),'#account-bar':element(),'#app':element()};
   const auth={currentUser:null};
   const source=read('../src/main.js').replace(/^import[\s\S]*?;$/gm,'').replace("await import('./v5-app.js')","document.querySelector('#app').innerHTML='APP'").replace("await import('./cloud-store.js')","{getInvitation:async()=>({state:'active'})}");
-  const fakes={document:{querySelector:key=>roots[key]||null},window:{addEventListener(){}},navigator:{onLine:true},location:{reload:()=>{log.reload++}},localStorage:{getItem:()=>null},
+  const fakes={dispatchEvent:event=>{if(event.type==='familytrips:user-returned')log.returned++},document:{querySelector:key=>roots[key]||null},window:{addEventListener(){}},navigator:{onLine:true},location:{reload:()=>{log.reload++}},localStorage:{getItem:()=>null},
     setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout:id=>{timers[id-1]=null},auth,browserLocalPersistence:{},setPersistence:async()=>{},getRedirectResult:async()=>null,
     onAuthStateChanged:(a,fn)=>{listener=fn},appVersionLabel:()=>'x',largePalm:()=>'',console};
   new Function(...Object.keys(fakes),source)(...Object.values(fakes));
@@ -369,9 +369,40 @@ test('QA round 2, finding 9: "user, no user, same user" leaves the loaded app al
   const same=await bootMain();await same.user('a');assert.equal(same.app.innerHTML,'APP');
   await same.user(null);assert.equal(same.app.innerHTML,'APP');assert.equal(same.login(),false);
   await same.user('a');same.wait();assert.equal(same.app.innerHTML,'APP');assert.equal(same.log.reload,0);
+  assert.equal(same.log.returned,1,'the trip is subscribed again, once');await same.user('a');assert.equal(same.log.returned,1,'not on an ordinary repeat');
   const out=await bootMain();await out.user('a');await out.user(null);out.wait();assert.equal(out.log.reload,1,'still no user: start over, which ends on the sign-in screen');
   const other=await bootMain();await other.user('a');await other.user(null);await other.user('b');assert.equal(other.log.reload,1);assert.equal(other.app.innerHTML,'','the first account\'s trip is gone at once');
   const cold=await bootMain();await cold.user(null);assert.equal(cold.login(),true,'nothing loaded yet: the sign-in screen at once');
+});
+// The next tests run functions cut out of v5-app.js with fakes around them.
+const appFunction=name=>{const app=read('../src/v5-app.js'),start=app.search(new RegExp('^(async )?function '+name+'\\(','m'));assert(start>=0,name);
+  const line=app.slice(start,app.indexOf('\n',start));return line.endsWith('}')?line:app.slice(start,app.indexOf('\n}\n',start)+2)};
+test('QA round 3, finding 9: a listener error leaves an open form alone, and the returning user gets the same trip subscribed again',()=>{
+  const log={renders:0,notices:0,opened:[],closed:0};let fail;
+  const make=new Function('log','world',`let unsubscribeTrip=null,listeningTripId=null,bootResolved=false,bufferedRemoteState=null,state=world.state;
+    const currentUid=()=>world.uid,render=()=>{log.renders++},notify=()=>{log.notices++},cloudFailureMessage=()=>'',navigator={onLine:true},mergeRemoteState=()=>{};
+    const subscribeToTrip=(id,onUpdate,onError)=>{log.opened.push(id);world.fail=onError;return ()=>{log.closed++}};
+    ${appFunction('listenToTrip')}\n${appFunction('resubscribeTrip')}\nreturn {listenToTrip,resubscribeTrip}`);
+  const world={state:{modal:{source:'manual'}},uid:'a'},run=make(log,world);
+  run.resubscribeTrip();assert.deepEqual(log.opened,[],'nothing to replace');
+  run.listenToTrip('t1');world.fail({code:'permission-denied'});assert.equal(log.renders+log.notices,0,'form open');
+  world.state.modal=null;world.uid=null;world.fail({code:'permission-denied'});assert.equal(log.renders+log.notices,0,'no user for a moment');
+  world.uid='a';world.fail({code:'permission-denied'});assert.equal(log.notices,1,'a real refusal is still reported');
+  run.resubscribeTrip();assert.deepEqual(log.opened,['t1','t1']);assert.equal(log.closed,1);
+});
+test('QA round 3, finding 12: a save that finishes after another trip is open does not become that trip\'s baseline',async()=>{
+  const make=new Function('world',`let lastSyncedSnapshot=null,saveInFlight=Promise.resolve(),pendingSyncCount=0,myTrips=[];
+    const normalizeProposalLifecycle=()=>({}),clone=v=>JSON.parse(JSON.stringify(v)),ensureTripDocSynced=async()=>false,syncTripState=async(id,base,snapshot)=>snapshot,
+      render=()=>{},notify=()=>{},cloudFailureMessage=()=>'',currentUid=()=>'a',currentEmail=()=>'',listMyTrips=async()=>[];
+    let state;\n${appFunction('save')}\nreturn {save:trip=>{state={trip};save()},open:trip=>{state={trip}},done:()=>saveInFlight,baseline:()=>lastSyncedSnapshot?.trip.id||null}`);
+  const same=make({});same.save({id:'A'});await same.done();assert.equal(same.baseline(),'A');
+  const switched=make({});switched.save({id:'A'});switched.open({id:'B'});await switched.done();assert.equal(switched.baseline(),null,'B is new: everything in it must still be created');
+});
+test('QA round 3, finding 13: switching or starting a trip leaves the create screen behind',async()=>{
+  const make=new Function(`const dcUi={step:'where',error:'x',mediaError:'y',viewing:'z',busy:false};let unsubscribeTrip=null,lastSyncedSnapshot,bufferedRemoteState,state;
+    const route=()=>{},openTrip=()=>{},notify=()=>{},render=()=>{},ensureTrip=()=>{},clone=v=>v,EMPTY={};
+    ${appFunction('resetDailyScreen')}\n${appFunction('switchTrip')}\n${appFunction('startNewTripFlow')}\nreturn {dcUi,switchTrip,startNewTripFlow}`);
+  for(const go of [run=>run.switchTrip('B'),run=>run.startNewTripFlow()]){const run=make();await go(run);assert.deepEqual([run.dcUi.step,run.dcUi.error,run.dcUi.viewing],['','',''])}
 });
 //@@TESTS@@
 

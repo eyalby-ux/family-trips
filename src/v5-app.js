@@ -85,6 +85,7 @@ let bootResolved=false;
 // completes. See syncTripState (cloud-store.js) for why a diff, not a blind overwrite, matters.
 let lastSyncedSnapshot=null;
 let unsubscribeTrip=null;
+let listeningTripId=null; // the trip the listener above was opened for (state.trip still holds the previous one until its first snapshot)
 // 0.7.3 (DESIGN_V1.md §0.2/§2.3): holds at most one not-yet-applied remote snapshot while a form is
 // open, so render()'s own full-DOM replacement can't silently wipe unsaved input mid-edit -- see
 // mergeRemoteState()/openTrip()/render() below. Always null while no form-carrying modal is open.
@@ -177,7 +178,8 @@ function save(){
   // trigger a render() around when that occurs (e.g. right after reconnecting, with no other user
   // action in progress).
   saveInFlight=saveInFlight.then(()=>writeAttempt).then(async({createdNewTrip,committedSnapshot})=>{
-    lastSyncedSnapshot=committedSnapshot;
+    // 1.4 QA finding 12: only if that trip is still the open one; otherwise a new trip is compared with the old one and its records are never created.
+    if(state.trip?.id===tripId)lastSyncedSnapshot=committedSnapshot;
     // A brand-new Trip's own switcher entry doesn't exist anywhere until this point -- myTrips
     // is otherwise only refreshed at boot() and after migration, so without this a freshly
     // created second Trip would silently not appear in tripsSection()/tripsView() until the
@@ -267,6 +269,10 @@ function openTrip(tripId){
   lastSyncedSnapshot=null;
   bufferedRemoteState=null;
   localStorage.setItem(ACTIVE_TRIP_KEY,tripId);
+  listenToTrip(tripId);
+}
+function listenToTrip(tripId){
+  listeningTripId=tripId;
   unsubscribeTrip=subscribeToTrip(tripId,remoteState=>{
     // 0.7.3 (DESIGN_V1.md §0.2/§2.3): a live remote update must never silently destroy an open,
     // unsubmitted edit form -- render()'s own unconditional full-DOM replacement would otherwise
@@ -293,12 +299,19 @@ function openTrip(tripId){
     // exists (the initial empty shell, on a first-ever cold launch) with a visible, honest error
     // instead. Worse than working, never worse than a crash.
     bootResolved=true; // an error IS a real answer too -- must not leave the UI stuck loading
+    // 1.4 QA finding 9: never redraw an open form for this, and say nothing in the short "no user" moment another tab causes (the trip is subscribed again when the user returns).
+    if(state.modal||(error?.code==='permission-denied'&&!currentUid()))return;
     notify(cloudFailureMessage(error,'load',{online:navigator.onLine}),error?.code==='permission-denied'?9000:2600);
     render();
   });
 }
-function switchTrip(tripId){route('today');openTrip(tripId);notify('הטיול הוחלף')}
+// Same trip, same save baseline and same open form: only the listeners are replaced.
+function resubscribeTrip(){if(!unsubscribeTrip)return;unsubscribeTrip();listenToTrip(listeningTripId)}
+// The daily challenge's screen state belongs to the trip it was opened on (1.4 QA, finding 13).
+function resetDailyScreen(){Object.assign(dcUi,{step:'',error:'',mediaError:'',viewing:''})}
+function switchTrip(tripId){resetDailyScreen();route('today');openTrip(tripId);notify('הטיול הוחלף')}
 async function startNewTripFlow(){
+  resetDailyScreen();
   if(unsubscribeTrip){unsubscribeTrip();unsubscribeTrip=null}
   lastSyncedSnapshot=null;
   bufferedRemoteState=null;
@@ -4370,6 +4383,7 @@ addEventListener('resize',()=>{
 // Beta 0.8 Phase 1: bridge from main.js's own account-bar settings button (see its own comment) --
 // this module owns route()/state.view, main.js deliberately doesn't reach into either directly.
 addEventListener('familytrips:open-settings',()=>route('settings'));
+addEventListener('familytrips:user-returned',resubscribeTrip);
 // Phase 1.1: Today's leading card, "עכשיו"/relative-time labels and the 3h rules all depend on the
 // current time, which nothing else re-renders for -- refresh once a minute, only while Today is on
 // screen with no form open and the tab visible, so it never interrupts typing or another screen.
