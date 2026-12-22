@@ -1621,6 +1621,7 @@ async function openBingoCamera(facing='environment'){
   }
 }
 function startBingoCapture(){
+  cameraSink='';   // the challenge camera may have been left with Back or a cancelled picker: this photo is Bingo's (1.4 QA round 2, finding 7)
   if(navigator.mediaDevices?.getUserMedia)openBingoCamera();
   else{const input=document.querySelector('#bingo-file');input.value='';input.click()}
 }

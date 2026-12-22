@@ -302,6 +302,28 @@ test('QA round 2, finding 6: the home day has no day number in the history; the 
   assert.match(html,/יום 1 · [^<]*23 בדצמבר/);
   assert.match(html,/22 בדצמבר/);assert.doesNotMatch(html,/יום \d+ · [^<]*22 בדצמבר/);
 });
+test('QA round 2, finding 7: after the challenge camera is left with Back, or its picker is cancelled, the next Bingo photo goes to Bingo',async()=>{
+  const src=read('../src/v5-app.js'),cut=(from,to)=>{const a=src.indexOf(from),b=src.indexOf(to,a);assert.ok(a>=0&&b>a,from);return src.slice(a,b)};
+  const code=cut('function dcPhotoStart(){','async function dcPhotoChosen')+cut('let bingoCameraStream=null','async function bingoPhotoChosen');
+  const run=async({denied=false,leave})=>{
+    const saved=[],on={},inputs=[];
+    const video={videoWidth:640,videoHeight:480,play:async()=>{}};
+    const document={querySelector:id=>id==='#bingo-video'?video:id==='#bingo-camera-host'?{innerHTML:''}:{click(){inputs.push(id)}},createElement:()=>({getContext:()=>({drawImage(){}}),toBlob:done=>done('x')})};
+    const navigator={mediaDevices:{getUserMedia:async()=>{if(denied)throw new Error('denied');return {getTracks:()=>[]}}}};
+    const app=new Function('document','navigator','history','addEventListener','File','notify','render','dcUi','dcPhotoChosen','bingoStorePhoto',`let bingoPending=null,bingoViewing=null;${code};return {dcPhotoStart,startBingoCapture,shootBingoPhoto}`)(
+      document,navigator,{state:null,pushState(){},back(){}},(type,fn)=>{on[type]=fn},class{},()=>{},()=>{},{},async()=>saved.push('challenge'),async()=>saved.push('bingo'));
+    const settle=()=>new Promise(resolve=>setTimeout(resolve,5));
+    app.dcPhotoStart();await settle();
+    if(leave==='shoot'){await app.shootBingoPhoto();return saved}
+    if(leave==='back')on.popstate();
+    app.startBingoCapture();await settle();
+    if(denied)return inputs;
+    await app.shootBingoPhoto();return saved;
+  };
+  assert.deepEqual(await run({leave:'shoot'}),['challenge']);
+  assert.deepEqual(await run({leave:'back'}),['bingo']);
+  assert.deepEqual(await run({denied:true}),['#dc-photo-file','#bingo-file']);
+});
 //@@TESTS@@
 
 let failed=0;
