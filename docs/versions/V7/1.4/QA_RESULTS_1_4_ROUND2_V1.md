@@ -74,7 +74,7 @@ Browser pane at 390 × 844. "Simulated" means the browser reported it because th
 | 3 | PASS (simulated offline) | "יוצרים אתגר" disabled, "צריך חיבור לאינטרנט כדי ליצור את האתגר."; works again online |
 | 6 | PASS (simulated location) | Location asked once, only on create; a place 13 m away |
 | 8 | PASS | The test position is not in the trip data on the device (27 records of the trip), not in local storage and not in the two server records read. Only the public place is stored |
-| 10 | **FAIL, finding 10** | Walking directions open, wrong destination name |
+| 10 | PARTIAL, finding 10 | Walking directions open. Three places in one mall: wrong destination name. A standalone place: right name, on phone and desktop |
 | 11 | PASS (simulated location) | Point in the Negev, 0 places found: kind "פארק", Maps search link, no "נבדק ב-Google Maps" |
 | 14 | PASS (simulated camera) | Rear camera first, flip and back, photo saved, retake replaces it |
 | 15 | PARTIAL | A 5 s video from a file: preview, full screen, plays. Recording needs a phone |
@@ -90,6 +90,18 @@ Browser pane at 390 × 844. "Simulated" means the browser reported it because th
 | 30 | PASS | Each create lowered the counter by exactly 1. Server records read for an ordinary day and an airport day: one challenge each |
 | Finding 7 | PASS (simulated camera) | Worst case: challenge photo, Back from the camera, Bingo photo. Bingo cell found, challenge photo unchanged |
 
+### On real phones (reported by the Product Owner, 22 December; phone models not given)
+
+| Steps | Covers | Result |
+|---|---|---|
+| A. Home day, location refused | 27 | PASS |
+| B. Ordinary day: location, directions, camera, flip, retake, Back then Bingo, video, waiting upload, full screen | 6, 10, 14, 15, 17, 18, 21, finding 7 | PASS. Google Maps showed the challenge's own place |
+| C. Two phones, two accounts, create at the same moment | 23 | PASS |
+| D. Departure airport on LY087 and LY084 in the Thailand trip (looked at only) | 28, 29 label | PASS. Airport names not given |
+
+QA checked the saved data afterwards: A has its home challenge, B has a saved video that is no longer waiting, C has one challenge. B's challenge was not yet marked "ביצענו!"; that step passed in the browser (19).
+28 and 29 were not repeated on a phone with location refused. They passed in the browser and use the same "no location" code as 27.
+
 **New findings 9, 10 and 11:** steps, causes and evidence are in `QA_SUMMARY_FOR_DEVELOPMENT_1_4_ROUND2.md`.
 
 **Test data:** new trips "QA שני מכשירים", "QA סוג מקום", "QA יום טיסה", "QA מכסה" and "QA אופליין", with test media only. 6 AI calls.
@@ -100,10 +112,9 @@ Browser pane at 390 × 844. "Simulated" means the browser reported it because th
 - Service worker does not register in this pane (known limit from the implementation report). Offline behaviour needs a phone.
 
 ## Not run
-- **Real phone:** 6, 10, 14, 15, 17, 18, 23 (two accounts), 27–29 with location refused.
+- **Real phone:** finding 10 for a place in a mall.
 - **Real midnight:** 24.
 - **Real limit:** 26.
-- **Thailand flights:** the airport label, by the owner. QA does not open that trip.
 
 **24 is set up (22 Dec, about 21:50, build `1.4-acc2ab91`).** New trip "QA חצות 22.12" (20–30 Dec): challenge "ציור משפחתי בסנטר" accepted and not finished. After midnight it must be gone from Today and "יוצרים אתגר" must be back. It used one more daily AI call (4 in total this session).
 The trips prepared earlier for this check, and five other QA trips, were deleted by the owner (confirmed 22 Dec); not a bug.
