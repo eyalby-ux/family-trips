@@ -324,6 +324,14 @@ test('QA round 2, finding 7: after the challenge camera is left with Back, or it
   assert.deepEqual(await run({leave:'back'}),['bingo']);
   assert.deepEqual(await run({denied:true}),['#dc-photo-file','#bingo-file']);
 });
+test('PO decision, 22 December: no daylight condition: not in the prompt, the safety line or the "ליד איפה?" note; the adult and the other rules stay',async()=>{
+  const view=await import('../src/daily-challenge-view.js'),server=read('../netlify/functions/_shared/daily-challenge.mjs');
+  assert.equal(BASE_SAFETY,'עם מבוגר, ובלי להתרחק מהקבוצה.');
+  assert.match(server,/Safety rules, always: with an adult; walking distance; no water, roads/);assert.match(server,/do not mention the time of day or daylight/);
+  const where=view.dailyPage({esc:String,tabler:()=>'',top:()=>'',game:{},trip:{startDate:'2026-12-20',endDate:'2026-12-30'},todayKey:'2026-12-22',ui:{step:'where'},venue:{venue:''},online:true,planList:[],mediaUrls:new Map(),daily:{days:{}}});
+  assert.match(where,/<span>עם מבוגר, בלי מים, כבישים/);
+  for(const text of [where,server])assert.doesNotMatch(text,/באור יום|בשעות היום/);
+});
 //@@TESTS@@
 
 let failed=0;

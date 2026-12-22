@@ -62,6 +62,7 @@
 8. **Today can suggest the Daily Challenge twice (suggested: Low).** On a new trip with nothing planned today, "הצעת משחק ליום פנוי" suggests "האתגר היומי" right above the challenge's own card (seen on "QA טלפון ב בית 22.12").
 
 **Question for the owner (not a bug):** an ordinary challenge created at 20:44 tells the family to go "באור יום" and "בשעות היום", and there is no second challenge that day. Is that acceptable in the evening?
+**Decided (22 Dec): no daylight condition at all.** Removed from the AI prompt, the safety line ("עם מבוגר, ובלי להתרחק מהקבוצה.") and the note on "ליד איפה?"; the prompt now also tells the AI not to mention the time of day. In code, not on qa yet. Challenges created before the change keep their saved text.
 
 ## Automated checks (branch `claude/1-4-qa-round1-fixes`)
 - All 73 test files in `npm test`, all `node --check` files and `vite build`: pass.
