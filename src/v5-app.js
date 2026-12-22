@@ -12,7 +12,7 @@ import {STORY_ID,wordsCount,abandonSession,addWordsToPool,clampWordsPerTurn,conf
 import {storyScreen} from './story-view.js';
 import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,hasPool as imHasPool,hideAndPass,inProgress as imInProgress,newGame as newImposterGame,nextTurn,normalizeImposterData,poolExhausted,revealNow,setCaught,setPool as setImposterPool} from './imposter.js';
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
-import {DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,pickPlanPoint as dcPickPlan,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
+import {DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,challengeRequest as dcChallengeRequest,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,locationMessage as dcLocationMessage,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
   from './daily-challenge.js';
 import {dailyPage,todayCardHtml as dcTodayCardHtml} from './daily-challenge-view.js';
 import {generateDailyChallenge} from './game-content-client.js';
@@ -1318,7 +1318,7 @@ function dcRowText(){
   return [todayText||'משימה משפחתית אחת ביום',count>(entry?.status==='done'?1:0)?`${count} בוצעו`:''].filter(Boolean).join(' · ');
 }
 function dailyView(game){
-  return dailyPage({esc,tabler,top:(title,action)=>backRow('games','','',`${tabler('compass')} ${esc(title)}`,action),game,daily:dcDaily(),trip:state.trip,todayKey:today(),ui:dcUi,venue:dcVenue(),online:navigator.onLine,planList:dcPlanPoints(state.items,today()),mediaUrls:dcMediaUrls});
+  return dailyPage({esc,tabler,top:(title,action,chip='')=>backRow('games','',chip,`${tabler('compass')} ${esc(title)}`,action),game,daily:dcDaily(),trip:state.trip,todayKey:today(),ui:dcUi,venue:dcVenue(),online:navigator.onLine,planList:dcPlanPoints(state.items,today()),mediaUrls:dcMediaUrls});
 }
 const dcVenue=()=>dcChallengeDay({trip:state.trip,items:state.items,todayKey:today()});
 const dcLocate=()=>new Promise((resolve,reject)=>{
@@ -1329,18 +1329,15 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function dcCreate(){
   if(dcUi.busy)return;
   if(!navigator.onLine){dcUi.error='צריך חיבור לאינטרנט כדי ליצור את האתגר.';render();return}
-  const points=dcPlanPoints(state.items,today()),venue=dcVenue(),where=venue.venue?'venue':dcUi.where==='here'||!points.length?'here':'plan';
-  let plan=null,here=null;dcUi.error='';
-  if(where==='plan'){const point=dcPickPlan(points);plan={name:point.name,address:point.address}}
-  else{
-    try{here=await dcLocate()}
-    catch(error){dcUi.error=error.code===1?'לא קיבלנו גישה למיקום. אפשר לחפש לפי התכנית של היום.':'לא הצלחנו לקבוע מיקום. נסו שוב, או חפשו לפי התכנית של היום.';render();return}
-  }
+  const points=dcPlanPoints(state.items,today());
+  let here=null,request=null;dcUi.error='';
+  try{({here,...request}=await dcChallengeRequest({day:dcVenue(),where:dcUi.where,points,locate:dcLocate}))}   // the phone is asked for its location only for "לידנו עכשיו"; never on a home or airport day
+  catch(error){dcUi.error=dcLocationMessage(error.code,points.length>0);render();return}
   dcUi.step='creating';dcUi.busy=true;render();
   try{
     let result=null;
     for(let attempt=0;attempt<4&&!result;attempt+=1){
-      try{result=await generateDailyChallenge({trip:state.trip,day:today(),pointType:where,venue:venue.venue,airport:venue.airport,plan,here,offered:dcOffered(dcDaily())})}
+      try{result=await generateDailyChallenge({trip:state.trip,day:today(),...request,here,offered:dcOffered(dcDaily())})}
       catch(error){if(error.code==='challenge_in_progress'&&attempt<3){await sleep(3000);continue}throw error}
     }
     here=null;

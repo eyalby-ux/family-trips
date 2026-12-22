@@ -38,15 +38,20 @@ function creatingHtml({top}){
 }
 
 // ---- frame 3: the offer ----
+// The offer and the challenge page fit one phone screen (1.4 QA round 1, finding 2): `dc-fit` is the compact layout, the kind chip sits on the title row, the place is one block of text, and the safety line and the
+// main buttons are in `dc-bar`, which stays above the bottom navigation: a very long task can scroll under it, the safety line and the buttons cannot. The task and the safety line are never shortened.
 function placeBlock(entry,{esc,tabler}){
-  if(entry.venue)return `<div class="dc-place"><span class="dc-pin">${tabler('pin')}</span><span><b>${esc(placeLabel(entry))}</b></span></div>`;
-  if(entry.place)return `<div class="dc-place"><span class="dc-pin">${tabler('pin')}</span><span><b>${esc(entry.place.name)}</b><small>${esc(distanceText(entry.place))}</small></span></div><p class="dc-verified">${tabler('check')} המקום נבדק ב-Google Maps</p>`;
-  return `<div class="dc-place"><span class="dc-pin">${tabler('pin')}</span><span><b>${esc(entry.placeKind)}</b><small>סוג מקום · הכפתור "איך מגיעים" פותח חיפוש ב-Google Maps</small></span></div>`;
+  const line=(name,detail)=>`<p class="dc-where"><span class="dc-pin">${tabler('pin')}</span><span><b>${esc(name)}</b>${detail?` <small>${detail}</small>`:''}</span></p>`;
+  if(entry.venue)return line(placeLabel(entry),'');
+  if(entry.place)return line(entry.place.name,`${esc(distanceText(entry.place))} · <span class="dc-verified">${tabler('check')} המקום נבדק ב-Google Maps</span>`);
+  return line(entry.placeKind,'סוג מקום · הכפתור "איך מגיעים" פותח חיפוש ב-Google Maps');
 }
 function chipHtml(entry,c){return `<span class="dc-chip">${c.tabler(KIND_CHIP_ICON[entry.kind]||'compass')} ${KIND_LABEL[entry.kind]||''}</span>`}
+const isLongTask=entry=>String(entry.task||'').length>120;
+const fitClass=entry=>`card dc-page dc-fit${isLongTask(entry)?' dc-long':''}`;
 function offerHtml(entry,c){
   const {esc,top}=c;
-  return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<p class="dc-lead">האתגר של היום מוכן</p>${chipHtml(entry,c)}<h2 class="dc-h">${esc(entry.title)}</h2><p class="dc-task">${esc(entry.task)}</p>${placeBlock(entry,c)}<p class="dc-safety">${esc(entry.safety)}</p><p class="muted small">מה צריך: טלפון למצלמה, ומבוגר איתכם.</p><button class="btn game-primary st-go" type="button" data-action="dc-accept">מקבלים את האתגר</button><button class="btn ghost" type="button" data-action="dc-skip">לא היום</button><p class="dc-foot">אתגר אחד ביום: בלי אתגר היום, מחר מחכה לכם אתגר חדש.</p></section>`;
+  return `<section class="${fitClass(entry)}">${top(DAILY_TITLE,'dc-back',chipHtml(entry,c))}<p class="dc-lead dc-extra">האתגר של היום מוכן</p><h2 class="dc-h">${esc(entry.title)}</h2><p class="dc-task">${esc(entry.task)}</p>${placeBlock(entry,c)}<p class="muted small dc-extra">מה צריך: טלפון למצלמה, ומבוגר איתכם.</p><div class="dc-bar"><p class="dc-safety">${esc(entry.safety)}</p><div class="dc-row2 dc-card-actions"><button class="btn game-primary st-go" type="button" data-action="dc-accept">מקבלים את האתגר</button><button class="btn ghost" type="button" data-action="dc-skip">לא היום</button></div></div><p class="dc-foot dc-extra">אתגר אחד ביום: בלי אתגר היום, מחר מחכה לכם אתגר חדש.</p></section>`;
 }
 
 // ---- frame 4: the challenge page ----
@@ -58,15 +63,21 @@ function mediaPreview(entry,c){
     :`<span class="dc-media-box" data-media-path="${c.esc(media.path)}" data-media-type="photo">${url?`<img src="${url}" alt="התמונה של האתגר">`:''}</span>`;
   return `<div class="dc-media">${inner}${media.pending?`<small class="dc-pending">${mediaStateText(media)}</small>`:''}</div>`;
 }
+// the same photo or video as a small button on the challenge page; a tap opens it full screen (the viewer of the history list)
+function mediaThumb(entry,c){
+  const media=entry.media;if(!media)return '';
+  const url=c.mediaUrls.get(media.path),video=media.type==='video';
+  return `<button class="dc-mini" type="button" data-action="dc-view" data-date="${c.esc(entry.date)}" aria-label="${video?'צפייה בסרטון':'צפייה בתמונה'} במסך מלא"><span class="dc-mini-box" data-media-path="${c.esc(media.path)}" data-media-type="${media.type}">${url?(video?`<video src="${url}" playsinline muted preload="metadata"></video><i class="dc-play" aria-hidden="true">${c.tabler('camera')}</i>`:`<img src="${url}" alt="">`):''}</span><span class="dc-mini-text"><b>${video?'הסרטון נשמר':'התמונה נשמרה'}</b><small>${media.pending?`<span class="dc-pending">${mediaStateText(media)}</span> · `:''}לחיצה פותחת במסך מלא</small></span></button>`;
+}
 function acceptedHtml(entry,c){
   const {esc,tabler,top,ui}=c;
   const hasMedia=Boolean(entry.media);
   const how=entry.venue?esc(placeLabel(entry)):entry.place?`${esc(entry.place.name)} · ${esc(distanceText(entry.place))}`:`${esc(entry.placeKind)} · חיפוש ב-Google Maps`;
-  return `<section class="card dc-page">${top(DAILY_TITLE,'dc-back')}<h2 class="dc-h">${esc(entry.title)}</h2><p class="muted small">האתגר של היום${entry.acceptedAt?` · קיבלתם אותו ב-${timeLabel(entry.acceptedAt)}`:''}</p>
-<ol class="dc-steps"><li><b>${entry.venue?'איפה':'מגיעים למקום'}</b><p class="muted">${how}</p>${entry.venue?'':`<a class="btn ghost dc-maps" href="${esc(directionsUrl(entry))}" target="_blank" rel="noopener noreferrer">${tabler('pin')} איך מגיעים (Google Maps${entry.place?', הליכה':''})</a>`}</li>
-<li><b>המשימה</b><p class="dc-task">${esc(entry.task)}</p><p class="dc-safety">${esc(entry.safety)}</p></li>
-<li><b>מצלמים ומסיימים</b>${mediaPreview(entry,c)}<div class="dc-capture"><button class="btn ghost" type="button" data-action="dc-photo"${ui.busy?' disabled':''}>${tabler('camera')} ${hasMedia&&entry.media.type==='photo'?'צילום מחדש':'צילום תמונה'}</button><button class="btn ghost" type="button" data-action="dc-video"${ui.busy?' disabled':''}>${tabler('camera')} ${hasMedia&&entry.media.type==='video'?'צילום מחדש':'צילום וידאו'}</button></div>${ui.mediaError?`<p class="dc-error" role="alert">${esc(ui.mediaError)}</p>`:''}</li></ol>
-<button class="btn game-primary st-go" type="button" data-action="dc-done"${canFinish(entry)?'':' disabled'}>ביצענו!</button>${canFinish(entry)?'':'<p class="dc-foot">"ביצענו!" נפתח אחרי שמוסיפים תמונה או וידאו</p>'}<input type="file" id="dc-video-file" accept="video/*" capture="environment" hidden><input type="file" id="dc-photo-file" accept="image/*" capture="environment" hidden></section>`;
+  return `<section class="${fitClass(entry)}">${top(DAILY_TITLE,'dc-back',chipHtml(entry,c))}<h2 class="dc-h">${esc(entry.title)}</h2><p class="muted small dc-extra">האתגר של היום${entry.acceptedAt?` · קיבלתם אותו ב-${timeLabel(entry.acceptedAt)}`:''}</p>
+<ol class="dc-steps">${entry.venue?`<li><b>איפה: ${how}</b></li>`:`<li><div class="dc-go"><b>מגיעים למקום</b><a class="btn ghost dc-maps" href="${esc(directionsUrl(entry))}" target="_blank" rel="noopener noreferrer" aria-label="איך מגיעים (Google Maps${entry.place?', הליכה':''})">${tabler('pin')} איך מגיעים</a></div><p class="dc-how">${how}</p></li>`}
+<li><b>המשימה</b><p class="dc-task">${esc(entry.task)}</p></li>
+<li class="dc-last${hasMedia||ui.mediaError?'':' dc-empty'}"><b>מצלמים ומסיימים</b>${hasMedia?mediaThumb(entry,c):'<p class="dc-hint">"ביצענו!" נפתח אחרי שמוסיפים תמונה או וידאו</p>'}${ui.mediaError?`<p class="dc-error" role="alert">${esc(ui.mediaError)}</p>`:''}</li></ol>
+<div class="dc-bar"><p class="dc-safety">${esc(entry.safety)}</p><div class="dc-capture"><button class="btn ghost" type="button" data-action="dc-photo"${ui.busy?' disabled':''}>${tabler('camera')} ${hasMedia&&entry.media.type==='photo'?'צילום מחדש':'צילום תמונה'}</button><button class="btn ghost" type="button" data-action="dc-video"${ui.busy?' disabled':''}>${tabler('camera')} ${hasMedia&&entry.media.type==='video'?'צילום מחדש':'צילום וידאו'}</button></div><button class="btn game-primary st-go" type="button" data-action="dc-done"${canFinish(entry)?'':' disabled'}>ביצענו!</button></div><input type="file" id="dc-video-file" accept="video/*" capture="environment" hidden><input type="file" id="dc-photo-file" accept="image/*" capture="environment" hidden></section>`;
 }
 
 // ---- frame 5: done ----

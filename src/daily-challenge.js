@@ -155,6 +155,18 @@ export function planPoints(items,todayKey){
   return out;
 }
 export const pickPlanPoint=(points,random=Math.random)=>points.length?points[Math.min(points.length-1,Math.floor(random()*points.length))]:null;
+// What one create request carries. `locate` (the phone's permission prompt) is called ONLY for "לידנו עכשיו" on an ordinary day: a home or airport day needs no point at all, so it never asks and sends neither `here` nor `plan`
+// (1.4 QA round 1, finding 1). `day` is challengeDay()'s answer. A location failure is thrown as it came; locationMessage() turns it into the text on screen.
+export async function challengeRequest({day,where,points,locate,random=Math.random}){
+  if(day?.venue)return {pointType:'venue',venue:day.venue,airport:day.airport||'',plan:null,here:null};
+  if(where!=='here'&&points.length){const point=pickPlanPoint(points,random);return {pointType:'plan',venue:'',airport:'',plan:{name:point.name,address:point.address},here:null}}
+  return {pointType:'here',venue:'',airport:'',plan:null,here:await locate()};
+}
+// The way out it offers must be open: today's plan is suggested only when the plan has a place (1.4 QA round 1, finding 4). code 1 = the permission was refused.
+export function locationMessage(code,hasPlan){
+  if(code===1)return hasPlan?'לא קיבלנו גישה למיקום. אפשר לחפש לפי התכנית של היום.':'לא קיבלנו גישה למיקום. אפשר לאפשר מיקום בהגדרות הטלפון ולנסות שוב.';
+  return hasPlan?'לא הצלחנו לקבוע מיקום. נסו שוב, או חפשו לפי התכנית של היום.':'לא הצלחנו לקבוע מיקום. בדקו שהמיקום מופעל בטלפון ונסו שוב.';
+}
 
 // ---- Google Maps links (the family taps; nothing is fetched from Google here) ----
 export function directionsUrl(entry){

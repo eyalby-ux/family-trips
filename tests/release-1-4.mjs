@@ -241,6 +241,59 @@ test('home and airport days: the day type, the card outside the trip, no change 
   assert.equal(offer.days['2027-01-06'].venue,'home');assert.equal(dc.placeLabel(offer.days['2027-01-06']),'בבית');
   assert.equal(dc.placeLabel({venue:'airport',venueName:'TLV'}),'שדה התעופה · TLV');
 });
+// ---------- 1.4 QA round 1 ----------
+test('QA round 1, finding 1: a home or airport day never asks for the location, sends no here and no plan, and the server creates the challenge',async()=>{
+  const locate=()=>{throw new Error('geolocation must not be called')};
+  const trip={startDate:'2026-12-21',endDate:'2026-12-28'},flight=(startAt,location)=>({type:'flight',startAt,location});
+  const days={home:[{...trip,startDate:'2026-12-22'},[]],airport_out:[trip,[flight('2026-12-21T22:00','TLV → BKK'),flight('2026-12-28T10:00','BKK → TLV')]],airport_back:[{startDate:'2026-12-14',endDate:'2026-12-21'},[flight('2026-12-14T22:00','TLV → BKK'),flight('2026-12-21T10:00','BKK → TLV')]]};
+  for(const [venue,[on,items]] of Object.entries(days)){
+    const day=dc.challengeDay({trip:on,items,todayKey:DAY});assert.equal(day.venue,venue);
+    for(const where of ['here','plan'])for(const points of [[],[{name:'מלון',address:'דיזנגוף 99'}]]){
+      const request=await dc.challengeRequest({day,where,points,locate});
+      assert.deepEqual(request,{pointType:'venue',venue,airport:venue==='home'?'':venue==='airport_out'?'TLV':'BKK',plan:null,here:null});
+      const h=harness({model:()=>null,store:memoryStore()});
+      const r=await h.run({pointType:request.pointType,venue:request.venue,airport:request.airport,plan:undefined,here:undefined});
+      assert.equal(r.challenge.venue,venue==='home'?'home':'airport');assert.equal(h.log.search+h.log.geocode,0,'no Google call');
+    }
+  }
+});
+test('QA round 1, finding 1: an ordinary day asks for the location only for "לידנו עכשיו" (or with no plan item); a refusal is passed on',async()=>{
+  let asked=0;const here={lat:1,lng:2},locate=async()=>{asked+=1;return here},points=[{name:'מלון',address:'דיזנגוף 99'}],day={venue:'',airport:''};
+  assert.deepEqual(await dc.challengeRequest({day,where:'plan',points,locate}),{pointType:'plan',venue:'',airport:'',plan:points[0],here:null});assert.equal(asked,0);
+  assert.deepEqual(await dc.challengeRequest({day,where:'here',points,locate}),{pointType:'here',venue:'',airport:'',plan:null,here});assert.equal(asked,1);
+  assert.equal((await dc.challengeRequest({day,where:'plan',points:[],locate})).pointType,'here');assert.equal(asked,2);
+  await assert.rejects(dc.challengeRequest({day,where:'here',points,locate:async()=>{throw Object.assign(new Error('no'),{code:1})}}),error=>error.code===1);
+  const app=read('../src/v5-app.js'),create=app.slice(app.indexOf('async function dcCreate()'),app.indexOf('function dcPhotoStart()'));
+  assert(create.includes('dcChallengeRequest({day:dcVenue()')&&!create.includes('dcLocate(')&&!create.includes('geolocation'),'the create flow decides through challengeRequest only');
+});
+test('QA round 1, finding 4: the location message suggests the plan only when the plan has a place',()=>{
+  for(const code of [1,2,3]){assert.match(dc.locationMessage(code,true),/לפי התכנית של היום/);assert.doesNotMatch(dc.locationMessage(code,false),/תכנית/)}
+  assert.equal(dc.locationMessage(1,false),'לא קיבלנו גישה למיקום. אפשר לאפשר מיקום בהגדרות הטלפון ולנסות שוב.');
+  assert.match(dc.locationMessage(2,false),/^לא הצלחנו לקבוע מיקום\./);
+});
+test('QA round 1, finding 2: the offer and the challenge page use the one-screen layout; the full task, the safety line and the buttons are always there',async()=>{
+  const view=await import('../src/daily-challenge-view.js'),task='מצאו יחד '.repeat(60).slice(0,359)+'ף',safety='נשארים יחד עם מבוגר, בתוך הטרמינל.';
+  const base={id:'dc-2027-01-07',date:'2027-01-07',kind:'find',title:'ציד צבעים',task,safety,placeKind:'',mapsQuery:''};
+  const c=entry=>({esc:value=>String(value),tabler:()=>'',top:(title,action,chip='')=>`[${chip}]`,daily:{days:{[entry.date]:entry}},trip:{startDate:'2027-01-07',endDate:'2027-01-28'},todayKey:entry.date,ui:{step:''},online:true,planList:[],mediaUrls:new Map()});
+  for(const status of ['offered','accepted'])for(const where of [{venue:'home'},{venue:'airport',venueName:'TLV'},{venue:'',place:{id:'p',name:'פארק',lat:1,lng:2,distanceM:640,walkMin:10}},{venue:'',placeKind:'מאפייה',mapsQuery:'מאפייה'}]){
+    const html=view.dailyPage(c({...base,...where,status})),bar=html.slice(html.indexOf('class="dc-bar"'));
+    assert(html.includes('dc-fit dc-long')&&html.includes(`<p class="dc-task">${task}</p>`),'the full task');
+    assert(bar.includes(`<p class="dc-safety">${safety}</p>`)&&bar.includes(status==='offered'?'data-action="dc-accept"':'data-action="dc-done"'),'the safety line and the main button are in the fixed bar');
+    assert.equal(html.includes('google.com/maps'),status==='accepted'&&!where.venue,'directions only where there is a place');
+  }
+  const photo=view.dailyPage(c({...base,venue:'home',status:'accepted',task:'משימה קצרה',media:{type:'photo',path:'x',pending:true}}));
+  assert(!photo.includes('dc-long')&&photo.includes('data-action="dc-view"')&&photo.includes('ממתין להעלאה'),'the photo is a small button that opens it full screen');
+  const css=read('../src/release-1-1.css');
+  assert.match(css,/\.dc-bar\{position:sticky;bottom:calc\(87px \+ env\(safe-area-inset-bottom\)\)/);
+});
+test('QA round 1, findings 3 and 5: Thailand is home on 6 January and airport on 7 and 26 January; before the trip the done line has no "מתוך"',()=>{
+  const trip={startDate:'2027-01-07',endDate:'2027-01-26'},items=[{type:'flight',title:'LY087',location:'TLV → BKK',startAt:'2027-01-07T22:20'},{type:'flight',title:'LY084',location:'BKK → TLV',startAt:'2027-01-26T16:30'}];
+  const on=todayKey=>dc.challengeDay({trip,items,todayKey});
+  assert.equal(on('2027-01-05').venue,'');assert.deepEqual(on('2027-01-06'),{venue:'home',airport:''});assert.deepEqual(on('2027-01-07'),{venue:'airport_out',airport:'TLV'});assert.deepEqual(on('2027-01-26'),{venue:'airport_back',airport:'BKK'});
+  const daily={days:{'2027-01-06':{date:'2027-01-06',status:'done',title:'א'}}};
+  assert.equal(dc.summaryLine(daily,trip,'2027-01-06'),'אתגר אחד בוצע');
+  assert.equal(dc.summaryLine(daily,trip,'2027-01-07'),'אתגר אחד בוצע מתוך 1 ימים');
+});
 //@@TESTS@@
 
 let failed=0;

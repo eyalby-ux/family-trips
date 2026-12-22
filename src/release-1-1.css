@@ -130,7 +130,6 @@
 .dc-error{margin:0;padding:10px 12px;border-radius:12px;background:#FBE9E5;color:#8A2D17;font-size:15px;line-height:1.5}
 .dc-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--teal-soft);font-size:14px;font-weight:600}
 .dc-task{margin:0;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
-.dc-place{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px}.dc-place span:last-child{display:flex;flex-direction:column;min-width:0;gap:2px}.dc-place small{font-size:14px;color:#3D4F49}
 .dc-pin{flex:0 0 auto}
 .dc-verified{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;color:#2F6B4F}
 .dc-safety{margin:0;font-size:14px;line-height:1.5;color:#5F5853}
@@ -157,3 +156,43 @@
 
 /* 1.4: the Today card is only the title and two buttons, side by side */
 .dc-row2{flex-direction:row}.dc-row2 .game-primary{flex:1}.dc-row2 .ghost{flex:0 0 auto}
+
+/* 1.4 QA round 1, finding 2: the offer and the challenge page fit one phone screen. Sizes stay readable (task 16-17px, safety 14px, buttons 44px and up); a small phone drops the lines marked dc-extra, never the task or the safety line. */
+main:has(.dc-fit){padding:8px 12px 0}
+.shell:has(.dc-fit){min-height:0;padding-bottom:calc(87px + env(safe-area-inset-bottom))}   /* the bottom bar's own height plus the phone's inset; the shell is a full screen high under the account bar, which alone made every page scroll by the bar's height */
+.dc-fit{gap:8px;padding:12px 14px;margin-bottom:10px}
+.dc-fit .detail-top.with-title{margin:-6px 0 -4px}
+.dc-fit .detail-top.with-title .detail-title{font-size:21px}.dc-fit .detail-title .ti{width:22px;height:22px}
+.dc-fit .dc-chip{flex:0 0 auto;align-self:center;padding:2px 10px}
+.dc-fit>.muted{margin:0}
+.dc-fit .dc-lead{font-size:15px;font-weight:600;color:#3D4F49}
+.dc-fit .dc-h{margin:0;font-size:21px;line-height:1.25}
+.dc-fit .dc-task{font-size:17px;line-height:1.5}
+.dc-fit .dc-safety{line-height:1.4}
+.dc-where{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:16px;line-height:1.4}.dc-where>span:last-child{min-width:0;overflow-wrap:anywhere}.dc-where small{font-size:14px;color:#3D4F49}
+.dc-where .dc-verified{display:inline}.dc-where .dc-verified .ti{width:15px;height:15px;vertical-align:-2px}
+.dc-fit .dc-steps{gap:8px}
+.dc-fit .dc-steps>li{padding-inline-start:0;gap:4px}
+.dc-fit .dc-steps>li>b,.dc-fit .dc-go{padding-inline-start:30px;min-height:24px}
+.dc-fit .dc-steps>li::before{width:23px;height:23px;font-size:14px}
+.dc-go{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.dc-go .dc-maps{flex:0 0 auto;padding:0 10px;font-size:15px}
+.dc-how{font-size:15px;line-height:1.4;color:#3D4F49;overflow-wrap:anywhere}
+.dc-hint{font-size:14px;line-height:1.4;color:#5F5853}
+/* the safety line and the main buttons: above the bottom navigation (87px plus the phone's inset) while a long page is scrolled */
+.dc-bar{position:sticky;bottom:calc(87px + env(safe-area-inset-bottom));z-index:2;display:flex;flex-direction:column;gap:8px;margin:0 -14px -12px;padding:6px 14px 12px;border-radius:0 0 16px 16px;background:var(--surface);box-shadow:0 -8px 8px -2px var(--surface)}
+.dc-fit .dc-capture{flex-wrap:nowrap}.dc-fit .dc-capture .btn{flex:1 1 0;min-width:0;padding:0 8px}
+.dc-mini{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:start}
+.dc-mini-box{position:relative;flex:0 0 72px;height:54px;border-radius:9px;overflow:hidden;background:#D6E6E0;display:flex;align-items:center;justify-content:center}.dc-mini-box img,.dc-mini-box video{width:100%;height:100%;object-fit:cover}.dc-mini-box .dc-play{position:absolute}
+.dc-mini-text{display:flex;flex-direction:column;min-width:0;line-height:1.35}.dc-mini-text small{font-size:14px;color:#3D4F49}
+.dc-fit.dc-long .dc-task{font-size:16px;line-height:1.4}
+.dc-fit.dc-long{gap:6px;padding-top:8px;margin-bottom:0}.dc-fit.dc-long .dc-h{font-size:19px}.dc-fit.dc-long .st-go{min-height:46px}
+.dc-fit.dc-long .dc-extra,.dc-fit.dc-long .dc-empty,.dc-fit.dc-long .dc-last>b,.dc-fit.dc-long .dc-last::before{display:none}   /* a long task: the third step keeps only the photo (or an error); its buttons are in the bar */
+@media(max-height:740px){
+  .dc-fit{gap:6px;padding:8px 12px 10px;margin-bottom:4px}
+  .dc-fit .dc-extra{display:none}
+  .dc-fit .dc-h{font-size:19px}
+  .dc-fit .dc-task{font-size:16px;line-height:1.4}
+  .dc-fit .dc-steps{gap:6px}.dc-fit .dc-steps>li{gap:2px}
+  .dc-bar{gap:6px;margin:0 -12px -10px;padding:4px 12px 10px}
+  .dc-fit .st-go{min-height:46px}
+}
