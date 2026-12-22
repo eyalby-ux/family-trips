@@ -1,7 +1,7 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
-**Status:** built, tested, deployed to **qa** only. Not pushed. Not on Production.
-**qa build:** `1.4-c15f1b55` (code commit `41d5a76`; the home/airport days below came after the first build `1.4-c15f1b55`). Docs commits come after it, so they do not change the build id.
+**Status:** QA round 1 fixes built and tested on branch `claude/1-4-qa-round1-fixes`. **Not on qa yet, not pushed, not on Production.**
+**New build:** `1.4-ea49ac7c` (code commit `ea49ac7`), to be deployed to qa from that commit. Docs commits come after it, so build from `ea49ac7` to get this id. **qa still runs** `1.4-c15f1b55` (QA round 1).
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
 
@@ -13,6 +13,7 @@
 | `ae2870c` | Client: model, Today card, screens, history, photo and video, first tile, 1.3 look-back link |
 | `a550751` | Card placed under the hero block as in the mockup; text fixes |
 | `41d5a76` | Home task the day before the trip; airport tasks on the first and last flight day |
+| `ea49ac7` | QA round 1 fixes (findings 1, 2 and 4) + tests; see "QA round 1" below |
 
 ## Owner decisions applied
 1. **No on/off switch.** The kickoff asked for one; the Product Owner decided to leave it out ("ready with 1.4 on production with no risk, there is enough time"). No flag, no env var. Rollback is a deploy restore.
@@ -20,9 +21,10 @@
 
 ## Home and airport days (added 21 Dec, owner request)
 Decided with the Product Owner: AI task with no place on the home day; airports read from the flight items; first and last flight only.
-- **Day before the trip (start date minus one):** a readiness task around the house related to the trip. One AI call, **no Google call, no map link**. Safety line: "עושים את זה בבית, יחד עם מבוגר."
+- **Home day (the day before the trip's first day, see the rule below):** a readiness task around the house related to the trip. One AI call, **no Google call, no map link**. Safety line: "עושים את זה בבית, יחד עם מבוגר."
 - **First flight day:** a task in the terminal, labelled with the departure airport from the flight's location (the part before an arrow or dash: "TLV → BKK" gives "TLV"; empty if the flight has no location, then it just says "שדה התעופה"). **Last flight day** (only when the trip has a second flight on a different day): same, at the airport that flight leaves from. Connections in between are ordinary days. Safety line: stay together in the terminal, no photos at security checks, no photos of strangers.
-- The card and the game page show on these days even though they are outside the trip dates (not on any other day outside the trip). The home task is the day before the first flight day. If the first flight is on the evening before the trip dates, that evening is day one: it gets the airport task and the home task moves to the day before it. No flights at all: the day before the trip is the home day.
+- The card and the game page show on these days even though they are outside the trip dates (not on any other day outside the trip). 
+- **The home-day rule (the one rule, `challengeDay` in `src/daily-challenge.js`):** the home day is the day before the trip's first day. The first day is the first flight's day when that flight is on or before the trip start, otherwise the trip start. With no flights, it is the day before the trip start. So a flight on the evening before the trip dates makes that evening day one: it gets the airport task and the home task moves to the day before it. **Thailand 2027: 6 January home, 7 January airport (TLV), 26 January airport (BKK).**
 - Both use one of the 10 daily AI calls (refunded on failure), the one-per-day marker and the same photo/video flow; built-in fallbacks exist (3 each) if the AI answer is invalid twice.
 - Because there is no Places call, these days cost nothing on Google.
 - The airport name is sent to the server (public information). It comes from the flight's location text; I have not seen the format on the Thailand flights, so check on a phone what the card says on the flight day and tell me if the location text is longer than an airport name.
@@ -44,7 +46,7 @@ Decided with the Product Owner: AI task with no place on the home day; airports 
 - Kickoff discrepancy: it names the key `GOOGLE_PLACES_API_KEY`; the code and Netlify use `FAMILYTRIPS_GOOGLE_PLACES_API_KEY` (set for production, branch-deploy and deploy-preview). A stale unused `FAMILYTRIPS_V13_GOOGLE_PLACES_API_KEY` also exists; harmless.
 
 ## Verification
-- `npm run check`: **EXIT 0**. New suite `tests/release-1-4.mjs`: 22 tests (server rules, one per day, refunds, no repeats, location, client model, card states, Today regression, media rules, registration).
+- `npm run check`: **EXIT 0**. New suite `tests/release-1-4.mjs`: 29 tests after QA round 1 (server rules, one per day, refunds, no repeats, location, client model, card states, Today regression, media rules, registration).
 - Existing tests changed only where 1.4 legitimately changes them: version pins widened to include 1.4; the games-catalog test (the new tile is first; favourite pinned by id); the built-in-games sync test (one more game id); the icon test (nine games); a wording change to keep `partner/phone` words out of the client prompt slice.
 - Live on **qa** (`verify-site.mjs`): 12/12 files identical, functions 401 when unsigned, build `1.4-c15f1b55`.
 - Live run on the QA trip "טיול חדש" (Israel/Greece; **never** Thailand or Athens), dates temporarily set to 19–26 Dec and **restored to 10–16 Dec**:
@@ -66,6 +68,49 @@ Decided with the Product Owner: AI task with no place on the home day; airports 
 - The card sits right under the first (hero) block of Today as in the mockup. On a busy day the hero lists today's items, so the card can be below them.
 - The history list also appears under the done screen, so "N בוצעו מתוך M ימים" can show twice on that screen.
 - "Days so far" in "N בוצעו מתוך M ימים" counts the trip days up to today.
+
+## QA round 1 — development response (build `1.4-ea49ac7c`, commit `ea49ac7`, **not on qa yet**, not pushed)
+
+QA ran on 21 December on `1.4-c15f1b55`. `QA_RESULTS_1_4_ROUND1_V1.md` was not on origin, so this answers the findings as written in the correction prompt of 22 December.
+
+| # | Finding | Result |
+|---|---|---|
+| **1 (High)** | Home and airport tasks ask for location (items 27, 28, 29) | **Fixed.** `dcCreate` skipped the location only for `'plan'`, so `'venue'` fell into the location branch. The decision now sits in one tested function, `challengeRequest()` (`src/daily-challenge.js`): a venue day returns before the location is ever touched and sends no `here` and no `plan`. **The server needs no point either** (read and tested): `buildChallengeContext` ignores `here` and `plan` when `venue` is set, and `runDailyChallenge` returns before any geocoding or Places call |
+| **2 (Medium)** | The offer and the challenge page do not fit one phone screen (items 27, 13) | **Fixed at 390 × 844 for every day type, even with the longest text. At 375 × 667 typical tasks fit; the longest do not** (table below). The kind chip moved to the title row, the place is one block of text, the two offer buttons sit side by side, and the safety line and main buttons are in a bar that stays above the bottom navigation |
+| **3 (Docs)** | Two different rules for the home day | **Fixed in the docs, code unchanged** (Product Owner, 22 December: home on 6 January). One rule, with the Thailand example, in this report, the QA summary and checklist item 27. A test pins 6, 7 and 26 January |
+| **4 (Low)** | The refused-location message points to a disabled option (item 7) | **Fixed** (`locationMessage()`): the plan is suggested only when it has a place. Otherwise: "לא קיבלנו גישה למיקום. אפשר לאפשר מיקום בהגדרות הטלפון ולנסות שוב." and "לא הצלחנו לקבוע מיקום. בדקו שהמיקום מופעל בטלפון ונסו שוב." |
+| **5 (Low)** | The done line has no "מתוך M ימים" on the home day (item 19) | **Code kept, by decision.** Checklist item 19 updated; a test pins the line |
+
+### Finding 2: what fits
+Longest text = the server's own limits: title 60 characters, task 360, place name 80, and the taste safety line. "Typical" is a short title and a task of about 75 characters; the built-in tasks are 62 to 97.
+
+| Screen | 390 × 844 | 375 × 667 |
+|---|---|---|
+| Offer, typical | fits | fits |
+| Offer, longest | fits | home fits; airport and ordinary days scroll 23–68 px. The full task, safety line and buttons are visible at once; only the place text is partly under the bar |
+| Challenge page, typical | fits | fits |
+| Challenge page, task of 180 characters | fits | fits, except a named place (9 px) |
+| Challenge page, longest | fits | **does not fit:** scrolls 78–163 px and the end of the task is under the bar until you scroll. The safety line and buttons stay visible |
+| Challenge page with a photo, task of 180 characters | fits | scrolls 15–79 px; the safety line and buttons stay visible |
+
+- Sizes: task 16–17 px, safety line 14 px, buttons 44 px or higher. The task and the safety line are never shortened.
+- On a small phone, or with a task over 120 characters, these helper lines are left out: "האתגר של היום מוכן", "קיבלתם אותו ב-…", "מה צריך…", "אתגר אחד ביום…". With a long task the empty third step ("מצלמים ומסיימים") is left out too; its buttons are in the bar.
+- **Two visible changes that come with the fit:** on the challenge page the photo or video is now a small preview, and a tap opens it full screen (the viewer the history already used). The directions button says "איך מגיעים" (it still opens Google Maps, walking).
+- Once a challenge has been done on the trip, "האתגרים שביצענו" is listed under the page as before, so there is something to scroll to; the challenge itself still sits on the first screen.
+- Screenshots in `screenshots/`: `round1-fix-offered-longest-*`, `round1-fix-accepted-longest-*` (home, TLV, BKK, ordinary day) and `round1-fix-typical-*`, each at 390 × 844 and 375 × 667.
+
+### How it was checked
+- `npm run check`: **EXIT 0**; 5 new tests in `tests/release-1-4.mjs` (29 in all).
+- The real app was run locally in Chromium with sign-in, the cloud data and the server answer **stubbed**. No real trip, account or AI call was used. On all three venue days a create with location refused, and with a location call set to throw, made the challenge with **0** location calls. The four location messages were read on screen. The 375 px and 390 px pages were also measured with an iPhone home-bar inset of 34 px; the bar follows it.
+- **Not checked on a real phone.**
+
+### Still open from the correction prompt
+This was built in a cloud session with no access to Firebase, the audit and quota records, or the qa site, so these were **not done**:
+1. **Deploy `1.4-ea49ac7c` to qa**, then `verify-site.mjs` (files identical, functions 401 when unsigned).
+2. **Live run on a QA trip** set so today is its home day: create with location refused, and the phone never asks.
+3. **Item 8** (no coordinates saved for the 21 December challenges). Code side only: the tests pin that the phone's location never reaches the returned challenge, the stored record or the audit entry. The live records were not read. Note for whoever reads them: a challenge does store the **found place's** coordinates, and for a plan-based one the rounded point of the plan item (`anchor`); neither is the phone's location.
+4. **Item 30** (one AI call per challenge, none for "לא היום"). Code side only: the tests pin one quota use per created challenge, and "לא היום" makes no server call. If the model's first answer is invalid the server asks it once more; that retry is not counted against the daily 10. The 21 December records were not read.
+5. **`departureAirport()` on the real LY087 and LY084 items** of תאילנד 2027 (read-only). Not read, so what it returns is unknown. It uses the ticket's saved airport name and code first, and otherwise the part of the location before an arrow or a dash.
 
 ## Not done / deferred
 Not pushed, not promoted. CSP enforcement, prompt-injection hardening, Storage limits (Part A #8) remain deferred as before.

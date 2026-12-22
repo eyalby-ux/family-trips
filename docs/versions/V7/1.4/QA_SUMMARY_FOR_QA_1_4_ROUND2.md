@@ -1,0 +1,32 @@
+# Release 1.4 — summary for QA, round 2
+
+**Build to test:** `1.4-ea49ac7c` on **qa** (Settings › אודות shows it). **It is not on qa yet.** If the app shows `1.4-c15f1b55` after opening qa online once, closing it and reopening, wait for the deploy.
+**Not promoted.** Production runs 1.3. Deadline for promotion: **2 January 2027**; if QA is not clean by then, the Thailand trip stays on 1.3.
+**Trips:** use "QA אתגר יומי", "QA אתגר יומי 2" or "טיול דמו · תאילנד" and restore their dates afterwards. Never use תאילנד 2027 or אתונה - יולי 2027.
+
+## 1. Start now: these need real days
+- **24** (a challenge not finished is gone after midnight) and **25** (no place or title repeats over several days). Start them on the first day the build is on qa.
+
+## 2. What development did with your round 1 findings
+
+| # | Your finding | Status | What to check |
+|---|---|---|---|
+| 1 (High) | Home and airport tasks ask for location | Fixed | **27, 28, 29** with location **refused** for the site: the phone never asks, and the challenge is created on the first try |
+| 2 (Medium) | Offer and challenge page do not fit the screen | Fixed. On a very small phone the longest tasks still scroll; the safety line and buttons stay visible | Both pages on the home day, both airport days and an ordinary day (**9, 13, 27**): task, safety line and buttons at once, no scrolling. Also after adding a photo |
+| 3 (Docs) | Two rules for the home day | One rule in all the docs; the code did not change | Checklist item 27 |
+| 4 (Low) | Refused-location message points to a disabled option | Fixed | **7**, once on a day with a plan item that has a place and once without |
+| 5 (Low) | No "מתוך M ימים" on the home day | Kept by decision | **19**: "אתגר אחד בוצע" before the trip, "מתוך M ימים" once it has started |
+
+**Then item 23** (two phones at the same moment), now that create works on a home or airport day.
+
+## 3. New on the challenge page (please check)
+- The photo or video is a small preview; a tap opens it full screen, and a video plays there (**14, 15**).
+- The directions button says "איך מגיעים" and still opens Google Maps with walking directions (**10**).
+- If you already did a challenge on the trip, "האתגרים שביצענו" is under the page, so the page scrolls to the list. That is expected.
+
+## 4. Still open from round 1
+- **3** on a phone in airplane mode; **6, 10, 11, 16, 17, 18, 24, 25, 26**.
+- **8** and **30** are checks of the saved records, not phone steps. They are waiting for someone with Firebase access.
+
+## 5. How to report
+Per checklist number: pass / fail / not run, with severity (High / Medium / Low), the device, the build id and a screenshot with the top bar cropped (no names or addresses).
