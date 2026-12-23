@@ -1,26 +1,24 @@
 # 1.4 — summary for the planning assistant
 
-## Current state (22 December 2026, evening)
-- **On qa:** `1.4-c80ca54f`. **Production:** `1.3-0ffbe942`. **Not promoted, not merged into `version/V7`.** All 1.4 work is on branch `claude/1-4-qa-round1-fixes`, pushed.
-- **Promotion deadline:** 2 January 2027; otherwise the Thailand trip stays on 1.3. The decision is the Product Owner's.
-- **QA round 2, browser part: done.** Round 1 findings 1, 2 and 4 hold; 3 and 5 are as decided. Three new findings, all fixed and on qa:
+## Current state (23 December 2026): 1.4 is on Production
+- **Production:** `1.4-6552d8c4` (deploy `6b2aead16b3705745aa902cd`), promoted 23 December on the Product Owner's "promote 1.4 to production", ten days before the 2 January deadline. It is the exact build QA tested; nothing was rebuilt.
+- **Checked after promotion:** 12 of 12 served files identical to the tested build; the three functions answer 401 unsigned. Not checked: a signed-in session or a phone on the Production address.
+- **Rollback:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). No on/off switch.
+- **Code:** `version/V7` is at `39fb238` on GitHub and contains all 1.4 work.
+- **QA:** complete. Findings 1-15 are closed or decided, including the real midnight check (`QA_RESULTS_1_4_ROUND5_V1.md`).
 
-| # | Severity (suggested) | Finding | Fix |
-|---|---|---|---|
-| 6 | Low | The home day was listed as "יום 1" in the history | `acc2ab9` |
-| 7 | Medium | A Bingo photo was lost after leaving the challenge camera with Back | `f0456cc` |
-| 8 | Low | Today suggested the Daily Challenge right above its own card | `c80ca54` |
+## What 1.4 added after the first build
+- Fixes 6-8 (history day number, lost Bingo photo, Today suggesting the challenge twice).
+- Fixes 9-15: sign-out and account change in another tab, Maps links by place name, quota wording without a number, save baseline and create screen across trip switches, a late challenge answer after a trip switch, sign-in kept only in IndexedDB.
+- Product Owner decisions: no daylight condition; Today never suggests the Daily Challenge as the free-day game; no on/off switch; video cap 50 MB / about 60 s.
 
-- **Product Owner decisions, 22 December:**
-  1. **No daylight condition** in the daily challenge: removed from the AI prompt, the safety line and the "ליד איפה?" note (`ed6f80c`). The other safety rules stay.
-  2. **Today never suggests the Daily Challenge** as the free-day game. It stays the first tile in the games list.
-- **Open before promotion** (numbers from `QA_PHONE_CHECKLIST_1_4.md`):
-  - Phone: 3, 6, 10, 11, 14–18, 21 (full-screen video), 23, 27–29 with location refused, and findings 6–8.
-  - Real days: 24 (set up on "QA חצות 22.12", check after midnight), 25. Quota: 26.
-  - Records: 8 (Firebase), 30 (Netlify Blobs), and the airport label on the real Thailand flights.
-- **For the master plan:** `docs/roadmap/MVP_DELIVERY_PLAN_CURRENT_STATE.md` on this branch stops at `V235` (1.3 kickoff) and has no 1.4 entry. It was left for the planning assistant, who owns its numbering. The lines above can be used for the entry.
-
-Details: `QA_RESULTS_1_4_ROUND2_V1.md` and "QA round 2" in `IMPLEMENTATION_REPORT_1_4.md`.
+## Open for planning
+- **Thailand 2027 (7-26 January):** challenge days are 6 January (home), 7 January (airport TLV), 26 January (airport BKK). First use on Production is 6 January.
+- **Phones:** reload or reopen the app once before the trip so each family phone has 1.4; About shows the build.
+- **Optional checks not run:** a mall place in the Google Maps phone app; reaching the real daily AI limit; a different account in a second tab.
+- **Known limit:** a tab started offline does not notice a sign-out elsewhere until reloaded.
+- **Deferred as before:** CSP enforcement, prompt-injection hardening, Storage limits (Part A #8). Phone checks of 1.3 that were still pending were not tracked here.
+- **Master plan:** `docs/roadmap/MVP_DELIVERY_PLAN_CURRENT_STATE.md` has no 1.4 entry (stops at `V235`); it was left to the planning assistant, who owns its numbering.
 
 ## Earlier history
 
@@ -39,6 +37,6 @@ Details: `QA_RESULTS_1_4_ROUND2_V1.md` and "QA round 2" in `IMPLEMENTATION_REPOR
 3. On iPhone Safari a video may upload over cellular (the browser cannot tell the connection type); Android Chrome waits for Wi-Fi.
 4. Kickoff named the key `GOOGLE_PLACES_API_KEY`; the real name is `FAMILYTRIPS_GOOGLE_PLACES_API_KEY` (set, working).
 
-**Open:** see "Current state" above; also the still-pending phone checks of 1.3 on Production.
+**Open:** see "Open for planning" above.
 
 Details: `IMPLEMENTATION_REPORT_1_4.md`.

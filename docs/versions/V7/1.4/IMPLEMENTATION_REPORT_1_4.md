@@ -1,6 +1,6 @@
 # Release 1.4 — האתגר היומי (the Daily Challenge): implementation report
 
-**Status:** QA round 1 and round 2 fixes built, tested and deployed to **qa** only (22 December). Pushed on branch `claude/1-4-qa-round1-fixes`, not merged into `version/V7`. **Not on Production.**
+**Status:** **on Production since 23 December 2026** (see "Promotion" at the end). Merged into `version/V7` and pushed.
 **Current build:** `1.4-6552d8c4` (code commit `6552d8c`), qa deploy `6b2aead16b3705745aa902cd`. Docs commits come after it, so build from `6552d8c` to get this id. Earlier builds: `1.4-c15f1b55` (QA round 1), `1.4-ea49ac7c` (round 1 fixes; most of QA round 2).
 **Deadline:** promoted by 2 January 2027, otherwise the Thailand trip stays on 1.3 and 1.4 waits on qa.
 **Rollback after promotion:** restore the 1.3 deploy `6b2828c18a6319c4cb52d807` (Netlify → Deploys → Publish deploy). There is no on/off switch (see "Owner decisions").
@@ -171,3 +171,8 @@ Request: `QA_RESULTS_1_4_ROUND4_V1.md`, both approved by the Product Owner. One 
 - **Tests:** 41 in `tests/release-1-4.mjs`; `npm run check`: EXIT 0. On qa: 12 of 12 files identical, functions 401, bundle has the project id.
 - **Live on qa:** the browser already signed in on `1.4-d4519eca` stayed signed in after the update and a second reload. **Not run live:** 14; sign-out with two tabs; browser restart; offline start from the home screen; a phone.
 - **Seen, not changed:** a tab that was started offline does not subscribe to sign-in changes until it is reloaded, so it would not notice a sign-out elsewhere (from reading `start()`; same as before).
+
+## Promotion to Production (23 December 2026, on the owner's "promote 1.4 to production")
+- `restoreSiteDeploy` of the tested qa deploy `6b2aead16b3705745aa902cd` (`1.4-6552d8c4`); no rebuild.
+- After: 12 of 12 served files identical to the tested build, three functions 401 unsigned. No signed-in or phone check on Production.
+- Rollback: publish the 1.3 deploy `6b2828c18a6319c4cb52d807`.
