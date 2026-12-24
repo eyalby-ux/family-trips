@@ -24,12 +24,21 @@ export function openSummaryVideo(state,{rangeText}){
   document.body.append(host);
   history.pushState({summaryVideo:true},'');
   addEventListener('popstate',onBack);
+  document.addEventListener('visibilitychange',onHidden);
   render();
 }
 function onBack(){close(false)}
+// a locked screen or a switch to another app stops the build, and says so
+function onHidden(){
+  if(!document.hidden||s?.step!=='building')return;
+  s.abort.abort();s.step='preview';
+  s.error='היצירה נעצרה כי המסך ננעל או שעברתם לאפליקציה אחרת. נסו שוב והשאירו את המסך פתוח.';
+  render();
+}
 function close(goBack){
   if(!host)return;
   removeEventListener('popstate',onBack);
+  document.removeEventListener('visibilitychange',onHidden);
   s.abort?.abort();
   for(const url of s.urls.values())URL.revokeObjectURL(url);
   if(s.fileUrl)URL.revokeObjectURL(s.fileUrl);
@@ -52,9 +61,12 @@ ${s.error?`<p class="sv-error" role="alert">${esc(s.error)}</p>`:''}
 }
 function sentenceList(){
   if(!s.words)return [];
-  const picked=pickSentences(s.sentences,LENGTHS[s.seconds].sentences,{showNames:s.names,removed:s.removed,swapped:s.swapped});
-  return [...picked,...s.sentences.filter(x=>s.added.has(x.id)&&!s.removed.has(x.id)&&!picked.includes(x))].filter(x=>cardFits(x.text));
+  const sentences=onShownDays();
+  const picked=pickSentences(sentences,LENGTHS[s.seconds].sentences,{showNames:s.names,removed:s.removed,swapped:s.swapped});
+  return [...picked,...sentences.filter(x=>s.added.has(x.id)&&!s.removed.has(x.id)&&!picked.includes(x))].filter(x=>cardFits(x.text));
 }
+// a day with no photo in the video is not shown, so its sentences are not used either
+const onShownDays=()=>{const days=new Set(shownShots().map(shot=>shot.day));return s.sentences.filter(x=>days.has(x.day))};
 const shownShots=()=>s.shots.filter(shot=>!s.removed.has(shot.key)&&!s.dropped.has(shot.key));
 function shotCaption(shot){
   const place=s.captions[shot.key]??placeFor(shot,s.state.items);
@@ -74,10 +86,10 @@ ${gone?'':`<div class="sv-row"><button type="button" data-sv="open" data-key="${
 function previewScreen(){
   const shots=shownShots(),sentences=sentenceList(),listed=s.shots.filter(shot=>!s.removed.has(shot.key));
   const opening=shots.find(shot=>shot.key===s.opening)?.key||shots[0]?.key;
-  const spare=s.words?s.sentences.filter(x=>x.named&&!s.names&&!s.added.has(x.id)&&!s.removed.has(x.id)):[];
+  const spare=s.words?onShownDays().filter(x=>x.named&&!s.names&&!s.added.has(x.id)&&!s.removed.has(x.id)):[];
   const days=[...new Set([...listed,...sentences,...spare].map(x=>x.day))].sort();
   return `${head('תצוגה מוקדמת')}${days.map(day=>`<h3>${dayTitle(day)}</h3><ul class="sv-list">${listed.filter(x=>x.day===day).map(shot=>shotTile(shot,shot.key===opening)).join('')}
-${sentences.filter(x=>x.day===day).map(x=>`<li class="sv-card"><p>"${esc(x.text)}"</p><div class="sv-row">${s.sentences.some(o=>o.day===day&&o.id!==x.id&&!s.removed.has(o.id)&&(s.names||!o.named))?`<button type="button" data-sv="swap" data-day="${day}">משפט אחר</button>`:''}<button type="button" data-sv="remove" data-key="${x.id}">להוציא</button></div></li>`).join('')}
+${sentences.filter(x=>x.day===day).map(x=>`<li class="sv-card"><p>"${esc(x.text)}"</p><div class="sv-row">${onShownDays().some(o=>o.day===day&&o.id!==x.id&&!s.removed.has(o.id)&&(s.names||!o.named))?`<button type="button" data-sv="swap" data-day="${day}">משפט אחר</button>`:''}<button type="button" data-sv="remove" data-key="${x.id}">להוציא</button></div></li>`).join('')}
 ${spare.filter(x=>x.day===day).map(x=>`<li class="sv-card sv-spare"><p>"${esc(x.text)}"</p><small>יש כאן שם</small><button type="button" data-sv="add" data-key="${x.id}">להוסיף</button></li>`).join('')}</ul>`).join('')}
 ${s.error?`<p class="sv-error" role="alert">${esc(s.error)}</p>`:''}
 <div class="sv-bar"><button type="button" data-sv="back">חזרה</button><button type="button" class="sv-main" data-sv="build" ${shots.length?'':'disabled'}>יוצרים את הסרטון</button></div>`;

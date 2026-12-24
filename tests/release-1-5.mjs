@@ -91,6 +91,10 @@ await test('the video library is fetched only on the tap, and a failed fetch off
   }
   assert(app.includes("import('./summary-video-screen.js')")&&app.includes('גרסה חדשה של האפליקציה זמינה')&&app.includes('location.reload()'));
 });
+await test('leaving the screen stops the build and says why; a day with no photo gets no sentence card',()=>{
+  assert(screen.includes("addEventListener('visibilitychange',onHidden)")&&screen.includes('היצירה נעצרה כי המסך ננעל'));
+  assert(screen.includes('const sentences=onShownDays();'));
+});
 await test('privacy and scope: nothing is sent or stored; the games are only read',()=>{
   assert(!/uploadAttachment|fetch\('\/|\/api\/|game-content|syncTripState|\bsave\(\)/.test(screen));
   assert(screen.includes('JSON.parse(JSON.stringify(state))'),'the screen works on a copy');
