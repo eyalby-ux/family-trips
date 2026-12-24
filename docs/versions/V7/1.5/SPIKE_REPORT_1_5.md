@@ -18,7 +18,8 @@ Test page for the phone checks: https://spike15--familytripz.netlify.app (own al
 | 5 | Hebrew on canvas | **Desktop pass**, one cosmetic note; waiting for the phones |
 | 6 | Instagram from the share sheet | **Waiting for the phones** |
 | 7 | Music with a licence | **Candidates found**; the owner listens and picks |
-| 8 | Isolation | **Pass** (build measured) |
+| 8 | An iPhone challenge video on the family's Android phone (scope V3) | **No thumbnail is saved** (code reading); decoding waits for the Android phone |
+| 9 | Isolation | **Pass** (build measured) |
 
 ## 1. Capture time
 - Bingo: `board.found[spot].foundAt` (ISO). A retake keeps the first time. Saved boards keep their `found`.
@@ -36,9 +37,12 @@ Test page for the phone checks: https://spike15--familytripz.netlify.app (own al
 ## 5. Hebrew
 Right to left, Heebo, wrapping by words, numbers and `LY087` in place. An English phrase can break across two lines ("Good / night Bangkok"); the build should keep a run of English words together.
 
-## 8. Isolation
+## 9. Isolation
 With the library behind a button-triggered `import()`: it lands in its own file (584 KB, **153 KB gzip**). `index.html` does not reference it; the start file and `v5-app` grow by under 0.2 KB. Importing only the MP4/MOV readers should make it smaller (not measured). The service worker does not precache it, which is fine because the card needs a connection. **Build note:** an app left open across a deploy will ask for an old file name; catch the failed import and offer a reload.
 Today of a running trip is unaffected if the card is only added to the after-trip model (`src/today-after-trip.js`).
+
+## 8. No saved thumbnail
+A challenge's media record holds only `type, path, pending, v, seconds, size`, and the history shows a camera icon for a video. So an unreadable video has no saved still: unless the phone can pull a frame itself (the test page now reports `stillFrame`), it is skipped. Saving a small still when a video is attached would cover videos filmed from then on, including the whole trip, but it changes the Daily Challenge, which the scope says 1.5 does not touch. Decision for the owner.
 
 ## 7. Music candidates (CC0: no credit needed)
 | Track | Author | Page |
