@@ -1,10 +1,11 @@
 # Implementation report: 1.5, the trip summary video
 
-2026-12-24. On `qa` only: build `1.5-9c0b76c`, deploy `6b2cf5341b83add711b18c9f`. Production is unchanged (`1.4-6552d8c4`).
+2026-12-24. On `qa` only: build `1.5-ae19e0e`, deploy `6b2cf8039c31e8607fef10c7`. Production is unchanged (`1.4-6552d8c4`).
 
 ## Commits
 - `83eabdc` the feature, the tests, version 1.5
 - `4a9eff0` the card takes a full row
+- `ae19e0e` the two music tracks
 - `9c0b76c` leaving the screen stops the build; no sentence card on a day without a photo
 
 ## What was built
@@ -16,8 +17,8 @@
 Mediabunny 1.66.8 (MPL-2.0). It loads only on the tap, in its own file: 414 KB, 112 KB gzip, plus 2.6 KB of CSS. `index.html` does not reference it.
 
 ## Gate and checks
-- `npm run check`: exit 0, including 14 tests in `tests/release-1-5.mjs`.
-- `qa`: 14 of 14 files identical to the build; the three functions return 401 unsigned.
+- `npm run check`: exit 0, including 15 tests in `tests/release-1-5.mjs`.
+- `qa`: 16 of 16 files identical to the build; the three functions return 401 unsigned.
 
 ## Live run (QA trip "QA סרטון סיכום", desktop browser pane)
 The trip ends on 25 December, so only the page's clock was moved forward. No trip data was changed.
@@ -52,6 +53,7 @@ A track is fetched only when a video is built with it. If it does not arrive, th
 - Anything on a phone: build time, memory, Hebrew, share sheet, Instagram, "שמירה בטלפון".
 - An undecodable iPhone video (covered by a unit test only).
 - A place name from a plan item, live (unit test only: the QA trip has no timed items).
+- How the music sounds; both tracks are present in the built videos (checked by signal level). Apple Cider opens quietly for about 20 seconds.
 - The reload prompt after a failed load, offline behaviour, the mobile-data warning, the MediaRecorder fallback.
 - The service worker fails to register in the desktop pane. The file is served with 200 and is unchanged since 1.4; check offline opening on a phone.
 

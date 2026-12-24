@@ -1,6 +1,6 @@
 # QA phone checklist: 1.5 summary video
 
-Build `1.5-9c0b76c` on https://qa--familytripz.netlify.app. QA trips only. Never תאילנד 2027 or אתונה - יולי 2027.
+Build `1.5-ae19e0e` on https://qa--familytripz.netlify.app. QA trips only. Never תאילנד 2027 or אתונה - יולי 2027.
 
 ## Before
 - [ ] Every family iPhone: Settings › Camera › Formats › **Most Compatible**.
@@ -24,6 +24,7 @@ Build `1.5-9c0b76c` on https://qa--familytripz.netlify.app. QA trips only. Never
 | 11 | Offline: the right message, no crash | | |
 | 12 | No child's name by default and no location in the saved file (check the file's details) | | |
 | 13 | "ביטול" mid-build frees the screen; a new build works. Lock the screen mid-build: it says it stopped | | |
+| Music | Each of Apple Cider and Apple Cider Juiced plays in the finished video, on the phone and after sharing | | |
 | 14 | A trip not yet ended: Today, Bingo, Daily Challenge and both writing games behave as in 1.4 | | |
 
 Also: "שמירה בטלפון" puts the video in the gallery, and it plays there.
