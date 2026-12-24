@@ -95,6 +95,10 @@ await test('leaving the screen stops the build and says why; a day with no photo
   assert(screen.includes("addEventListener('visibilitychange',onHidden)")&&screen.includes('היצירה נעצרה כי המסך ננעל'));
   assert(screen.includes('const sentences=onShownDays();'));
 });
+await test('music: the two CC0 tracks ship with the app, small, and a failed download still makes the video',()=>{
+  for(const name of ['apple-cider','cider-course-1']){assert(screen.includes(`./music/${name}.m4a?url`));const size=fs.statSync(new URL(`../src/music/${name}.m4a`,import.meta.url)).size;assert(size>1e5&&size<2e6,name)}
+  assert(screen.includes('s.noMusic=true')&&screen.includes('בלי מוזיקה'));
+});
 await test('privacy and scope: nothing is sent or stored; the games are only read',()=>{
   assert(!/uploadAttachment|fetch\('\/|\/api\/|game-content|syncTripState|\bsave\(\)/.test(screen));
   assert(screen.includes('JSON.parse(JSON.stringify(state))'),'the screen works on a copy');

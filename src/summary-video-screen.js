@@ -5,10 +5,12 @@ import {downloadAttachment} from './cloud-store.js';
 import {getLocalPhoto,hasLocalPhoto,putLocalPhoto} from './local-photos.js';
 import {CLIP_S,LENGTHS,dayNumber,fileName,mediaOf,pickSentences,placeChoices,placeFor,playable,selectShots,sentencesOf,storyboard,wrapLines} from './summary-video.js';
 import './summary-video.css';
+import appleCider from './music/apple-cider.m4a?url';
+import ciderCourse from './music/cider-course-1.m4a?url';
 
 const W=1080,H=1920,FPS=30,FONT='Heebo,"Noto Sans Thai",Arial,sans-serif';
-// The owner picks 2-3 tracks before QA; a line here ({id,title,url,source,licence}) is all a track needs.
-export const MUSIC=[];
+// Both by Zane Little Music, CC0. Sources: opengameart.org/content/apple-cider and /apple-cider-juiced
+export const MUSIC=[{id:'cider',title:'Apple Cider',url:appleCider},{id:'course',title:'Apple Cider Juiced',url:ciderCourse}];
 const SHARE_SEEN='familytrips-video-share-notice';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 const longDate=day=>new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(`${day}T12:00:00Z`));
@@ -98,6 +100,7 @@ function doneScreen(){
   const file=s.file,canShare=Boolean(navigator.canShare?.({files:[file]}));
   return `${head('הסרטון מוכן')}<video class="sv-result" src="${s.fileUrl}" controls playsinline></video>
 ${file.type.includes('webm')?'<p class="sv-note">הסרטון נשמר בפורמט WebM. ייתכן שאינסטגרם לא תקבל אותו.</p>':''}
+${s.noMusic?'<p class="sv-note">המוזיקה לא ירדה, והסרטון נוצר בלי מוזיקה. עם חיבור לאינטרנט אפשר ליצור מחדש.</p>':''}
 ${s.notice?'<p class="sv-note" role="alert">בסרטון יש תמונות של ילדים ומשפטים שכתבתם. כדאי לבדוק אותו לפני שמשתפים ברשת פתוחה</p><button type="button" class="sv-main" data-sv="share-now">ממשיכים לשיתוף</button>':canShare?'<button type="button" class="sv-main" data-sv="share">שיתוף</button>':'<p class="sv-note">שמרו את הסרטון ושתפו אותו מהגלריה</p>'}
 <button type="button" data-sv="save">שמירה בטלפון</button><button type="button" data-sv="again">יצירה מחדש</button>`;
 }
@@ -220,12 +223,13 @@ async function loadBitmap(blob){
 // ---------- building ----------
 async function soundtrack(seconds){
   const rate=48000,ctx=new OfflineAudioContext(2,Math.ceil(rate*seconds),rate),track=MUSIC.find(item=>item.id===s.music);
-  if(track){
+  if(track)try{
+    const response=await fetch(track.url);if(!response.ok)throw new Error(`music ${response.status}`);
     const source=ctx.createBufferSource(),gain=ctx.createGain();
-    source.buffer=await ctx.decodeAudioData(await (await fetch(track.url)).arrayBuffer());source.loop=true;
+    source.buffer=await ctx.decodeAudioData(await response.arrayBuffer());source.loop=true;
     gain.gain.setValueAtTime(1,Math.max(0,seconds-2));gain.gain.linearRampToValueAtTime(0,seconds);
     source.connect(gain).connect(ctx.destination);source.start();
-  }
+  }catch(error){console.warn('Summary video: no music',error);s.noMusic=true}   // the video is still made
   return ctx.startRendering();   // silent without a track: the file still carries an AAC stream
 }
 // WebCodecs writes the MP4 frame by frame; a phone without it records the canvas in real time instead
@@ -253,7 +257,7 @@ async function createWriter(canvas,seconds){
 async function build(){
   const run=s,controller=s.abort=new AbortController(),aborted=()=>controller.signal.aborted||s!==run;
   const shots=shownShots(),sentences=sentenceList();
-  s.step='building';s.progress=0;s.error='';render();
+  s.step='building';s.progress=0;s.error='';s.noMusic=false;render();
   let writer=null,lock=null;
   try{
     lock=await navigator.wakeLock?.request('screen').catch(()=>null);

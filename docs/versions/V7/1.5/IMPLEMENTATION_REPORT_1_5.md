@@ -31,7 +31,14 @@ The trip ends on 25 December, so only the page's clock was moved forward. No tri
 Not measured. No phone results yet.
 
 ## Music
-None yet: the list is empty and only "בלי מוזיקה" is offered. A track is one line in `MUSIC` (file, source page, licence) once the Product Owner picks. Spike candidates, CC0: Feel good island, Apple Cider, Happy Adventure.
+Chosen by the Product Owner, both by Zane Little Music, CC0, plus "בלי מוזיקה" (still the default). Converted to AAC 128k, tags removed.
+
+| In the app | Source file | Page | Shipped size |
+|---|---|---|---|
+| Apple Cider | `apple_cider.ogg`, first 62 s | https://opengameart.org/content/apple-cider | 1.0 MB |
+| Apple Cider Juiced | `course_1_loop.wav` | https://opengameart.org/content/apple-cider-juiced | under 1 MB |
+
+A track is fetched only when a video is built with it. If it does not arrive, the video is made silent and says so.
 
 ## Differences from the spec, and limits
 - Place: the challenge's place, else the plan item covering the time, else the date only. The "night's city or hotel" step is left out: items have no city field, and hotel names are not written by default.
