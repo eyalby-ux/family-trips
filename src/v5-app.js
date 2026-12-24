@@ -12,7 +12,7 @@ import {STORY_ID,wordsCount,abandonSession,addWordsToPool,clampWordsPerTurn,conf
 import {storyScreen} from './story-view.js';
 import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,hasPool as imHasPool,hideAndPass,inProgress as imInProgress,newGame as newImposterGame,nextTurn,normalizeImposterData,poolExhausted,revealNow,setCaught,setPool as setImposterPool} from './imposter.js';
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
-import {DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,challengeRequest as dcChallengeRequest,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,locationMessage as dcLocationMessage,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
+import {doneEntries,DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,challengeRequest as dcChallengeRequest,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,locationMessage as dcLocationMessage,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
   from './daily-challenge.js';
 import {dailyPage,todayCardHtml as dcTodayCardHtml} from './daily-challenge-view.js';
 import {generateDailyChallenge} from './game-content-client.js';
@@ -22,6 +22,7 @@ import {DEFAULT_SENTENCES,GUESS_MOMENTS_ID,MAX_WORDS,MIN_PLAYERS,MIN_WORDS,SENTE
 import {WINNER_REPEATS,createWinnerPlayer} from './winner-animation.js';
 import {savedBoardHtml,savedListHtml,shortDate} from './bingo-view.js';
 import {BINGO_ID,BINGO_THEMES,BINGO_THEME_KEYS,BOARD_CELLS,SAVED_BOARDS_PER_PLACE,bingoPhotoLocation,bingoStoragePath,dropBoard,ensureBoard,findSavedBoard,foundCount,freshCompletions,locationOfPath,pendingPhotos,pruneCelebrated,removeSavedBoard,saveAndDealNew,savedBoardsOf,syncPendingPhotos} from './bingo.js';
+import {gamePhotoPaths} from './bingo.js';
 import {deleteLocalPhoto,getLocalPhoto,hasLocalPhoto,putLocalPhoto} from './local-photos.js';
 import {afterTripModel} from './today-after-trip.js';
 import {totalSavedBoards} from './bingo.js';
@@ -608,15 +609,27 @@ function afterTripToday(){
   const entries=costEntries(state),money=value=>`<bdi dir="ltr">${formatAmount(value,HOME_CURRENCY)}</bdi>`;
   const model=afterTripModel({trip:state.trip,todayKey:today(),participants:state.participants,items:state.items,expenses:state.expenses,tasks:state.tasks,
     totalHome:totalsOf(entries).home,hasEntries:entries.length>0,suggestions:balances(entries,state.transfers,state.participants,state.trip).suggestions,money,
-    bingoBoards:totalSavedBoards(bingoGame()),challengesDone:dcDoneCount(dcDaily()),stories:(stData(stGame()).stories||[]).length,trips:myTrips,rangeText:(from,to)=>`${fmt(from,false)} – ${fmt(to,false)}`});
+    bingoBoards:totalSavedBoards(bingoGame()),challengesDone:dcDoneCount(dcDaily()),stories:(stData(stGame()).stories||[]).length,gameMedia:gamePhotoPaths(bingoGame()).length+doneEntries(dcDaily()).filter(entry=>entry.media).length,trips:myTrips,rangeText:(from,to)=>`${fmt(from,false)} – ${fmt(to,false)}`});
   if(!model)return '';
   const rowTarget={settle:'data-action="after-trip-balances"',receipts:'data-route="expenses"',tasks:'data-route="tasks"'};
   const rows=model.rows.map(row=>`<button class="ta-row" type="button" ${rowTarget[row.key]}><span class="ta-row-main"><b>${row.title}</b>${row.detail?`<small>${row.detail}</small>`:''}</span><span class="ta-chip">${row.value}</span></button>`).join('');
   const left=model.closed?'<p class="ta-closed" role="status">הכול סגור</p>':`<section class="ta-block" aria-labelledby="ta-left"><h3 id="ta-left">${model.heading}</h3>${rows}</section>`;
   const linkTarget={challenges:`data-route="game" data-id="${DAILY_ID}"`,bingo:`data-route="game" data-id="${BINGO_ID}"`,stories:`data-route="game" data-id="${STORY_ID}"`};
-  const look=model.tiles.length||model.links.length?`<section class="ta-block" aria-labelledby="ta-look"><h3 id="ta-look">מבט לאחור</h3>${model.tiles.length?`<div class="ta-tiles">${model.tiles.map(tile=>`<div class="ta-tile"><b>${tile.value}</b><span>${tile.label}</span></div>`).join('')}</div>`:''}${model.links.length?`<div class="ta-links">${model.links.map(link=>`<button class="ta-link" type="button" ${linkTarget[link.key]}><b>${link.title}</b><span>${link.value}</span></button>`).join('')}</div>`:''}</section>`:'';
+  const video=model.video?'<button class="ta-link" type="button" data-action="summary-video"><b>יוצרים סרטון מהטיול</b><span>מהתמונות והמשפטים של המשחקים</span></button>':'';
+  const look=model.tiles.length||model.links.length||video?`<section class="ta-block" aria-labelledby="ta-look"><h3 id="ta-look">מבט לאחור</h3>${model.tiles.length?`<div class="ta-tiles">${model.tiles.map(tile=>`<div class="ta-tile"><b>${tile.value}</b><span>${tile.label}</span></div>`).join('')}</div>`:''}${model.links.length||video?`<div class="ta-links">${video}${model.links.map(link=>`<button class="ta-link" type="button" ${linkTarget[link.key]}><b>${link.title}</b><span>${link.value}</span></button>`).join('')}</div>`:''}</section>`:'';
   const next=model.next?`<button class="ta-next" type="button" data-action="switch-trip" data-id="${esc(model.next.id)}"><span class="ta-next-main"><small>${model.next.label}</small><b>${esc(model.next.name)}</b></span><span>מעבר לטיול</span></button>`:'';
   return `<section class="card hero ta-today"><h2>היום</h2><div class="ta-hero"><small>${model.header.ago}</small><b>${esc(model.header.welcome)}</b><span>${model.header.facts}</span></div>${left}${look}${next}</section>`;
+}
+// Release 1.5: the screen and the video library are fetched only on this tap. An app left open across an update asks for a file that is gone.
+function openSummaryVideo(){
+  import('./summary-video-screen.js').then(screen=>screen.openSummaryVideo(state,{rangeText:(from,to)=>`${fmt(from,false)} – ${fmt(to,false)}`})).catch(error=>{
+    console.warn('Summary video did not load',error);
+    if(!navigator.onLine){notify('צריך חיבור לאינטרנט כדי להוריד את התמונות');return}
+    if(document.querySelector('#summary-video-reload'))return;
+    const box=document.createElement('div');box.id='summary-video-reload';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:12px;right:12px;bottom:90px;z-index:1000;background:#123F42;color:#fff;border-radius:14px;padding:14px;text-align:center';
+    box.innerHTML='<p>גרסה חדשה של האפליקציה זמינה</p><button class="btn" type="button">טעינה מחדש</button>';
+    box.querySelector('button').onclick=()=>location.reload();document.body.append(box);
+  });
 }
 function todayView(){
   if(!state.trip)return empty();
@@ -4078,6 +4091,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='location-add'){state.modal={type:'location'};render()}
   else if(action==='location-approve'){const record=state.locationRecords.find(x=>x.id===button.dataset.id);state.modal={type:'location',locationId:record.id,record};render()}
   else if(action==='switch-trip')switchTrip(button.dataset.id);
+  else if(action==='summary-video')openSummaryVideo();
   else if(action==='start-new-trip')await startNewTripFlow();
   else if(action==='remove-editor'){if(!confirm(`להסיר את ${button.dataset.email} מהטיול?`))return;try{state.trip.editorEmails=await removeEditorByEmail(state.trip.id,button.dataset.email);notify(`${button.dataset.email} הוסר מהטיול`);refreshEditorHistory()}catch(error){alert(error.message||'הסרת המשתתף נכשלה.')}}
   else if(action==='admin-revoke'){if(!confirm(`לבטל את ההרשאה של ${button.dataset.email}? הגישה לאפליקציה תיחסם מיידית.`))return;try{await revokeInvitation(button.dataset.email);notify('ההרשאה בוטלה');refreshAdminInvitations()}catch(error){alert(error.message||'ביטול ההרשאה נכשל.')}}

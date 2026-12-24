@@ -14,7 +14,7 @@ const app=read('../src/v5-app.js'),css=read('../src/release-1-1.css'),pkg=JSON.p
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
 
 test('the version is 1.3 and this file is in the suite',()=>{
-  assert(['1.3','1.4'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-3.mjs'));
+  assert(['1.3','1.4','1.5'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-3.mjs'));
 });
 
 test('Part B1: every game page that prints its rules has the closed "איך משחקים" row, whatever the length',()=>{
