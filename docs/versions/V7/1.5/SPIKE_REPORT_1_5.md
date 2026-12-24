@@ -3,11 +3,17 @@
 Scope: `FAMILY_TRIPS_SUMMARY_VIDEO_SCOPE_V1.md`, "לבדוק לפני ה־kickoff". Report only: no app code changed, nothing on qa or Production.
 Test page for the phone checks: https://spike15--familytripz.netlify.app (own alias, static page, files stay on the phone).
 
+## Owner decision after the spike started (24 December)
+"The pictures will be taken from the Daily Challenge / Bingo games for the first version, without the need that the user will choose pictures."
+- **Version 1 has no phone gallery.** Media comes only from Bingo and the Daily Challenge, picked by the app.
+- Scope items that fall away: the "מהגלריה בטלפון" source, Exif reading and location matching from gallery photos, the "מחוץ לטיול" mark, acceptance tests 3 and 4. The card appears only with at least 5 game photos or videos.
+- Assumed to stay: the preview where a photo or sentence can be removed (optional, not a required step). Sentences from the games are unchanged.
+
 | # | Check | Status |
 |---|---|---|
 | 1 | Capture time in game data | **Pass** (code reading) |
 | 2 | Sentences are stored | **Pass** (code reading) |
-| 3 | What the gallery passes (time, location) | **Waiting for the two phones** |
+| 3 | What the gallery passes (time, location) | **Not needed:** no gallery in version 1 |
 | 4 | 30 s build: time, memory, size | **Desktop pass**; waiting for the phones |
 | 5 | Hebrew on canvas | **Desktop pass**, one cosmetic note; waiting for the phones |
 | 6 | Instagram from the share sheet | **Waiting for the phones** |
