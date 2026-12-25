@@ -24,3 +24,9 @@
 ## Not checked
 - Copying: the browser pane denies clipboard writes, so only the failure message was seen. Needs a phone.
 - Opening the link, Smart Import with a real confirmation, sync to a second phone, iPhone and Android.
+
+## Update: QA round 1, finding 1 (approved by the Product Owner, 2026-12-25)
+- The day before, the button shows for every flight of tomorrow with a link, also when another item comes first. This replaces the kickoff's "only while in next in line".
+- Commit `3c600c2`; on qa as `1.4.2-3c600c22`, deploy `6b2e35c1deb0f636c002775c`. This is now the build to promote.
+- Checked: `npm run check` exit 0; 8 of 8 files identical; functions 401; both of QA's cases viewed in "QA 1.4.2" (dates simulated, nothing edited).
+- Not checked: on a phone.
