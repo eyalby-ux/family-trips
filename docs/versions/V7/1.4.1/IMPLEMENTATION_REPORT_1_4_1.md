@@ -1,0 +1,33 @@
+# Release 1.4.1 — Implementation report (25 December 2026)
+
+**Build on qa:** `1.4.1-af69eeb` (deploy `6b2e1b1a99ba63397270f493`).
+**Production:** unchanged, `1.4-6552d8c4`. **Rollback:** restore deploy `6b2aead16b3705745aa902cd`.
+
+## Branch and commits
+`dev/1-4-1-today-packing`, branched from `6552d8c` (the code on Production). No `1.5` code is in it.
+- `f9ea776` the change and its tests
+- `af69eeb` green bars, as in the mockup
+- this report, the checklist and the screenshots
+
+Then merged into `version/V7` (the `1.5` line), with version `1.5` kept.
+
+## What changed
+- `src/today-packing.js` (new): the counts and the block.
+- `todayView()`: the block is added, and the game suggestion is hidden while it shows. `release-1-3.mjs` lists this as an approved change and keeps the hash.
+- `src/daily-challenge.js`: the "first day" rule moved into `departureDay()`, used by both the Daily Challenge and this block. Same behaviour.
+- A tap on a row opens Packing on that participant.
+- Old tests that accepted only two-part versions now accept `1.4.1`.
+
+## Planning default to confirm
+No packing items at all: "עדיין אין פריטים באריזה" with "לרשימת האריזה", and no game suggestion.
+
+## Checked
+- `npm run check` exit 0; `tests/release-1-4-1.mjs` 7/7.
+- qa: 12 files identical to the build, three functions 401 unsigned, Production not changed.
+- On qa, QA trip "QA סרטון סיכום", with the browser's clock shifted (trip dates not edited): before the trip, first flight day, everything packed, the day after, a tap on a participant row and on "משותף". Screenshots in `screenshots/` (top bar cropped).
+- Test data added to that QA trip: four packing items with participants and one flight on 16 December. The items are left partly packed.
+
+## Not checked
+- Anything on a phone.
+- The empty list and a flight on the evening before the trip on screen (unit tests only).
+- A trip with no flight on screen (unit test only).

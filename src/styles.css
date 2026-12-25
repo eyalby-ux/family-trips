@@ -1352,3 +1352,10 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .pk-all-done{margin:0;padding:16px;text-align:center;color:#3D4F49}
 .pk-state{align-items:center;text-align:center}.pk-state-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center}.pk-state-icon.ok{background:#E3F1E9;color:#2E7D52}.pk-state-icon.warn{background:var(--accent-soft)}.pk-state-icon.warn .ti{stroke:var(--accent)}.pk-state-icon .ti{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
 .pk-state h3{margin:4px 0 0;font-size:20px}.pk-state p{margin:0;font-size:15px;line-height:1.6;color:#3D4F49}.pk-state>.st-go{width:100%}.pk-state-actions{display:flex;gap:10px;width:100%}.pk-state-actions .btn{flex:1}
+/* 1.4.1: Today before the trip -- the packing list */
+.today-packing{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.today-packing p{margin:0}.tp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tp-head h3{margin:0}
+.tp-bar{display:block;height:8px;border-radius:999px;background:var(--border);overflow:hidden}.tp-bar span{display:block;height:100%;background:#2F946B}
+.tp-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.tp-row:last-child{border-bottom:0}.tp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-row .tp-bar{width:84px;height:6px;flex:none}.tp-left{min-width:64px;font-size:13px;text-align:end}.tp-done{font-weight:700;color:#2F6B4F}

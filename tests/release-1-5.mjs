@@ -104,10 +104,11 @@ await test('privacy and scope: nothing is sent or stored; the games are only rea
   assert(screen.includes('JSON.parse(JSON.stringify(state))'),'the screen works on a copy');
   assert.equal(fileName({name:'תאילנד 2027',endDate:'2027-01-26'}),'FamilyTrips-תאילנד-2027-2027.mp4');
 });
-await test('regression: Today of a trip in progress or upcoming is exactly the 1.4 one',()=>{
+await test('regression: Today is the 1.4 one apart from the approved 1.4.1 packing block',()=>{
   const cut=(from,to)=>{const a=app.indexOf(from),b=app.indexOf(to,a);assert(a>=0&&b>a,from);return app.slice(a,b)};
   const hash=text=>crypto.createHash('sha256').update(text).digest('hex').slice(0,16);
-  assert.equal(hash(cut('function todayView(){','// Beta 0.9.4.1: ציר הזמן redesign')),'c8605ad757a4893a');
+  const today14=cut('function todayView(){','// Beta 0.9.4.1: ציר הזמן redesign').replace(/  const packing=packingHeroHtml\(.*\n/,'').replace('!packing&&','').replace('${packing}',''); // 1.4.1
+  assert.equal(hash(today14),'c8605ad757a4893a');
   assert.equal(hash(cut('function todayWithChallenge(){','\n}\n')),'c509e3b4873fa95c');
 });
 console.log(`release 1.5 tests passed (${count})`);

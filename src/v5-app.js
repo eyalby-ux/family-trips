@@ -14,6 +14,7 @@ import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,ha
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
 import {doneEntries,DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,challengeRequest as dcChallengeRequest,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,locationMessage as dcLocationMessage,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
   from './daily-challenge.js';
+import {packingSummary,packingHeroHtml} from './today-packing.js';
 import {dailyPage,todayCardHtml as dcTodayCardHtml} from './daily-challenge-view.js';
 import {generateDailyChallenge} from './game-content-client.js';
 import {approveAll,approveAllLabel,approveCard,approvableCards,approveLabel,canApprove,cardsFromSuggestions,packingRequest,rejectCard,saveEdit,setCardPeople,unreviewedCount} from './packing-suggestions.js';
@@ -660,6 +661,7 @@ function todayView(){
   const leading=split.leading;
   const planItems=outOfRange.length?outOfRange:split.plan;
   const nothingLeft=!leading&&!planItems.length;
+  const packing=packingHeroHtml(packingSummary({trip:state.trip,items:state.items,todayKey:today(),packing:state.packing,participants:state.participants}),{esc}); // 1.4.1: before the trip
   // never the Daily Challenge: it has its own card on Today (1.4 QA round 2, finding 8)
   const suggestedGame=!leading&&state.games.length?state.games.filter(game=>game.id!==DAILY_ID).sort((a,b)=>Number(b.favorite)-Number(a.favorite))[0]:null;
   const outOfRangeNote=outOfRange.length?'<p class="muted small">אין אירועים רלוונטיים היום — מוצגים פריטים מחוץ לטווח תאריכי הטיול לבדיקה.</p>':'';
@@ -670,7 +672,7 @@ function todayView(){
   const emptyNote=nothingLeft&&!upNext?'<p class="muted today-empty">אין תכניות להיום.</p>':'';
   const doneBlock=split.done.length?`<details class="done-today" ${doneTodayOpen?'open':''}><summary>הסתיימו היום (${split.done.length})</summary><div class="done-list">${split.done.map(doneRow).join('')}</div></details>`:'';
   const destinationLabel=(state.trip.destinationCountries||[]).join(', ');
-  return `<section class="card hero"><h2>היום</h2><p class="today-status">${destinationLabel?`${esc(destinationLabel)} · `:''}${fmt(today(),false)}</p>${outOfRangeNote}${leading?dayItemCard(leading,{leading:true}):''}${planBlock}${upNextBlock}${emptyNote}${doneBlock}${suggestedGame?`<div class="game-row suggested-game"><button class="game-open" data-route="game" data-id="${suggestedGame.id}"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>${esc(suggestedGame.title)}</b><small class="muted">הצעת משחק ליום פנוי</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-open" data-route="games"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>כל המשחקים</b></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button></div>`:''}</section><section class="card"><div class="section-head quick-head"><h3>גישה מהירה</h3>${quickLinks}</div>${quickContent}</section>${pending.length?`<section class="card"><div class="section-head"><h3>הצעות לבדיקה</h3><span class="badge warn">${pending.length}</span></div><div class="list">${pending.map(suggestionRow).join('')}</div></section>`:''}`;
+  return `<section class="card hero"><h2>היום</h2><p class="today-status">${destinationLabel?`${esc(destinationLabel)} · `:''}${fmt(today(),false)}</p>${outOfRangeNote}${leading?dayItemCard(leading,{leading:true}):''}${planBlock}${upNextBlock}${emptyNote}${doneBlock}${packing}${!packing&&suggestedGame?`<div class="game-row suggested-game"><button class="game-open" data-route="game" data-id="${suggestedGame.id}"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>${esc(suggestedGame.title)}</b><small class="muted">הצעת משחק ליום פנוי</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-open" data-route="games"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>כל המשחקים</b></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button></div>`:''}</section><section class="card"><div class="section-head quick-head"><h3>גישה מהירה</h3>${quickLinks}</div>${quickContent}</section>${pending.length?`<section class="card"><div class="section-head"><h3>הצעות לבדיקה</h3><span class="badge warn">${pending.length}</span></div><div class="list">${pending.map(suggestionRow).join('')}</div></section>`:''}`;
 }
 
 // Beta 0.9.4.1: ציר הזמן redesign (spec: docs/versions/V7/0.9.4.1). One header + one mode control (טיול / חודש / שבוע / יום), then the view: a compact
@@ -4049,6 +4051,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='pack-collapse'){state.packingCollapsed[button.dataset.list]=!state.packingCollapsed[button.dataset.list];save();render()}
   else if(action==='pack-add'){state.modal={type:'packing-item',listId:button.dataset.list,itemId:null};render()}
   else if(action==='pack-edit'){state.modal={type:'packing-item',listId:button.dataset.list,itemId:button.dataset.item};render()}
+  else if(action==='today-packing'){state.packingParticipantView=button.dataset.participant;route('packing')}
   else if(action==='packing-view-participant')selectParticipant(button.closest('[data-carousel]'),button.dataset.participant);
   else if(action==='task-add'){state.modal={type:'task'};render()}
   else if(action==='expense-add'){state.modal={type:'expense',expenseId:null,draft:newExpenseDraft()};render()}
