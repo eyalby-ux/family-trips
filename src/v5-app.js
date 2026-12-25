@@ -14,6 +14,7 @@ import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,ha
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
 import {doneEntries,DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,challengeRequest as dcChallengeRequest,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,locationMessage as dcLocationMessage,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
   from './daily-challenge.js';
+import {CHECKIN_LINK_ERROR,bookingRow,checkinBlock,checkinButton,checkinLink,checkinUrlOf} from './flight-checkin.js';
 import {countdownHtml,countdownModel,packingSummary,packingHeroHtml} from './today-packing.js';
 import {dailyPage,todayCardHtml as dcTodayCardHtml} from './daily-challenge-view.js';
 import {generateDailyChallenge} from './game-content-client.js';
@@ -581,6 +582,7 @@ function attentionReasons(item){return conflict(item)?['התאריך מחוץ ל
 // Phase 1.2 (P11-F2/F7): only a started item (the leading one, or the current one waiting in the
 // plan while a transport item pre-empts the lead) can be ended early -- by the full-width
 // "סמן כהסתיים" button or a horizontal swipe on the card (pointer handlers at the bottom).
+const ciDeps=()=>({esc,online:navigator.onLine,canCopy:Boolean(navigator.clipboard?.writeText)});
 function dayItemCard(item,{leading=false,current=false}={}){
   const reasons=attentionReasons(item),attention=reasons.length>0;
   const endable=(leading||current)&&itemStartMs(item)<=Date.now();
@@ -588,7 +590,7 @@ function dayItemCard(item,{leading=false,current=false}={}){
   const timeArea=leading?`<bdi class="rel-time">${esc(relativeTimeLabel(item.startAt))}</bdi><span class="imminent-dot"></span><bdi>${esc(timeOnly(item.startAt))}</bdi>`:current?`<bdi class="rel-time">עכשיו</bdi><bdi>${esc(timeOnly(item.startAt))}</bdi>`:`<bdi>${esc(timeOnly(item.startAt))}</bdi>`;
   const actions=dayItemActions(item);
   const endButton=endable?`<div class="day-item-end"><button class="end-btn" data-action="item-end" data-id="${item.id}">${tabler('check')} סמן כהסתיים</button></div>`:'';
-  return `<div class="day-item ${leading?'leading':''} ${current?'current':''} ${attention?'needs-attention':''}" ${endable?`data-swipe-end="${item.id}"`:''}><button class="day-item-main" data-route="detail" data-id="${item.id}"><span class="day-item-time">${timeArea}</span><span class="day-item-body"><b>${attention?`<span class="urgency-icon-attention">${tabler('alert')}</span> `:''}${esc(item.title)}</b>${attention?`<p class="attention-reason">${reasons.length===1?reasons[0]:`${reasons.length} בעיות`}</p>`:''}${detail?`<p><bdi>${esc(detail)}</bdi>${item.confirmationNumber?` · <bdi>${esc(item.confirmationNumber)}</bdi>`:''}</p>`:''}</span></button>${actions?`<div class="day-item-actions">${actions}</div>`:''}${endButton}</div>`;
+  return `<div class="day-item ${leading?'leading':''} ${current?'current':''} ${attention?'needs-attention':''}" ${endable?`data-swipe-end="${item.id}"`:''}><button class="day-item-main" data-route="detail" data-id="${item.id}"><span class="day-item-time">${timeArea}</span><span class="day-item-body"><b>${attention?`<span class="urgency-icon-attention">${tabler('alert')}</span> `:''}${esc(item.title)}</b>${attention?`<p class="attention-reason">${reasons.length===1?reasons[0]:`${reasons.length} בעיות`}</p>`:''}${detail?`<p><bdi>${esc(detail)}</bdi>${item.confirmationNumber?` · <bdi>${esc(item.confirmationNumber)}</bdi>`:''}</p>`:''}</span></button>${actions?`<div class="day-item-actions">${actions}</div>`:''}${checkinBlock(item,ciDeps())}${endButton}</div>`;
 }
 // P11-F1: one greyed row in the collapsed "הסתיימו היום" section. "החזר" exists only for items the
 // user ended by hand (it clears endedAt, like the detail page's "ביטול"); an item that is here only
@@ -602,7 +604,9 @@ function doneRow(item){
 // item can never read as happening today. Under a plan it carries its own small "הבא בתור" label;
 // when nothing is left today it sits under a "הבא בתור" section heading instead (labelled:false).
 function upNextLine(item,{labelled=true}={}){
-  return `<button class="up-next" data-route="detail" data-id="${item.id}"><span class="up-next-when"><bdi>${esc(shortDayLabel(item.startAt))}</bdi><bdi>${esc(timeOnly(item.startAt))}</bdi></span><span class="up-next-body">${labelled?'<small class="muted">הבא בתור</small>':''}<b>${esc(item.title)}</b></span></button>`;
+  const checkin=String(item.startAt||'').slice(0,10)===addDays(today(),1)?checkinBlock(item,ciDeps()):''; // 1.4.2: the day before the flight
+  const line=`<button class="up-next" data-route="detail" data-id="${item.id}"><span class="up-next-when"><bdi>${esc(shortDayLabel(item.startAt))}</bdi><bdi>${esc(timeOnly(item.startAt))}</bdi></span><span class="up-next-body">${labelled?'<small class="muted">הבא בתור</small>':''}<b>${esc(item.title)}</b></span></button>`;
+  return checkin?`<div class="up-next-card">${line}${checkin}</div>`:line;
 }
 let doneTodayOpen=false;
 // Release 1.3 (Part D): Today after the trip. Nothing is deleted or locked, and the app never switches trips by itself.
@@ -672,7 +676,7 @@ function todayView(){
   const emptyNote=nothingLeft&&!upNext?'<p class="muted today-empty">אין תכניות להיום.</p>':'';
   const doneBlock=split.done.length?`<details class="done-today" ${doneTodayOpen?'open':''}><summary>הסתיימו היום (${split.done.length})</summary><div class="done-list">${split.done.map(doneRow).join('')}</div></details>`:'';
   const destinationLabel=(state.trip.destinationCountries||[]).join(', ');
-  const countdown=countdownHtml(countdownModel({trip:state.trip,items:state.items,todayKey:today()}),{esc,todayKey:today(),icon:type=>ITEM_TYPES[type]?.icon||'',destination:destinationLabel}); // 1.4.1: before the first day
+  const countdown=countdownHtml(countdownModel({trip:state.trip,items:state.items,todayKey:today()}),{esc,todayKey:today(),icon:type=>ITEM_TYPES[type]?.icon||'',destination:destinationLabel,extra:first=>String(first.startAt).slice(0,10)===addDays(today(),1)?checkinBlock(first,ciDeps()):''}); // 1.4.1: before the first day
   return `<section class="card hero"><h2>היום</h2><p class="today-status">${destinationLabel?`${esc(destinationLabel)} · `:''}${fmt(today(),false)}</p>${outOfRangeNote}${leading?dayItemCard(leading,{leading:true}):''}${planBlock}${countdown?countdown:`${upNextBlock}${emptyNote}`}${doneBlock}${packing}${!packing&&suggestedGame?`<div class="game-row suggested-game"><button class="game-open" data-route="game" data-id="${suggestedGame.id}"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>${esc(suggestedGame.title)}</b><small class="muted">הצעת משחק ליום פנוי</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-open" data-route="games"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>כל המשחקים</b></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button></div>`:''}</section><section class="card"><div class="section-head quick-head"><h3>גישה מהירה</h3>${quickLinks}</div>${quickContent}</section>${pending.length?`<section class="card"><div class="section-head"><h3>הצעות לבדיקה</h3><span class="badge warn">${pending.length}</span></div><div class="list">${pending.map(suggestionRow).join('')}</div></section>`:''}`;
 }
 
@@ -832,7 +836,8 @@ function tlDayView(items,stays){
     const meta=[minutes?durationText(minutes):'',item.confirmationNumber?'הזמנה מאושרת':''].filter(Boolean);
     const badge=phase==='next'&&entry.time?`<span class="tl-badge">${esc(relativeTimeLabel(`${key}T${entry.time}`))}</span>`:'';
     const actions=phase==='next'?`<div class="dy-actions">${item.location&&mapsUrl(item.location)?`<a class="dy-nav" href="${esc(mapsUrl(item.location))}" target="_blank" rel="noopener">${tabler('pin')}<span>ניווט</span></a>`:''}<button class="dy-details" type="button" data-route="detail" data-id="${item.id}">פרטים</button></div>`:'';
-    const row=`<div class="dy-row ${phase}${phase==='next'?' live':''}"><span class="dy-time" dir="ltr">${entry.time||'—'}<small>${minutes?durationText(minutes):''}</small></span><span class="dy-rail"><i class="dy-line${first?' first':''}${last?' last':''}"></i><span class="dy-dot" style="background:${c.color}">${tlIcon(category,16,'#fff')}</span>${phase==='done'?`<i class="dy-check">${tabler('check')}</i>`:''}</span><div class="dy-card" style="--cat:${c.color}"><button class="dy-main" type="button" data-route="detail" data-id="${item.id}"><span class="dy-title"><b>${tlEntryTitle(entry)}</b>${badge}</span>${place?`<span class="dy-place">${tabler('pin')}<bdi>${esc(place)}</bdi></span>`:''}<span class="dy-pill" style="background:${c.tint}">${c.label}${meta.length?` · ${meta.join(' · ')}`:''}</span></button>${actions}</div></div>`;
+    const checkin=item.type==='flight'?checkinButton(item,{...ciDeps(),label:'צ׳ק-אין',variant:'compact'}):'';
+    const row=`<div class="dy-row ${phase}${phase==='next'?' live':''}"><span class="dy-time" dir="ltr">${entry.time||'—'}<small>${minutes?durationText(minutes):''}</small></span><span class="dy-rail"><i class="dy-line${first?' first':''}${last?' last':''}"></i><span class="dy-dot" style="background:${c.color}">${tlIcon(category,16,'#fff')}</span>${phase==='done'?`<i class="dy-check">${tabler('check')}</i>`:''}</span><div class="dy-card" style="--cat:${c.color}"><button class="dy-main" type="button" data-route="detail" data-id="${item.id}"><span class="dy-title"><b>${tlEntryTitle(entry)}</b>${badge}</span>${place?`<span class="dy-place">${tabler('pin')}<bdi>${esc(place)}</bdi></span>`:''}<span class="dy-pill" style="background:${c.tint}">${c.label}${meta.length?` · ${meta.join(' · ')}`:''}</span></button>${actions}${checkin?`<div class="dy-checkin">${checkin}</div>`:''}</div></div>`;
     const gap=!last&&gaps[index]?`<div class="dy-row dy-gap"><span></span><span class="dy-rail"><i class="dy-line"></i></span><span class="dy-gap-text">זמן פנוי · ${durationText(gaps[index])}</span></div>`:'';
     return row+gap;
   }).join('');
@@ -2530,7 +2535,8 @@ function detailView(){
   const locationRow=item.location?detailFact('מיקום',`${navHref?link(navHref,'pin',esc(locationLabel(item)),'fact-underline'):esc(locationLabel(item))}`):'';
   const facts=[
     providerRow,siteRow,
-    detailFact('מספר הזמנה',item.confirmationNumber?`<bdi>${esc(item.confirmationNumber)}</bdi>`:''),
+    checkinUrlOf(item)?detailFact('מספר הזמנה',bookingRow(item,ciDeps(),{bare:true})):detailFact('מספר הזמנה',item.confirmationNumber?`<bdi>${esc(item.confirmationNumber)}</bdi>`:''),
+    checkinUrlOf(item)?detailFact('קישור לצ׳ק-אין',`<bdi dir="ltr" class="ci-url">${esc(checkinUrlOf(item))}</bdi>${checkinButton(item,ciDeps())}`):'',
     locationRow,
     item.phone?detailFact('טלפון',link(`tel:${item.phone}`,'phone','התקשרות')):'',
     item.email?detailFact('אימייל',link(`mailto:${item.email}`,'mail','אימייל')):'',
@@ -2752,7 +2758,7 @@ function proposalFields(p,{alwaysWebsite=false,price=false}={}){
   const title=`<label class="field"><span class="field-label">${requiredLabel('כותרת')}</span><input name="title" required aria-required="true" value="${esc(p.title||'')}"></label>`;
   const transport=field('transportMode','סוג תחבורה',`<select name="transportMode">${Object.entries(TRANSPORT_MODES).map(([value,label])=>`<option value="${value}" ${(p.transportMode||'car')===value?'selected':''}>${label}</option>`).join('')}</select>`);
   const booking=field('provider','ספק',`<input name="provider" value="${esc(p.provider||'')}">`)+field('confirmationNumber','מספר הזמנה',`<input name="confirmationNumber" dir="auto" value="${esc(p.confirmationNumber||'')}">`);
-  const contact=field('location','מיקום',`<input name="location" value="${esc(p.location||'')}">`)+field('website','קישור',`<input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="website" dir="ltr" value="${esc(p.website||'')}" placeholder="https://…">`)+field('phone','טלפון',`<input type="tel" name="phone" dir="ltr" value="${esc(p.phone||'')}">`)+field('email','אימייל',`<input type="email" name="email" dir="ltr" value="${esc(p.email||'')}">`);
+  const contact=field('location','מיקום',`<input name="location" value="${esc(p.location||'')}">`)+field('website','קישור',`<input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="website" dir="ltr" value="${esc(p.website||'')}" placeholder="https://…">`)+field('checkinUrl','קישור לצ׳ק-אין',`<input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="checkinUrl" dir="ltr" value="${esc(p.checkinUrl||'')}" placeholder="https://…">`)+field('phone','טלפון',`<input type="tel" name="phone" dir="ltr" value="${esc(p.phone||'')}">`)+field('email','אימייל',`<input type="email" name="email" dir="ltr" value="${esc(p.email||'')}">`);
   // 0.9.5.1 (C8): an editable price on a Transport item, kept where Smart Import already keeps one (details.amount / details.currency),
   // so the "מחיר" row and the cost dashboard read it unchanged. Only the add and edit forms offer it (price:true); the Smart Import review form does not.
   const priceCodes=currencyCodes(state.trip),priceCurrency=p.details?.currency||'',priceOptions=[...priceCodes,...(priceCurrency&&!priceCodes.includes(priceCurrency)?[priceCurrency]:[])];
@@ -3750,7 +3756,7 @@ function updateSuggestion(form,suggestion){const data=new FormData(form),before=
   // this candidate made a real car-type suggestion possible for the first time (0.7.4 itself only
   // ever reached buildItemFormValues' own manual-create/edit-item path, never this one, since no
   // extraction could produce a car suggestion before Transport Smart Import existed).
-  const next={type,title:String(data.get('title')||'').trim(),provider:String(data.get('provider')||'').trim(),confirmationNumber:String(data.get('confirmationNumber')||'').trim(),location:String(data.get('location')||'').trim(),website:normalizeUrlInput(data.get('website')),phone:String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),startAt:range.start,endAt:range.end,participants:String(data.get('participants')||'').split(',').map(x=>x.trim()).filter(Boolean),notes:String(data.get('notes')||'').trim(),transportMode:String(data.get('transportMode')||'').trim()||before.transportMode,schedule:scheduleForType(type,Boolean(range.start)),...reviewParticipantFields(form,before)};
+  const next={type,title:String(data.get('title')||'').trim(),provider:String(data.get('provider')||'').trim(),confirmationNumber:String(data.get('confirmationNumber')||'').trim(),location:String(data.get('location')||'').trim(),website:normalizeUrlInput(data.get('website')),...(data.has('checkinUrl')?{checkinUrl:checkinLink(data.get('checkinUrl')).value}:{}),phone:String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),startAt:range.start,endAt:range.end,participants:String(data.get('participants')||'').split(',').map(x=>x.trim()).filter(Boolean),notes:String(data.get('notes')||'').trim(),transportMode:String(data.get('transportMode')||'').trim()||before.transportMode,schedule:scheduleForType(type,Boolean(range.start)),...reviewParticipantFields(form,before)};
   const changedFields=new Set(['title','provider','confirmationNumber','location','website','phone','email','startAt','endAt','notes','transportMode'].filter(key=>String(before[key]||'')!==String(next[key]||'')));
   // 0.9.5.5: the price on the review screen (amount, currency and the optional "מי שילם") is read back into details, so a wrong reading is fixed before saving
   const priceIn=data.has('priceAmount')?priceFromForm(data,{allowZero:true}):null;
@@ -4052,6 +4058,7 @@ addEventListener('click',async event=>{if(Date.now()<suppressClickUntil)return;i
   else if(action==='pack-collapse'){state.packingCollapsed[button.dataset.list]=!state.packingCollapsed[button.dataset.list];save();render()}
   else if(action==='pack-add'){state.modal={type:'packing-item',listId:button.dataset.list,itemId:null};render()}
   else if(action==='pack-edit'){state.modal={type:'packing-item',listId:button.dataset.list,itemId:button.dataset.item};render()}
+  else if(action==='copy-booking'){const number=String(state.items.find(item=>item.id===button.dataset.id)?.confirmationNumber||'').trim();navigator.clipboard.writeText(number).then(()=>notify('מספר ההזמנה הועתק'),()=>notify('ההעתקה לא הצליחה'))}
   else if(action==='today-packing'){state.packingParticipantView=button.dataset.participant;route('packing')}
   else if(action==='packing-view-participant')selectParticipant(button.closest('[data-carousel]'),button.dataset.participant);
   else if(action==='task-add'){state.modal={type:'task'};render()}
@@ -4163,6 +4170,7 @@ addEventListener('submit',async event=>{event.preventDefault();const form=event.
     else list.items.push({id:uid('pi'),name,done:false,suggested:false,owner:'shared',participantIds});
     save();state.modal=null;render();
   }
+  else if(['manual-form','edit-item-form','suggestion-form'].includes(form.id)&&data.has('checkinUrl')&&!checkinLink(data.get('checkinUrl')).ok){const input=form.querySelector('[name=checkinUrl]');input.setCustomValidity(CHECKIN_LINK_ERROR);input.addEventListener('input',()=>input.setCustomValidity(''),{once:true});input.reportValidity()}
   else if(form.id==='manual-form'||form.id==='edit-item-form'){const type=String(data.get('type')),values=buildItemFormValues(data),priceInForm=data.has('priceAmount'),price=priceInForm?priceFromForm(data):null;if(price&&price.error){notify(price.error);return}ensureTrip();if(!confirmOutOfRangeSave(values)){if(form.id==='edit-item-form'){state.modal={type:'edit-item',itemId:form.dataset.id};render()}return}
     if(form.id==='manual-form')state.items.push({id:uid('item'),...values,...(price?.amount?{details:withPrice({},price)}:{}),sourceIds:[]});
     else{

@@ -1363,3 +1363,15 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .countdown h3{margin:0;font-size:24px;line-height:1.25;color:#fff}.cd-sub{font-size:14px;color:#BFD9D5}
 .cd-item{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:14px;background:#fff;color:#123F42;font:inherit;text-align:start;cursor:pointer}
 .cd-icon{flex:none;display:flex;font-size:22px}.cd-text{display:flex;flex-direction:column;min-width:0}.cd-text small{font-size:12px;color:#5F5853}
+/* 1.4.2: flight check-in */
+.ci-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:#123F42;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+a.ci-btn:hover{color:#fff}.ci-btn:disabled{background:#E4DED7;color:#4A443F;cursor:default}
+.ci-btn.compact{flex:none;min-height:40px;padding:0 12px;font-size:13.5px}
+.ci-block{display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px}.ci-block small{font-size:12.5px;color:#5F5853}
+.ci-booking{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 6px;padding-inline-start:12px;border-radius:10px;background:#F5F1EC;color:#123F42;font-size:13.5px;min-width:0}
+.ci-booking>span{min-width:0;overflow-wrap:anywhere}.ci-number{font-weight:700;letter-spacing:1px;user-select:all}
+.ci-copy{flex:none;min-height:40px;padding:0 12px;border:1px solid #D9D1C8;border-radius:10px;background:#fff;color:#123F42;font:inherit;font-weight:600;cursor:pointer}
+.countdown .ci-block{padding:0}.countdown .ci-btn:not(:disabled){background:#F3C9A8;color:#123F42}.countdown .ci-block small{color:#BFD9D5}
+.up-next-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;margin-top:8px}.up-next-card>.up-next{margin:0}
+.ci-booking.bare{background:none;padding:0;min-height:0}.ci-url{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:8px}
+.dy-checkin{display:flex;justify-content:flex-end;padding:0 10px 10px}

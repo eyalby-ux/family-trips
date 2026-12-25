@@ -194,7 +194,7 @@ test('migration: a brand-new trip gets the full record, and building on one trip
   assert.deepEqual(second.deck,[]);
   assert.equal(BUILTIN_GAMES.find(candidate=>candidate.id===TRIVIA_ID).id,TRIVIA_ID);
   assert(pkg.scripts.test.includes('tests/beta-0-9-1.mjs'),'registered in the suite');
-  assert.equal(pkg.version.startsWith('0.9.')||/^1\.[012345]$/.test(pkg.version),true);
+  assert.equal(pkg.version.startsWith('0.9.')||/^1\.([012345]|4\.[12])$/.test(pkg.version),true);
 });
 
 test('answer explanation: every generated question carries a short explanation; it shows under the revealed answer with a "קראו עוד" link that is a search, never a model-made URL; the history stays question + answer',()=>{
