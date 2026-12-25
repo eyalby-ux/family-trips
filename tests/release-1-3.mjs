@@ -64,7 +64,8 @@ test('Part D regression: todayView is byte-for-byte the 1.2 one apart from the g
   const now=cut(app).replace(/\r/g,'');assert(now.includes(guard),'the guard is there');
   const restored=now.replace(guard,'').replace(".join(', ')",".join('، ')") // L1 (Part C) changed the comma between several destination countries
     .replace("  // never the Daily Challenge: it has its own card on Today (1.4 QA round 2, finding 8)\n",'').replace("state.games.filter(game=>game.id!==DAILY_ID).sort(","[...state.games].sort(")
-    .replace(/  const packing=packingHeroHtml\(.*\n/,'').replace('!packing&&','').replace('${packing}',''); // 1.4 finding 8: the free-day game is never the Daily Challenge; nothing else
+    .replace(/  const packing=packingHeroHtml\(.*\n/,'').replace('!packing&&','').replace('${packing}','')
+    .replace(/  const countdown=countdownHtml\(.*\n/,'').replace('${countdown?countdown:`${upNextBlock}${emptyNote}`}','${upNextBlock}${emptyNote}'); // 1.4 finding 8: the free-day game is never the Daily Challenge; nothing else
   assert.equal(crypto.createHash('sha256').update(restored).digest('hex'),'7f2ecc8cfc102f33babf440c28d2d20e78ca66e76242516c9ea41a05cbb8cda9');
   assert(app.includes("function afterTripToday(){")&&app.includes("if(!model)return '';"),'no model, no change');
 });

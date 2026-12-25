@@ -1,7 +1,7 @@
 // Release 1.4.1 -- before the trip, Today shows the packing list instead of the game suggestion.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {packingSummary,packingHeroHtml} from '../src/today-packing.js';
+import {countdownHtml,countdownModel,packingSummary,packingHeroHtml} from '../src/today-packing.js';
 import {departureDay} from '../src/daily-challenge.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r/g,'');
@@ -53,6 +53,24 @@ test('wiring: it replaces the game suggestion, a tap opens Packing on that row, 
   assert(view.includes('const suggestedGame=!leading&&state.games.length?')&&view.includes('${doneBlock}${packing}${!packing&&suggestedGame?'));
   assert(app.includes("action==='today-packing'){state.packingParticipantView=button.dataset.participant;route('packing')}"));
   assert(view.includes('<button class="btn ghost" data-route="tasks">משימות</button><button class="btn ghost" data-route="shopping">קניות (${unboughtCount})</button><button class="btn ghost" data-route="packing">אריזה</button>'));
+});
+
+const count=(todayKey,items=[])=>countdownModel({trip,items,todayKey});
+test('countdown: the three wordings, and none on the first day or after',()=>{
+  assert.equal(count('2026-12-25').title,'הטיול בעוד 13 ימים');assert.equal(count('2027-01-04').title,'הטיול בעוד 3 ימים');
+  assert.equal(count('2027-01-05').title,'הטיול מתחיל מחרתיים');assert.equal(count('2027-01-06').title,'הטיול מתחיל מחר');
+  for(const todayKey of ['2027-01-07','2027-01-08','2027-02-01'])assert.equal(count(todayKey),null,todayKey);
+  assert.equal(countdownModel({trip:{},items:[],todayKey:'2026-12-25'}),null);
+  assert.equal(count('2027-01-05',[flight('2027-01-06T22:00')]).title,'הטיול מתחיל מחר','a flight the evening before is day one');
+});
+test('countdown: the first thing in the trip, not insurance, a contact or an old leftover',()=>{
+  const items=[{id:'i',type:'insurance',startAt:'2027-01-07T00:00'},{id:'old',type:'hotel',startAt:'2026-03-01T10:00'},{id:'h',type:'hotel',startAt:'2027-01-08T15:00'},{id:'f',type:'flight',title:'LY081',startAt:'2027-01-07T13:00'}];
+  const model=count('2027-01-06',items);assert.equal(model.first.id,'f');
+  const html=countdownHtml(model,{esc,todayKey:'2027-01-06',icon:type=>type,destination:'תאילנד'});
+  assert(html.includes('הדבר הראשון בטיול · מחר · 13:00')&&html.includes('data-id="f"')&&html.includes('תאילנד · '));
+  assert(!countdownHtml(count('2026-12-25'),{esc,todayKey:'2026-12-25',icon:()=>'',destination:''}).includes('cd-item'),'no items: the countdown alone');
+  assert.equal(countdownHtml(null,{esc}),'');
+  assert(app.includes('${countdown?countdown:`${upNextBlock}${emptyNote}`}'),'it replaces "next in line" and "no plans today"');
 });
 
 let failed=0;

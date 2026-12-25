@@ -14,3 +14,7 @@ Use a QA trip only. Never תאילנד 2027 or אתונה - יולי 2027. First
 11. The day of the first flight → flight card on top, packing list under it, Daily Challenge card there.
 12. The day after the first flight → the game suggestion is back, no packing list.
 13. A trip that has ended → the after-trip screen as before.
+14. A trip 3 or more days away → dark card "הטיול בעוד X ימים" with the first item (the flight); no "אין תכניות להיום".
+15. Two days before → "הטיול מתחיל מחרתיים". One day before → "הטיול מתחיל מחר".
+16. Tap the item in the card → its page opens.
+17. The first day of the trip → no countdown card.

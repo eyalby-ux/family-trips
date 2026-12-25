@@ -1,6 +1,6 @@
 # Release 1.4.1 — Implementation report (25 December 2026)
 
-**Build on qa:** `1.4.1-af69eeb` (deploy `6b2e1b1a99ba63397270f493`).
+**Build on qa:** `1.4.1-febe6cc` (deploy `6b2e222327f6923ab21b8f0a`).
 **Production:** unchanged, `1.4-6552d8c4`. **Rollback:** restore deploy `6b2aead16b3705745aa902cd`.
 
 ## Branch and commits
@@ -8,6 +8,7 @@
 - `f9ea776` the change and its tests
 - `af69eeb` green bars, as in the mockup
 - this report, the checklist and the screenshots
+- `febe6cc` the countdown (added by the Product Owner, 25 December, after the kickoff)
 
 Then merged into `version/V7` (the `1.5` line), with version `1.5` kept.
 
@@ -18,11 +19,16 @@ Then merged into `version/V7` (the `1.5` line), with version `1.5` kept.
 - A tap on a row opens Packing on that participant.
 - Old tests that accepted only two-part versions now accept `1.4.1`.
 
+## Countdown before the trip (Product Owner addition)
+Design: https://claude.ai/artifact/TC9nf6CFDkfz8bLupkRL9C
+Before the trip's first day, a card replaces "אין תכניות להיום" and "הבא בתור": "הטיול בעוד X ימים" / "הטיול מתחיל מחרתיים" / "הטיול מתחיל מחר", and the trip's first item (a tap opens it). Insurance and contacts are never the first item. With no items, the countdown alone. None on the first day or after.
+Checked on qa with the trip "QA אריזה": 16 days (real date), two days, one day, the first day and the day after (clock shifted), and the tap. Screenshot `screenshots/countdown_16_days.jpg`.
+
 ## Planning default to confirm
 No packing items at all: "עדיין אין פריטים באריזה" with "לרשימת האריזה", and no game suggestion.
 
 ## Checked
-- `npm run check` exit 0; `tests/release-1-4-1.mjs` 7/7.
+- `npm run check` exit 0; `tests/release-1-4-1.mjs` 9/9.
 - qa: 12 files identical to the build, three functions 401 unsigned, Production not changed.
 - On qa, QA trip "QA סרטון סיכום", with the browser's clock shifted (trip dates not edited): before the trip, first flight day, everything packed, the day after, a tap on a participant row and on "משותף". Screenshots in `screenshots/` (top bar cropped).
 - Test data added to that QA trip: four packing items with participants and one flight on 16 December. The items are left partly packed.
