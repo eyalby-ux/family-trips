@@ -1,7 +1,7 @@
 # 1.4.2 (flight check-in): QA results, round 2 (for the development agent)
 
 **Date:** 25 December 2026. **Build:** `1.4.2-3c600c22` on qa.
-**Browser result:** finding 1 is fixed. Nothing found that must be fixed before promotion. One low finding is open. The phone check is still open.
+**Browser result:** finding 1 is fixed. Nothing found that must be fixed before promotion. One low finding is open. The phone check passed 6/6. **QA passes 1.4.2 on qa.**
 QA changed no code.
 
 ## Finding 1: fixed
@@ -27,7 +27,17 @@ Flight day, flight without a link, copy (clipboard simulated), offline (simulate
 Smart Import and link validation were tested in round 1 on `e360c1ff`; their code did not change.
 
 ## Not checked
-On a phone: the site opening in a new tab, real copy and paste, offline, sync to a second phone. A real airline confirmation in Smart Import.
+A real airline confirmation in Smart Import. Which phone models were used was not recorded.
 
 ## Test data
 "QA 1.4.2" (10-17 January) and "QA 1.4.2 טלפון" (25-28 December, for the phone check). Both are QA's.
+
+## Phone check (Product Owner, 25 December, build `1.4.2-3c600c22`): 6/6 pass
+1. Right build and trip after closing and reopening the app
+2. Today: buttons on today's flight and on tomorrow's flight below the taxi
+3. The link opens, and the app is still on Today afterwards
+4. The booking number is copied and pasted exactly
+5. Airplane mode: grey buttons with "צריך חיבור לאינטרנט"; they work again when online
+6. A changed check-in link appears on a second device
+
+Promotion is the Product Owner's decision (deadline 3 January). Rollback: 1.4.1, deploy `6b2e2758a36593a1417b474a`.
