@@ -14,7 +14,7 @@ import {IMPOSTER_ID,IMPOSTER_MIN_PLAYERS,abandon as abandonImposter,clampLaps,ha
 import {celebration as imCelebration,imposterScreen} from './imposter-view.js';
 import {DAILY_ID,accept as dcAcceptEntry,addOffer as dcAddOffer,attachMedia as dcAttachMedia,challengeRequest as dcChallengeRequest,checkVideo as dcCheckVideo,complete as dcComplete,doneCount as dcDoneCount,entryOn as dcEntryOn,extensionOf as dcExtension,locationMessage as dcLocationMessage,mayUploadPhotoNow as dcMayUploadPhoto,mayUploadVideoNow as dcMayUploadVideo,mediaPath as dcMediaPath,normalizeDaily as dcNormalize,offeredHistory as dcOffered,planPoints as dcPlanPoints,challengeDay as dcChallengeDay,setMedia as dcSetMedia,skip as dcSkipDay,todayCard as dcTodayCard}
   from './daily-challenge.js';
-import {CHECKIN_LINK_ERROR,bookingRow,checkinBlock,checkinButton,checkinLink,checkinUrlOf} from './flight-checkin.js';
+import {CHECKIN_LINK_ERROR,bookingRow,checkinBlock,checkinButton,checkinLink,checkinUrlOf,flightsTomorrow} from './flight-checkin.js';
 import {countdownHtml,countdownModel,packingSummary,packingHeroHtml} from './today-packing.js';
 import {dailyPage,todayCardHtml as dcTodayCardHtml} from './daily-challenge-view.js';
 import {generateDailyChallenge} from './game-content-client.js';
@@ -602,7 +602,15 @@ function doneRow(item){
 // card in the plan itself. A short day label ("מחר" or "ו׳ 9.10") sits above the time so a future
 // item can never read as happening today. Under a plan it carries its own small "הבא בתור" label;
 // when nothing is left today it sits under a "הבא בתור" section heading instead (labelled:false).
-function upNextLine(item,{labelled=true}={}){
+// 1.4.2: flights of tomorrow that are not the item already shown get their own card (next in line) or block (countdown)
+function upNextLine(item,options){
+  return upNextCard(item,options)+flightsTomorrow(state.items,addDays(today(),1),item.id).map(flight=>upNextCard(flight,{labelled:false})).join('');
+}
+function countdownCheckin(first){
+  const tomorrow=addDays(today(),1),own=String(first.startAt).slice(0,10)===tomorrow?checkinBlock(first,ciDeps()):'';
+  return own+flightsTomorrow(state.items,tomorrow,first.id).map(flight=>`<p class="ci-for"><bdi>${esc(timeOnly(flight.startAt))}</bdi> · ${esc(flight.title)}</p>${checkinBlock(flight,ciDeps())}`).join('');
+}
+function upNextCard(item,{labelled=true}={}){
   const checkin=String(item.startAt||'').slice(0,10)===addDays(today(),1)?checkinBlock(item,ciDeps()):''; // 1.4.2: the day before the flight
   const line=`<button class="up-next" data-route="detail" data-id="${item.id}"><span class="up-next-when"><bdi>${esc(shortDayLabel(item.startAt))}</bdi><bdi>${esc(timeOnly(item.startAt))}</bdi></span><span class="up-next-body">${labelled?'<small class="muted">הבא בתור</small>':''}<b>${esc(item.title)}</b></span></button>`;
   return checkin?`<div class="up-next-card">${line}${checkin}</div>`:line;
@@ -663,7 +671,7 @@ function todayView(){
   const emptyNote=nothingLeft&&!upNext?'<p class="muted today-empty">אין תכניות להיום.</p>':'';
   const doneBlock=split.done.length?`<details class="done-today" ${doneTodayOpen?'open':''}><summary>הסתיימו היום (${split.done.length})</summary><div class="done-list">${split.done.map(doneRow).join('')}</div></details>`:'';
   const destinationLabel=(state.trip.destinationCountries||[]).join(', ');
-  const countdown=countdownHtml(countdownModel({trip:state.trip,items:state.items,todayKey:today()}),{esc,todayKey:today(),icon:type=>ITEM_TYPES[type]?.icon||'',destination:destinationLabel,extra:first=>String(first.startAt).slice(0,10)===addDays(today(),1)?checkinBlock(first,ciDeps()):''}); // 1.4.1: before the first day
+  const countdown=countdownHtml(countdownModel({trip:state.trip,items:state.items,todayKey:today()}),{esc,todayKey:today(),icon:type=>ITEM_TYPES[type]?.icon||'',destination:destinationLabel,extra:countdownCheckin}); // 1.4.1: before the first day
   return `<section class="card hero"><h2>היום</h2><p class="today-status">${destinationLabel?`${esc(destinationLabel)} · `:''}${fmt(today(),false)}</p>${outOfRangeNote}${leading?dayItemCard(leading,{leading:true}):''}${planBlock}${countdown?countdown:`${upNextBlock}${emptyNote}`}${doneBlock}${packing}${!packing&&suggestedGame?`<div class="game-row suggested-game"><button class="game-open" data-route="game" data-id="${suggestedGame.id}"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>${esc(suggestedGame.title)}</b><small class="muted">הצעת משחק ליום פנוי</small></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button><button class="game-open" data-route="games"><span class="game-icon">${tabler('dice')}</span><span class="row-main"><b>כל המשחקים</b></span>${tabler('chevron').replace('class="ti"','class="ti icon-directional row-chevron"')}</button></div>`:''}</section><section class="card"><div class="section-head quick-head"><h3>גישה מהירה</h3>${quickLinks}</div>${quickContent}</section>${pending.length?`<section class="card"><div class="section-head"><h3>הצעות לבדיקה</h3><span class="badge warn">${pending.length}</span></div><div class="list">${pending.map(suggestionRow).join('')}</div></section>`:''}`;
 }
 

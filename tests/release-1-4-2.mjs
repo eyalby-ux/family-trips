@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {bookingRow,checkinBlock,checkinButton,checkinLink,checkinUrlOf} from '../src/flight-checkin.js';
+import {bookingRow,checkinBlock,checkinButton,checkinLink,checkinUrlOf,flightsTomorrow} from '../src/flight-checkin.js';
 import {buildItemFormValues,suggestionToItem,TYPE_FIELDS} from '../src/ingestion.js';
 import {preserveTrustedFieldsOnMerge} from '../src/smart-import-adapter.js';
 import {flightImportSchema,flightSystemPrompt} from '../netlify/functions/_shared/smart-import-schema.mjs';
@@ -65,11 +65,18 @@ test('the four places are wired, and the Timeline row tap still opens details',(
   assert(card.includes('${checkinBlock(item,ciDeps())}'));
   const next=app.slice(app.indexOf('function upNextLine('),app.indexOf('let doneTodayOpen'));
   assert(next.includes('addDays(today(),1)')&&next.includes('data-route="detail"'));
-  assert(app.includes('extra:first=>'));
+  assert(app.includes('extra:countdownCheckin'));
   const day=app.slice(app.indexOf('function tlDayView('),app.indexOf('function timeline()'));
   assert(day.includes('<button class="dy-main" type="button" data-route="detail"')&&day.includes('class="dy-checkin"'));
   assert(app.includes("detailFact('קישור לצ׳ק-אין'"));
   assert(app.includes("action==='copy-booking'"));
+});
+
+test('the day before: every flight of tomorrow with a link, even behind a taxi or a train',()=>{
+  const at=(id,type,startAt,extra={})=>({id,type,startAt,...extra});
+  const items=[at('taxi','car','2027-01-17T05:30'),at('b','flight','2027-01-17T13:00',{checkinUrl:url}),at('a','flight','2027-01-17T09:00',{checkinUrl:url}),at('nolink','flight','2027-01-17T10:00'),at('later','flight','2027-01-18T09:00',{checkinUrl:url})];
+  assert.deepEqual(flightsTomorrow(items,'2027-01-17','taxi').map(item=>item.id),['a','b']);
+  assert.deepEqual(flightsTomorrow(items,'2027-01-17','a').map(item=>item.id),['b']); // the one already shown is not repeated
 });
 
 test('Smart Import: the link comes only from the source',()=>{

@@ -1374,4 +1374,5 @@ a.ci-btn:hover{color:#fff}.ci-btn:disabled{background:#E4DED7;color:#4A443F;curs
 .countdown .ci-block{padding:0}.countdown .ci-btn:not(:disabled){background:#F3C9A8;color:#123F42}.countdown .ci-block small{color:#BFD9D5}
 .up-next-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;margin-top:8px}.up-next-card>.up-next{margin:0}
 .ci-booking.bare{background:none;padding:0;min-height:0}.ci-url{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:8px}
+.countdown .ci-for{margin:2px 0 -4px;font-size:14px;font-weight:700;color:#fff}
 .dy-checkin{display:flex;justify-content:flex-end;padding:0 10px 10px}

@@ -25,6 +25,9 @@ export function bookingRow(item,{esc,canCopy},{bare=false}={}){ // bare: the det
   if(!number)return '';
   return `<div class="ci-booking${bare?' bare':''}"><span>${bare?'':'מספר הזמנה '}<bdi class="ci-number">${esc(number)}</bdi></span>${canCopy?`<button class="ci-copy" type="button" data-action="copy-booking" data-id="${esc(item.id)}">העתקה</button>`:''}</div>`;
 }
+// the day before: every flight of tomorrow that has a link, whatever else comes first that day (QA round 1, finding 1)
+export const flightsTomorrow=(items,tomorrow,shownId)=>(items||[]).filter(item=>item.id!==shownId&&String(item.startAt||'').slice(0,10)===tomorrow&&checkinUrlOf(item))
+  .sort((a,b)=>String(a.startAt).localeCompare(String(b.startAt)));
 // the whole block under a flight on Today
 export function checkinBlock(item,deps){
   const button=checkinButton(item,deps);
