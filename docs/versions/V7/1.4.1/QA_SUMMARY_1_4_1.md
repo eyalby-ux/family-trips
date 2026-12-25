@@ -2,7 +2,7 @@
 
 ## What to test
 - **Branch:** `dev/1-4-1-today-packing` (from the Production code `6552d8c`). Change under test: `6552d8c..HEAD`.
-- **On qa:** https://qa--familytripz.netlify.app, build `1.4.1-febe6cc` (אודות shows `1.4.1`).
+- **On qa:** https://qa--familytripz.netlify.app, build `1.4.1-be59b5a` (אודות shows `1.4.1`).
 - **Production:** `1.4-6552d8c4`, unchanged. Do not promote or deploy. Rollback target after promotion: deploy `6b2aead16b3705745aa902cd`.
 - **Deadline:** the Product Owner wants it on Production by **30 December**. Report must-fix findings as early as you can.
 

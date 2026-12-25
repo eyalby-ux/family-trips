@@ -7,7 +7,9 @@ const count=(items,name,id)=>({id,name,total:items.length,left:items.filter(item
 export function packingSummary({trip,items,todayKey,packing,participants}){
   const lastDay=departureDay({trip,items});
   if(!lastDay||todayKey>lastDay)return null;
-  const all=(packing||[]).flatMap(list=>list.items||[]);
+  // items that belong only to people who are not "בטיול" are left out: no row shows them, so the list could never finish
+  const going=new Set((participants||[]).filter(person=>person.active!==false).map(person=>person.id));
+  const all=(packing||[]).flatMap(list=>list.items||[]).filter(item=>!(item.participantIds||[]).length||item.participantIds.some(id=>going.has(id)));
   // a row counts only its own items (Packing's participant view also lists the shared ones; this must not)
   const rows=[count(all.filter(item=>!(item.participantIds||[]).length),'משותף','shared'),
     ...(participants||[]).filter(person=>person.active!==false).map(person=>count(all.filter(item=>(item.participantIds||[]).includes(person.id)),person.name,person.id))];
@@ -32,7 +34,10 @@ export function countdownModel({trip,items,todayKey}){
   if(!firstDay||todayKey>=firstDay)return null;
   const days=Math.round((Date.parse(`${firstDay}T00:00:00Z`)-Date.parse(`${todayKey}T00:00:00Z`))/86400000);
   // insurance and contacts have dates too, but nobody starts a trip with them; earlier leftovers are not "in the trip"
-  const first=(items||[]).filter(item=>!['insurance','contact'].includes(item.type)&&String(item.startAt||'').slice(0,10)>=firstDay)
+  const inTrip=(items||[]).filter(item=>!['insurance','contact'].includes(item.type)&&String(item.startAt||'').slice(0,10)>=firstDay);
+  // a hotel's default 12:00 must not come before the flight that gets you there (QA round 1, finding 1)
+  const flightFirstDay=inTrip.some(item=>item.type==='flight'&&item.startAt.slice(0,10)===firstDay);
+  const first=inTrip.filter(item=>!(flightFirstDay&&item.type==='hotel'&&item.startAt.slice(0,10)===firstDay))
     .sort((a,b)=>String(a.startAt).localeCompare(String(b.startAt)))[0]||null;
   const title=days===1?'הטיול מתחיל מחר':days===2?'הטיול מתחיל מחרתיים':`הטיול בעוד ${days} ימים`;
   return {days,title,firstDay,first};

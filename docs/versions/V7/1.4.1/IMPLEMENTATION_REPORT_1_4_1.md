@@ -1,6 +1,6 @@
 # Release 1.4.1 — Implementation report (25 December 2026)
 
-**Build on qa:** `1.4.1-febe6cc` (deploy `6b2e222327f6923ab21b8f0a`).
+**Build on qa:** `1.4.1-be59b5a` (deploy `6b2e2758a36593a1417b474a`).
 **Production:** unchanged, `1.4-6552d8c4`. **Rollback:** restore deploy `6b2aead16b3705745aa902cd`.
 
 ## Branch and commits
@@ -37,3 +37,9 @@ No packing items at all: "עדיין אין פריטים באריזה" with "ל�
 - Anything on a phone.
 - The empty list and a flight on the evening before the trip on screen (unit tests only).
 - A trip with no flight on screen (unit test only).
+
+## QA round 1 fixes (`be59b5a`, approved by the Product Owner)
+1. When the first day has a flight, a hotel that day is not "הדבר הראשון בטיול". An earlier train still is.
+2. Items assigned only to people who are not "בטיול" are left out of X and Y. This changes the kickoff's "all packing items".
+Unit tests added (11/11). Not fixed: findings 3-5, and an imported item with no time may still show "12:00" on the card.
+Promote the tested qa deploy, not a build of `version/V7`, which already contains 1.5.

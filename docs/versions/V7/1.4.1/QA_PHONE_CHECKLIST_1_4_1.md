@@ -18,3 +18,5 @@ Use a QA trip only. Never תאילנד 2027 or אתונה - יולי 2027. First
 15. Two days before → "הטיול מתחיל מחרתיים". One day before → "הטיול מתחיל מחר".
 16. Tap the item in the card → its page opens.
 17. The first day of the trip → no countdown card.
+18. A hotel on the first day at 12:00 and a flight that day at 13:00 → the card shows the flight.
+19. Give an item only to one person, switch them to not "בטיול" → the item is not counted; packing all the rest shows "הכול ארוז".

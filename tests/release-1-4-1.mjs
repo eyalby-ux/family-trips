@@ -32,10 +32,10 @@ test('a flight the evening before the trip is day one; a later flight or a stray
 });
 test('counts: shared alone, each participant only their own, two people share one item, inactive left out',()=>{
   const m=model();
-  assert.deepEqual([m.total,m.packed],[5,2]);
+  assert.deepEqual([m.total,m.packed],[4,2],'the item of the person who is not going is not counted');
   assert.deepEqual(m.rows.map(r=>[r.id,r.total,r.left]),[['shared',2,1],['a',2,1],['b',1,1]]);
   const html=packingHeroHtml(m,{esc});
-  assert(html.includes('נארזו 2 מתוך 5')&&html.includes('נשארו 1')&&html.includes('לחיצה על שורה פותחת את האריזה של אותו משתתף'));
+  assert(html.includes('נארזו 2 מתוך 4')&&html.includes('נשארו 1')&&html.includes('לחיצה על שורה פותחת את האריזה של אותו משתתף'));
   assert(!html.includes('גל'));
 });
 test('everything packed: one button, no rows; a participant with nothing left reads "הכול ארוז"',()=>{
@@ -71,6 +71,18 @@ test('countdown: the first thing in the trip, not insurance, a contact or an old
   assert(!countdownHtml(count('2026-12-25'),{esc,todayKey:'2026-12-25',icon:()=>'',destination:''}).includes('cd-item'),'no items: the countdown alone');
   assert.equal(countdownHtml(null,{esc}),'');
   assert(app.includes('${countdown?countdown:`${upNextBlock}${emptyNote}`}'),'it replaces "next in line" and "no plans today"');
+});
+
+test('QA 1: a hotel on the first day never comes before that day\'s flight; an earlier train still does',()=>{
+  const hotel={id:'h',type:'hotel',startAt:'2027-01-07T12:00'},plane={id:'f',type:'flight',startAt:'2027-01-07T13:00'},train={id:'t',type:'transport',startAt:'2027-01-07T09:00'};
+  assert.equal(count('2026-12-25',[hotel,plane]).first.id,'f');
+  assert.equal(count('2026-12-25',[hotel,plane,train]).first.id,'t');
+  assert.equal(count('2026-12-25',[hotel]).first.id,'h','no flight: the hotel is the first thing');
+});
+test('QA 2: the list finishes even when someone not going has unpacked items; an item shared with someone going counts',()=>{
+  const done=model({packing:[{items:[item([],true),item(['c']),item(['gone'])]}]});
+  assert.deepEqual([done.total,done.packed],[1,1]);assert(packingHeroHtml(done,{esc}).includes('הכול ארוז · 1 מתוך 1'));
+  assert.equal(model({packing:[{items:[item(['a','c'])]}]}).total,1);
 });
 
 let failed=0;
