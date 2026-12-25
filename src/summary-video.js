@@ -6,7 +6,7 @@ import {STORY_ID,normalizeStoryData} from './story.js';
 
 export const MIN_MEDIA=5;
 export const LENGTHS={30:{shots:12,sentences:3},60:{shots:26,sentences:6}};
-export const OPENING_S=2,END_S=3,CARD_S=2.5,CLIP_S=3,SHOT_MAX_S=2.5;
+export const OPENING_S=2,END_S=3,CARD_S=2.5,CLIP_S=3,CLIP_MIN_S=2,SHOT_MAX_S=2.5,SHOT_MIN_S=1;
 
 // ponytail: capture times are shown in the destination's zone for the countries listed here, else in the phone's zone. Add a line per new destination.
 const ZONES={'תאילנד':'Asia/Bangkok','יוון':'Europe/Athens','איטליה':'Europe/Rome','צרפת':'Europe/Paris','ספרד':'Europe/Madrid','אנגליה':'Europe/London','בריטניה':'Europe/London','יפן':'Asia/Tokyo','קפריסין':'Asia/Nicosia','הולנד':'Europe/Amsterdam','אוסטריה':'Europe/Vienna','ישראל':'Asia/Jerusalem'};
@@ -68,6 +68,14 @@ export function selectShots(media,count,{removed=new Set(),opening=''}={}){
   return keys.flatMap(day=>days.get(day).slice(0,taken.get(day))).sort((a,b)=>a.wall.localeCompare(b.wall));
 }
 
+// the chosen length is kept (QA round 1, finding 1): take fewer shots until they fit at their shortest, with room left for the sentence cards
+export function fitShots(media,seconds,{cards=LENGTHS[seconds].sentences,...options}={}){
+  const room=seconds-OPENING_S-END_S-cards*CARD_S;
+  let count=LENGTHS[seconds].shots,shots=selectShots(media,count,options);
+  while(count>1&&shots.reduce((sum,shot)=>sum+(shot.type==='video'?CLIP_MIN_S:SHOT_MIN_S),0)>room)shots=selectShots(media,--count,options);
+  return shots;
+}
+
 const words=text=>String(text||'').trim().split(/\s+/).filter(Boolean);
 export const hasName=(text,participants)=>{
   const clean=` ${String(text).replace(/[^\p{L}\p{N}]+/gu,' ')} `;
@@ -103,12 +111,14 @@ export function pickSentences(sentences,count,{showNames=false,removed=new Set()
 export function storyboard(shots,sentences,seconds,{opening=''}={}){
   const open=shots.find(shot=>shot.key===opening)||shots[0];if(!open)return [];
   const videos=shots.filter(shot=>shot.type==='video').length,stills=shots.length-videos;
-  const room=seconds-OPENING_S-END_S-sentences.length*CARD_S-videos*CLIP_S;
-  const still=Math.min(SHOT_MAX_S,Math.max(1,room/Math.max(1,stills)));
+  const room=seconds-OPENING_S-END_S-sentences.length*CARD_S;
+  // challenge clips get 3 s, and give up to 1 s back when the photos would not fit otherwise
+  const clip=Math.min(CLIP_S,Math.max(CLIP_MIN_S,(room-stills*SHOT_MIN_S)/Math.max(1,videos)));
+  const still=Math.min(SHOT_MAX_S,Math.max(SHOT_MIN_S,(room-videos*clip)/Math.max(1,stills)));
   const days=[...new Set([...shots.map(s=>s.day),...sentences.map(s=>s.day)])].sort(),out=[{kind:'opening',seconds:OPENING_S,shot:open}];
   for(const day of days){
     const today=shots.filter(shot=>shot.day===day);
-    today.forEach((shot,index)=>out.push({kind:'shot',shot,first:index===0,seconds:shot.type==='video'?CLIP_S:still}));
+    today.forEach((shot,index)=>out.push({kind:'shot',shot,first:index===0,seconds:shot.type==='video'?clip:still}));
     for(const sentence of sentences.filter(s=>s.day===day))out.push({kind:'card',sentence,shot:today.at(-1)||shots.reduce((best,s)=>Math.abs(Date.parse(s.day)-Date.parse(day))<Math.abs(Date.parse(best.day)-Date.parse(day))?s:best),seconds:CARD_S});
   }
   out.push({kind:'end',seconds:END_S,shot:open});

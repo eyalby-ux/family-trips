@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {LENGTHS,fileName,hasName,mediaOf,pickSentences,placeFor,playable,selectShots,sentencesOf,storySentence,storyboard,wallTime,wrapLines} from '../src/summary-video.js';
+import {fitShots,LENGTHS,fileName,hasName,mediaOf,pickSentences,placeFor,playable,selectShots,sentencesOf,storySentence,storyboard,wallTime,wrapLines} from '../src/summary-video.js';
 import {afterTripModel} from '../src/today-after-trip.js';
 
 let count=0;
@@ -65,6 +65,15 @@ await test('storyboard: opening, days in order, cards on their day, the end; the
     assert(Math.abs(total-seconds)<0.6,`${seconds}: ${total}`);
   }
   assert.deepEqual(storyboard([],[],30),[]);
+});
+await test('a challenge video every day does not stretch the video (QA round 1, finding 1)',()=>{
+  for(const days of [10,14,20])for(const seconds of [30,60]){
+    const media=Array.from({length:days*3},(_,i)=>{const day=`2027-01-${String(10+Math.floor(i/3)).padStart(2,'0')}`,video=i%3===0;return {key:`m${i}`,kind:video?'challenge':'bingo',type:video?'video':'photo',group:'g',day,wall:`${day}T1${i%3}:00`}});
+    const shots=fitShots(media,seconds),sentences=Array.from({length:LENGTHS[seconds].sentences},(_,i)=>({id:`${i}`,day:shots[i].day,text:'x'}));
+    const board=storyboard(shots,sentences,seconds),total=board.reduce((sum,part)=>sum+part.seconds,0);
+    assert(total<=seconds+.01,`${days} days, ${seconds} s: ${total}`);
+    for(const part of board)if(part.kind==='shot')assert(part.shot.type==='video'?part.seconds>=2&&part.seconds<=3:part.seconds>=1);
+  }
 });
 await test('wrapping keeps a run of English words on one line, and splits it only when it cannot fit',()=>{
   const measure=text=>text.length;

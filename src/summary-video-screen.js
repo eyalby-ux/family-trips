@@ -3,7 +3,7 @@
 import {Output,Mp4OutputFormat,BufferTarget,CanvasSource,AudioBufferSource,Input,BlobSource,MP4,QTFF,CanvasSink,canEncodeAudio,canEncodeVideo} from 'mediabunny';
 import {downloadAttachment} from './cloud-store.js';
 import {getLocalPhoto,hasLocalPhoto,putLocalPhoto} from './local-photos.js';
-import {CLIP_S,LENGTHS,dayNumber,fileName,mediaOf,pickSentences,placeChoices,placeFor,playable,selectShots,sentencesOf,storyboard,wrapLines} from './summary-video.js';
+import {LENGTHS,dayNumber,fileName,fitShots,mediaOf,pickSentences,placeChoices,placeFor,playable,sentencesOf,storyboard,wrapLines} from './summary-video.js';
 import './summary-video.css';
 import appleCider from './music/apple-cider.m4a?url';
 import ciderCourse from './music/cider-course-1.m4a?url';
@@ -65,7 +65,8 @@ function sentenceList(){
   if(!s.words)return [];
   const sentences=onShownDays();
   const picked=pickSentences(sentences,LENGTHS[s.seconds].sentences,{showNames:s.names,removed:s.removed,swapped:s.swapped});
-  return [...picked,...sentences.filter(x=>s.added.has(x.id)&&!s.removed.has(x.id)&&!picked.includes(x))].filter(x=>cardFits(x.text));
+  const added=sentences.filter(x=>s.added.has(x.id)&&!s.removed.has(x.id));
+  return [...added,...picked.filter(x=>!added.includes(x))].filter(x=>cardFits(x.text)).slice(0,LENGTHS[s.seconds].sentences);
 }
 // a day with no photo in the video is not shown, so its sentences are not used either
 const onShownDays=()=>{const days=new Set(shownShots().map(shot=>shot.day));return s.sentences.filter(x=>days.has(x.day))};
@@ -88,7 +89,7 @@ ${gone?'':`<div class="sv-row"><button type="button" data-sv="open" data-key="${
 function previewScreen(){
   const shots=shownShots(),sentences=sentenceList(),listed=s.shots.filter(shot=>!s.removed.has(shot.key));
   const opening=shots.find(shot=>shot.key===s.opening)?.key||shots[0]?.key;
-  const spare=s.words?onShownDays().filter(x=>x.named&&!s.names&&!s.added.has(x.id)&&!s.removed.has(x.id)):[];
+  const spare=s.words&&s.added.size<LENGTHS[s.seconds].sentences?onShownDays().filter(x=>x.named&&!s.names&&!s.added.has(x.id)&&!s.removed.has(x.id)):[];
   const days=[...new Set([...listed,...sentences,...spare].map(x=>x.day))].sort();
   return `${head('תצוגה מוקדמת')}${days.map(day=>`<h3>${dayTitle(day)}</h3><ul class="sv-list">${listed.filter(x=>x.day===day).map(shot=>shotTile(shot,shot.key===opening)).join('')}
 ${sentences.filter(x=>x.day===day).map(x=>`<li class="sv-card"><p>"${esc(x.text)}"</p><div class="sv-row">${onShownDays().some(o=>o.day===day&&o.id!==x.id&&!s.removed.has(o.id)&&(s.names||!o.named))?`<button type="button" data-sv="swap" data-day="${day}">משפט אחר</button>`:''}<button type="button" data-sv="remove" data-key="${x.id}">להוציא</button></div></li>`).join('')}
@@ -116,7 +117,7 @@ const progress=value=>{if(!host||s.progress===value)return;s.progress=value;cons
 
 // ---------- loading the chosen photos and videos ----------
 async function startPrepare(confirmed){
-  s.shots=selectShots(s.media,LENGTHS[s.seconds].shots);s.error='';
+  s.shots=fitShots(s.media,s.seconds,{cards:s.words?Math.min(LENGTHS[s.seconds].sentences,s.sentences.length):0});s.error='';
   if(!confirmed){
     const connection=navigator.connection;
     let bytes=0;for(const shot of s.shots)if(!await hasLocalPhoto(shot.path))bytes+=shot.size||300000;
@@ -280,7 +281,7 @@ async function build(){
       }
       const blob=s.blobs.get(part.shot.key);
       if(part.kind==='shot'&&part.shot.type==='video'&&writer.decodes){
-        const track=await openVideo(blob).getPrimaryVideoTrack(),length=await track.computeDuration(),from=Math.max(0,length/2-CLIP_S/2);
+        const track=await openVideo(blob).getPrimaryVideoTrack(),length=await track.computeDuration(),from=Math.max(0,length/2-part.seconds/2);
         const sink=new CanvasSink(track,{width:W,height:H,fit:'cover',poolSize:2}),times=Array.from({length:count},(_,i)=>Math.min(from+i/FPS,Math.max(0,length-.05)));
         let last=null;
         for await(const wrapped of sink.canvasesAtTimestamps(times)){last=wrapped?.canvas||last;await emit(1,()=>{if(last)ctx.drawImage(last,0,0,W,H);overlay()})}
