@@ -31,8 +31,8 @@ After "להוציא", going "חזרה" and opening the preview again does not re
 |---|---|
 | No card before the trip ends, or on an ended trip without game photos | Pass |
 | Video code fetched only on the tap | Pass |
-| 30 s: 12 shots, every one of the 10 days, 30.1 s, 1080x1920, H.264 + AAC, 15.3 MB, built in 9 s | Pass |
-| 60 s with Apple Cider Juiced: 23 shots, 60.1 s, 39.6 MB, built in 17 s; music throughout, fades at the end | Pass |
+| 30 s: 12 shots chosen, every one of the 10 days; built with 11 after removing one, plus 2 sentence cards: 30.1 s, 1080x1920, H.264 + AAC, 15.3 MB, built in 9 s | Pass |
+| 60 s with Apple Cider Juiced: 23 shots (24 less the removed one), 60.1 s, 39.6 MB, built in 17 s; music throughout, fades at the end | Pass |
 | Opening, captions, sentence card and end card: Hebrew right to left, inside the frame, no author | Pass |
 | No location or other metadata box in the file | Pass |
 | Choosing the opening picture, removing a shot, swapping and adding a sentence | Pass |
