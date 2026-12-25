@@ -1,0 +1,33 @@
+# 1.5 — trip summary video: handoff to QA (2026-12-25)
+
+## Where it is
+- qa: https://qa--familytripz.netlify.app, build `1.5-76714d32`, deploy `6b2e39b66b00c2312db88905`.
+- Code: `version/V7` on GitHub.
+- Production: `1.4.2-3c600c22`, deploy `6b2e35c1deb0f636c002775c`.
+- **Deadline: 1.5 goes to Production only if QA is clean by 4 January 2027.** Only the Product Owner promotes. Otherwise the trip runs on 1.4.2.
+- Rollback after a promotion: restore the 1.4.2 deploy above (this replaces the 1.4 rollback written in the older documents).
+
+## What changed
+- New in 1.5: the "יוצרים סרטון מהטיול" card and screen on an ended trip with at least 5 photos or videos from Bingo and the Daily Challenge; automatic selection; 30 or 60 seconds; sentence cards; optional music.
+- Also in this build: everything on Production (1.4.1 Today before the trip, 1.4.2 flight check-in).
+
+## Read
+In this folder: `IMPLEMENTATION_REPORT_1_5.md`, `QA_PHONE_CHECKLIST_1_5.md`, `QA_TEST_TRIP_1_5.md`, `SPIKE_REPORT_1_5.md`, `FAMILY_TRIPS_SUMMARY_VIDEO_SCOPE_V1.md`, the kickoff prompt.
+The report and checklist name the older build `1.5-ae19e0e`; test `1.5-76714d32`.
+
+## Test data and rules
+- Trip "QA סרטון סיכום" (16–25 December 2026) counts as ended from 26 December. Development later added four per-person packing items and a test flight on 16 December to it.
+- QA trips only; never "תאילנד 2027" or "אתונה - יולי 2027". qa and Production share the same data.
+
+## Checked
+- `npm run check` exit 0 on this code, including `tests/release-1-5.mjs`.
+- 12 compared qa files identical to the build; the three functions answer 401 unsigned.
+- The live video run (30 s and 60 s, desktop browser) was on `1.5-ae19e0e`, not on this build.
+
+## Not checked
+- This build in a browser.
+- Anything on a phone: build time, memory, Hebrew, share sheet, Instagram, saving to the gallery.
+- An undecodable iPhone video, and a place name from a plan item (unit tests only).
+- How the music sounds; Apple Cider opens quietly for about 20 seconds.
+- Offline, the reload prompt after a failed load, the mobile-data warning, the MediaRecorder fallback.
+- The service worker fails to register in the desktop pane; check offline opening on a phone.
