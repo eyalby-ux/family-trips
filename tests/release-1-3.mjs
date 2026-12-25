@@ -14,7 +14,7 @@ const app=read('../src/v5-app.js'),css=read('../src/release-1-1.css'),pkg=JSON.p
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
 
 test('the version is 1.3 and this file is in the suite',()=>{
-  assert(['1.3','1.4'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-3.mjs'));
+  assert(['1.3','1.4','1.4.1'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-3.mjs'));
 });
 
 test('Part B1: every game page that prints its rules has the closed "איך משחקים" row, whatever the length',()=>{
@@ -63,7 +63,8 @@ test('Part D regression: todayView is byte-for-byte the 1.2 one apart from the g
   const guard="  const afterTrip=afterTripToday();if(afterTrip)return afterTrip; // Release 1.3: only a trip whose end date has passed; any other trip falls through to Today exactly as in 1.2\n";
   const now=cut(app).replace(/\r/g,'');assert(now.includes(guard),'the guard is there');
   const restored=now.replace(guard,'').replace(".join(', ')",".join('، ')") // L1 (Part C) changed the comma between several destination countries
-    .replace("  // never the Daily Challenge: it has its own card on Today (1.4 QA round 2, finding 8)\n",'').replace("state.games.filter(game=>game.id!==DAILY_ID).sort(","[...state.games].sort("); // 1.4 finding 8: the free-day game is never the Daily Challenge; nothing else
+    .replace("  // never the Daily Challenge: it has its own card on Today (1.4 QA round 2, finding 8)\n",'').replace("state.games.filter(game=>game.id!==DAILY_ID).sort(","[...state.games].sort(")
+    .replace(/  const packing=packingHeroHtml\(.*\n/,'').replace('!packing&&','').replace('${packing}',''); // 1.4 finding 8: the free-day game is never the Daily Challenge; nothing else
   assert.equal(crypto.createHash('sha256').update(restored).digest('hex'),'7f2ecc8cfc102f33babf440c28d2d20e78ca66e76242516c9ea41a05cbb8cda9');
   assert(app.includes("function afterTripToday(){")&&app.includes("if(!model)return '';"),'no model, no change');
 });

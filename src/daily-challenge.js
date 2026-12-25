@@ -117,16 +117,25 @@ export function departureAirport(item){
   const text=clip(item?.location,100);if(!text)return '';
   return clip(text.split(/\s*(?:→|←|->|–|—|\s-\s)\s*/)[0],60);
 }
-export function challengeDay({trip,items,todayKey}){
+// The trip's own flights, and its first day: the first flight's day when it is on or before the trip start (a flight the evening before), else the trip start.
+function tripFlights({trip,items}){
   // only the trip's own flights: a flight dated far outside the trip (a leftover, a typo) must not become the "first" or "last" one
   const from=trip?.startDate?addDays(trip.startDate,-1):'',to=trip?.endDate?addDays(trip.endDate,1):'9999-12-31';
   const flights=(items||[]).filter(item=>item.type==='flight'&&item.startAt&&dayOfIso(item.startAt)>=from&&dayOfIso(item.startAt)<=to).sort((a,b)=>String(a.startAt).localeCompare(String(b.startAt)));
+  return flights;
+}
+export function departureDay({trip,items}){
+  const first=tripFlights({trip,items})[0],outDay=first?dayOfIso(first.startAt):'';
+  return outDay&&trip?.startDate&&outDay<=trip.startDate?outDay:trip?.startDate||'';
+}
+export function challengeDay({trip,items,todayKey}){
+  const flights=tripFlights({trip,items});
   const first=flights[0],last=flights.length>1?flights[flights.length-1]:null;
   const outDay=first?dayOfIso(first.startAt):'',backDay=last&&dayOfIso(last.startAt)!==outDay?dayOfIso(last.startAt):'';
   if(outDay&&todayKey===outDay)return {venue:'airport_out',airport:departureAirport(first)};
   if(backDay&&todayKey===backDay)return {venue:'airport_back',airport:departureAirport(last)};
-  // the home task is the day before the departure: the first flight's day when it is on or before the trip's first day (a flight the evening before the trip is day one), else the trip's first day
-  const departure=outDay&&trip?.startDate&&outDay<=trip.startDate?outDay:trip?.startDate;
+  // the home task is the day before the departure (the trip's first day, as departureDay says)
+  const departure=departureDay({trip,items});
   if(departure&&todayKey===addDays(departure,-1))return {venue:'home',airport:''};
   return {venue:'',airport:''};
 }
