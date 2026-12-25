@@ -30,3 +30,9 @@
 - Commit `3c600c2`; on qa as `1.4.2-3c600c22`, deploy `6b2e35c1deb0f636c002775c`. This is now the build to promote.
 - Checked: `npm run check` exit 0; 8 of 8 files identical; functions 401; both of QA's cases viewed in "QA 1.4.2" (dates simulated, nothing edited).
 - Not checked: on a phone.
+
+## Promotion (approved by the Product Owner, 2026-12-25)
+- Production: `1.4.2-3c600c22`, deploy `6b2e35c1deb0f636c002775c` (the tested qa deploy, not rebuilt).
+- After promotion: 8 of 8 compared files identical to qa; the three functions answer 401 unsigned.
+- Rollback: restore the 1.4.1 deploy `6b2e2758a36593a1417b474a`.
+- Open: QA finding 2 (overnight return landing after the trip's end date), low.
