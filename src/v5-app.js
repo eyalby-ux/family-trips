@@ -2522,7 +2522,7 @@ function detailView(){
   const locationRow=item.location?detailFact('מיקום',`${navHref?link(navHref,'pin',esc(locationLabel(item)),'fact-underline'):esc(locationLabel(item))}`):'';
   const facts=[
     providerRow,siteRow,
-    checkinUrlOf(item)?detailFact('מספר הזמנה',bookingRow(item,ciDeps())):detailFact('מספר הזמנה',item.confirmationNumber?`<bdi>${esc(item.confirmationNumber)}</bdi>`:''),
+    checkinUrlOf(item)?detailFact('מספר הזמנה',bookingRow(item,ciDeps(),{bare:true})):detailFact('מספר הזמנה',item.confirmationNumber?`<bdi>${esc(item.confirmationNumber)}</bdi>`:''),
     checkinUrlOf(item)?detailFact('קישור לצ׳ק-אין',`<bdi dir="ltr" class="ci-url">${esc(checkinUrlOf(item))}</bdi>${checkinButton(item,ciDeps())}`):'',
     locationRow,
     item.phone?detailFact('טלפון',link(`tel:${item.phone}`,'phone','התקשרות')):'',

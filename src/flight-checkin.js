@@ -20,10 +20,10 @@ export function checkinButton(item,{esc,online,label='צ׳ק-אין לטיסה',
   return `<a class="ci-btn ${variant}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span></a>`;
 }
 // the airline's page asks for it
-export function bookingRow(item,{esc,canCopy}){
+export function bookingRow(item,{esc,canCopy},{bare=false}={}){ // bare: the details page already names the row
   const number=String(item?.confirmationNumber||'').trim();
   if(!number)return '';
-  return `<div class="ci-booking"><span>מספר הזמנה <bdi class="ci-number">${esc(number)}</bdi></span>${canCopy?`<button class="ci-copy" type="button" data-action="copy-booking" data-id="${esc(item.id)}">העתקה</button>`:''}</div>`;
+  return `<div class="ci-booking${bare?' bare':''}"><span>${bare?'':'מספר הזמנה '}<bdi class="ci-number">${esc(number)}</bdi></span>${canCopy?`<button class="ci-copy" type="button" data-action="copy-booking" data-id="${esc(item.id)}">העתקה</button>`:''}</div>`;
 }
 // the whole block under a flight on Today
 export function checkinBlock(item,deps){
