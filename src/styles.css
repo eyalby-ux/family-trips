@@ -1359,3 +1359,7 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 .tp-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .tp-row:last-child{border-bottom:0}.tp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp-row .tp-bar{width:84px;height:6px;flex:none}.tp-left{min-width:64px;font-size:13px;text-align:end}.tp-done{font-weight:700;color:#2F6B4F}
+.countdown{display:flex;flex-direction:column;gap:12px;padding:18px 16px 14px;border-radius:20px;background:#123F42;color:#fff}
+.countdown h3{margin:0;font-size:24px;line-height:1.25;color:#fff}.cd-sub{font-size:14px;color:#BFD9D5}
+.cd-item{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:14px;background:#fff;color:#123F42;font:inherit;text-align:start;cursor:pointer}
+.cd-icon{flex:none;display:flex;font-size:22px}.cd-text{display:flex;flex-direction:column;min-width:0}.cd-text small{font-size:12px;color:#5F5853}

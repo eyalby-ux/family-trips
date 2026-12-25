@@ -25,3 +25,30 @@ export function packingHeroHtml(model,{esc}){
   const rows=model.rows.map(row=>`<button class="tp-row" type="button" data-action="today-packing" data-participant="${esc(row.id)}"><span class="tp-name">${esc(row.name)}</span>${bar(row.total-row.left,row.total)}<span class="tp-left${row.left?'':' tp-done'}">${row.left?`נשארו ${row.left}`:'הכול ארוז'}</span></button>`).join('');
   return `<div class="today-packing">${head}<div>${rows}</div><small class="muted">לחיצה על שורה פותחת את האריזה של אותו משתתף</small></div>`;
 }
+
+// Before the first day (not on it): how long until the trip, and the first thing in it.
+export function countdownModel({trip,items,todayKey}){
+  const firstDay=departureDay({trip,items});
+  if(!firstDay||todayKey>=firstDay)return null;
+  const days=Math.round((Date.parse(`${firstDay}T00:00:00Z`)-Date.parse(`${todayKey}T00:00:00Z`))/86400000);
+  // insurance and contacts have dates too, but nobody starts a trip with them; earlier leftovers are not "in the trip"
+  const first=(items||[]).filter(item=>!['insurance','contact'].includes(item.type)&&String(item.startAt||'').slice(0,10)>=firstDay)
+    .sort((a,b)=>String(a.startAt).localeCompare(String(b.startAt)))[0]||null;
+  const title=days===1?'הטיול מתחיל מחר':days===2?'הטיול מתחיל מחרתיים':`הטיול בעוד ${days} ימים`;
+  return {days,title,firstDay,first};
+}
+
+const dayText=(date,options)=>new Intl.DateTimeFormat('he-IL',{...options,timeZone:'UTC'}).format(new Date(`${date}T00:00:00Z`));
+
+export function countdownHtml(model,{esc,todayKey,icon,destination}){
+  if(!model)return '';
+  const {first,firstDay,title}=model;
+  const sub=[destination,dayText(firstDay,{weekday:'long',day:'numeric',month:'long'})].filter(Boolean).join(' · ');
+  let row='';
+  if(first){
+    const date=first.startAt.slice(0,10),time=first.startAt.slice(11,16),away=Math.round((Date.parse(date)-Date.parse(todayKey))/86400000);
+    const when=['הדבר הראשון בטיול',away===1?'מחר':away===2?'מחרתיים':dayText(date,{day:'numeric',month:'short'}),time].filter(Boolean).join(' · ');
+    row=`<button class="cd-item" type="button" data-route="detail" data-id="${esc(first.id)}"><span class="cd-icon" aria-hidden="true">${icon(first.type)}</span><span class="cd-text"><small>${esc(when)}</small><b>${esc(first.title)}</b></span></button>`;
+  }
+  return `<div class="countdown"><div><h3>${title}</h3><span class="cd-sub">${esc(sub)}</span></div>${row}</div>`;
+}
