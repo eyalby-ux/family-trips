@@ -1355,7 +1355,7 @@ button.tl-stat{border:0;font:inherit;cursor:pointer}
 /* 1.4.1: Today before the trip -- the packing list */
 .today-packing{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .today-packing p{margin:0}.tp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tp-head h3{margin:0}
-.tp-bar{display:block;height:8px;border-radius:999px;background:var(--border);overflow:hidden}.tp-bar span{display:block;height:100%;background:var(--green,#2F946B)}
+.tp-bar{display:block;height:8px;border-radius:999px;background:var(--border);overflow:hidden}.tp-bar span{display:block;height:100%;background:#2F946B}
 .tp-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .tp-row:last-child{border-bottom:0}.tp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp-row .tp-bar{width:84px;height:6px;flex:none}.tp-left{min-width:64px;font-size:13px;text-align:end}.tp-done{font-weight:700;color:#2F6B4F}
