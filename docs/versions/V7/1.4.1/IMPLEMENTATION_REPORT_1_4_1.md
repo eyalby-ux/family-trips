@@ -43,3 +43,8 @@ No packing items at all: "עדיין אין פריטים באריזה" with "ל�
 2. Items assigned only to people who are not "בטיול" are left out of X and Y. This changes the kickoff's "all packing items".
 Unit tests added (11/11). Not fixed: findings 3-5, and an imported item with no time may still show "12:00" on the card.
 Promote the tested qa deploy, not a build of `version/V7`, which already contains 1.5.
+
+## Promotion (25 December 2026)
+The Product Owner approved. `restoreSiteDeploy` of the tested qa deploy `6b2e2758a36593a1417b474a` (`1.4.1-be59b5a3`); no rebuild.
+Checked: Netlify reports that deploy as published; 8 files identical between Production and qa; three functions 401 unsigned.
+**Rollback:** restore `6b2aead16b3705745aa902cd` (`1.4-6552d8c4`).
