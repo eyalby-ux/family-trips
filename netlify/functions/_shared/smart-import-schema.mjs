@@ -107,6 +107,7 @@ const flightSegmentSchema={type:'object',additionalProperties:false,properties:{
 export const flightImportSchema={type:'object',additionalProperties:false,properties:{
   acquisitionState:{type:'string',enum:['acquired','partial','access_required','unreadable','failed']},
   bookingReference:{type:'string'},
+  checkinUrl:{type:'string'},
   amount:{type:'string'},
   currency:{type:'string'},
   passengers:{type:'array',items:{type:'object',additionalProperties:false,properties:{name:{type:'string'},eTicketNumber:{type:'string'},certainty:{type:'string',enum:['exact','needs_review','unreadable']}},required:['name','eTicketNumber','certainty']}},
@@ -114,9 +115,9 @@ export const flightImportSchema={type:'object',additionalProperties:false,proper
   unresolved:{type:'array',items:{type:'string'}},
   explicitlyAbsent:{type:'array',items:{type:'string'}},
   warnings:{type:'array',items:{type:'string'}},
-},required:['acquisitionState','bookingReference','amount','currency','passengers','segments','unresolved','explicitlyAbsent','warnings']};
+},required:['acquisitionState','bookingReference','checkinUrl','amount','currency','passengers','segments','unresolved','explicitlyAbsent','warnings']};
 
-export const flightSystemPrompt=`You are the bounded FamilyTrips Flight Smart Import extractor. Return only evidence-backed structured data from the supplied source. Do not fabricate, silently correct, infer from general knowledge, or use values from another source; leave a string field empty ("") when the source genuinely does not show it, rather than guessing. This is a review proposal and never a final write.
+export const flightSystemPrompt=`You are the bounded FamilyTrips Flight Smart Import extractor. Return only evidence-backed structured data from the supplied source. checkinUrl is the airline's online check-in web address ONLY when the source itself contains that full link and labels it as check-in: copy it character for character. Leave it empty for every other link (the airline's home page, manage booking, terms, baggage) and never build, complete or guess an address. Do not fabricate, silently correct, infer from general knowledge, or use values from another source; leave a string field empty ("") when the source genuinely does not show it, rather than guessing. This is a review proposal and never a final write.
 
 A source may show one or more flight segments (legs). Return every real segment as its own entry in segments, in the order they appear. Mark a segment status "void" ONLY when it is explicitly labelled VOID/cancelled, OR when it has NONE of flight number, departure airport, arrival airport, departure date/time and arrival date/time readable at all — every one of those five is missing, not just one. A segment that has some of those five and is missing others (for example a boarding pass, which normally shows no arrival date/time at all) is status "confirmed": leave only the specific missing field(s) empty, do not void the whole segment over one missing field. Never invent values to fill a void segment, and never omit it from the array (the caller decides whether to keep or skip it).
 

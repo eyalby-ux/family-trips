@@ -23,7 +23,7 @@ function harness({places=[place('p1','פארק הירקון','park'),place('p2',
   return {run,log,store};
 }
 
-test('version 1.4 or 1.4.1 and this file is in the suite',()=>{assert(['1.4','1.4.1'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-4.mjs'))});
+test('version 1.4 or 1.4.1 and this file is in the suite',()=>{assert(['1.4','1.4.1','1.4.2'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-4.mjs'))});
 
 test('a named place is kept only if Google returned it; an invented place is refused and the family gets a kind of place',async()=>{
   const h=harness({model:()=>({kind:'photo',title:'מסעדת פלא',task:'צלמו תמונה במסעדה המצוינת הזאת ברחוב.',placeId:'invented-1',placeKind:'',mapsQuery:''})});

@@ -1,3 +1,4 @@
+import {checkinLink} from './flight-checkin.js';
 import {isValidCalendarDate,normalizeFlightDateString,parseTimeValue} from './operational-data.js';
 
 // Flight Smart Import (0.6.5). Mirrors the Hotel Smart Import architecture (immutable source
@@ -101,6 +102,7 @@ export function smartImportFlightResultToSuggestions(result,source,now=new Date(
       confirmationNumber:String(draft.bookingReference||'').trim(),
       location:route,
       website:'',
+      ...(checkinLink(draft.checkinUrl).value?{checkinUrl:checkinLink(draft.checkinUrl).value}:{}), // only a link the source itself shows; https only
       phone:'',
       startAt:dateTime(segment.departureDate,segment.departureTime),
       endAt:dateTime(segment.arrivalDate,segment.arrivalTime),

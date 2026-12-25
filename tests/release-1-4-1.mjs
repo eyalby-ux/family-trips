@@ -16,7 +16,7 @@ const packing=[{items:[item([]),item(undefined,true),item(['a'],true)]},{items:[
 const model=(over={})=>packingSummary({trip,items:[flight('2027-01-07T13:00'),flight('2027-01-26T09:00')],todayKey:'2026-12-25',packing,participants:people,...over});
 const esc=value=>String(value);
 
-test('version 1.4.1 and this file is in the suite',()=>{assert.equal(pkg.version,'1.4.1');assert(pkg.scripts.test.includes('node tests/release-1-4-1.mjs'))});
+test('version 1.4.1 or 1.4.2 and this file is in the suite',()=>{assert(['1.4.1','1.4.2'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-4-1.mjs'))});
 test('the day rule: before the trip and on the first flight day; the day after is the 1.4 Today again',()=>{
   for(const todayKey of ['2026-12-25','2027-01-06','2027-01-07'])assert(model({todayKey}),todayKey);
   for(const todayKey of ['2027-01-08','2027-01-26','2027-02-01'])assert.equal(model({todayKey}),null,todayKey);

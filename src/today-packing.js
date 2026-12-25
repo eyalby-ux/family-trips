@@ -45,7 +45,7 @@ export function countdownModel({trip,items,todayKey}){
 
 const dayText=(date,options)=>new Intl.DateTimeFormat('he-IL',{...options,timeZone:'UTC'}).format(new Date(`${date}T00:00:00Z`));
 
-export function countdownHtml(model,{esc,todayKey,icon,destination}){
+export function countdownHtml(model,{esc,todayKey,icon,destination,extra}){
   if(!model)return '';
   const {first,firstDay,title}=model;
   const sub=[destination,dayText(firstDay,{weekday:'long',day:'numeric',month:'long'})].filter(Boolean).join(' · ');
@@ -53,7 +53,7 @@ export function countdownHtml(model,{esc,todayKey,icon,destination}){
   if(first){
     const date=first.startAt.slice(0,10),time=first.startAt.slice(11,16),away=Math.round((Date.parse(date)-Date.parse(todayKey))/86400000);
     const when=['הדבר הראשון בטיול',away===1?'מחר':away===2?'מחרתיים':dayText(date,{day:'numeric',month:'short'}),time].filter(Boolean).join(' · ');
-    row=`<button class="cd-item" type="button" data-route="detail" data-id="${esc(first.id)}"><span class="cd-icon" aria-hidden="true">${icon(first.type)}</span><span class="cd-text"><small>${esc(when)}</small><b>${esc(first.title)}</b></span></button>`;
+    row=`<button class="cd-item" type="button" data-route="detail" data-id="${esc(first.id)}"><span class="cd-icon" aria-hidden="true">${icon(first.type)}</span><span class="cd-text"><small>${esc(when)}</small><b>${esc(first.title)}</b></span></button>${extra?extra(first):''}`;
   }
   return `<div class="countdown"><div><h3>${title}</h3><span class="cd-sub">${esc(sub)}</span></div>${row}</div>`;
 }
