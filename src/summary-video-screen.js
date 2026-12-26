@@ -53,10 +53,9 @@ const head=title=>`<header class="sv-head"><h2>${title}</h2><button type="button
 const check=(name,label,count,on)=>`<label class="sv-source"><input type="checkbox" name="${name}" ${on?'checked':''}><span>${label}</span><b>${count}</b></label>`;
 const choice=(name,value,label,on)=>`<label class="sv-choice"><input type="radio" name="${name}" value="${value}" ${on?'checked':''}><span>${label}</span></label>`;
 function setupScreen(){
-  return `${head('יוצרים סרטון מהטיול')}<h3>מה נכנס</h3>${check('games','מהמשחקים',s.media.length,s.games)}${check('words','משפטים שכתבתם',s.sentences.length,s.words)}
+  return `${head('יוצרים סרטון מהטיול')}<h3>מה נכנס</h3>${check('games','מהמשחקים',s.media.length,s.games)}${check('words','משפטים שכתבתם',s.sentences.length,s.words)}<label class="sv-source"><input type="checkbox" name="names" ${s.names?'checked':''}><span>להציג שמות</span></label>
 <h3>אורך</h3><div class="sv-row">${choice('seconds',30,'30 שניות',s.seconds===30)}${choice('seconds',60,'דקה',s.seconds===60)}</div>
 <h3>מוזיקה</h3><div class="sv-row">${choice('music','','בלי מוזיקה',!s.music)}${MUSIC.map(track=>choice('music',track.id,esc(track.title),s.music===track.id)).join('')}</div>
-<label class="sv-source"><input type="checkbox" name="names" ${s.names?'checked':''}><span>להציג שמות</span></label>
 ${navigator.onLine?'':'<p class="sv-note">צריך חיבור לאינטרנט כדי להוריד את התמונות. תמונות שנמצאות בטלפון הזה ייכנסו.</p>'}
 ${s.error?`<p class="sv-error" role="alert">${esc(s.error)}</p>`:''}
 <button type="button" class="sv-main" data-sv="prepare" ${s.games&&s.media.length?'':'disabled'}>לתצוגה מוקדמת</button>`;
@@ -91,7 +90,7 @@ function previewScreen(){
   const opening=shots.find(shot=>shot.key===s.opening)?.key||shots[0]?.key;
   const spare=s.words&&s.added.size<LENGTHS[s.seconds].sentences?onShownDays().filter(x=>x.named&&!s.names&&!s.added.has(x.id)&&!s.removed.has(x.id)):[];
   const days=[...new Set([...listed,...sentences,...spare].map(x=>x.day))].sort();
-  return `${head('תצוגה מוקדמת')}${days.map(day=>`<h3>${dayTitle(day)}</h3><ul class="sv-list">${listed.filter(x=>x.day===day).map(shot=>shotTile(shot,shot.key===opening)).join('')}
+  return `${head('תצוגה מוקדמת')}${s.names?'<p class="sv-note" role="status">שמות מוצגים בסרטון</p>':''}${days.map(day=>`<h3>${dayTitle(day)}</h3><ul class="sv-list">${listed.filter(x=>x.day===day).map(shot=>shotTile(shot,shot.key===opening)).join('')}
 ${sentences.filter(x=>x.day===day).map(x=>`<li class="sv-card"><p>"${esc(x.text)}"</p><div class="sv-row">${onShownDays().some(o=>o.day===day&&o.id!==x.id&&!s.removed.has(o.id)&&(s.names||!o.named))?`<button type="button" data-sv="swap" data-day="${day}">משפט אחר</button>`:''}<button type="button" data-sv="remove" data-key="${x.id}">להוציא</button></div></li>`).join('')}
 ${spare.filter(x=>x.day===day).map(x=>`<li class="sv-card sv-spare"><p>"${esc(x.text)}"</p><small>יש כאן שם</small><button type="button" data-sv="add" data-key="${x.id}">להוסיף</button></li>`).join('')}</ul>`).join('')}
 ${s.error?`<p class="sv-error" role="alert">${esc(s.error)}</p>`:''}

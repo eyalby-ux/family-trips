@@ -10,6 +10,13 @@ const test=async(name,fn)=>{try{await fn();count++}catch(error){console.error(`F
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r/g,'');
 const pkg=JSON.parse(read('../package.json')),app=read('../src/v5-app.js'),screen=read('../src/summary-video-screen.js');
 
+await test('names: off on every open, the box sits with the content choices, and the preview says when they are on',async()=>{
+  const screen=(await import('node:fs/promises')).readFile(new URL('../src/summary-video-screen.js',import.meta.url),'utf8');
+  const source=await screen;
+  assert.match(source,/names:false/);
+  assert.ok(source.indexOf('name="names"')<source.indexOf('<h3>אורך</h3>'),'the names box must not sit by the music or the main button');
+  assert.match(source,/\$\{s\.names\?'<p class="sv-note" role="status">שמות מוצגים בסרטון<\/p>':''\}/);
+});
 await test('version 1.5 and this file is in the suite',()=>{assert.equal(pkg.version,'1.5');assert(pkg.scripts.test.includes('node tests/release-1-5.mjs'))});
 
 const found=(path,foundAt)=>({photoPath:path,foundAt});
