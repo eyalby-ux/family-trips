@@ -483,7 +483,7 @@ test('S11 (QA round 4): the celebration popup at the end of a story says "מיל
 });
 
 test('the version stays 0.9.7-compatible and the suite is registered',()=>{
-  assert.match(pkg.version,/^(0\.9\.[789]|1\.([012345]|4\.[12]))$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-7.mjs'));
+  assert.match(pkg.version,/^(0\.9\.[789]|1\.([012345]|4\.[12]|5\.1))$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-7.mjs'));
 });
 
 let failed=0;

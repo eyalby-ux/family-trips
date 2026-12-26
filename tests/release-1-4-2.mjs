@@ -15,7 +15,7 @@ const url='https://air.example.com/checkin';
 const flight={id:'f1',type:'flight',title:'LY081',checkinUrl:url,confirmationNumber:'ABC123'};
 const form=fields=>new Map(Object.entries({type:'flight',title:'x',...fields}));
 
-test('version 1.4.2, or 1.5 which includes it, and this file is in the suite',()=>{assert(['1.4.2','1.5'].includes(pkg.version));assert(pkg.scripts.test.includes('tests/release-1-4-2.mjs'));});
+test('version 1.4.2, or 1.5 which includes it, and this file is in the suite',()=>{assert(['1.4.2','1.5','1.5.1'].includes(pkg.version));assert(pkg.scripts.test.includes('tests/release-1-4-2.mjs'));});
 
 test('the link: https only, empty is fine, unsafe is refused',()=>{
   assert.deepEqual(checkinLink(''),{ok:true,value:''});

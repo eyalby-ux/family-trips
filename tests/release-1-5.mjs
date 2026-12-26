@@ -17,7 +17,7 @@ await test('names: off on every open, the box sits with the content choices, and
   assert.ok(source.indexOf('name="names"')<source.indexOf('<h3>אורך</h3>'),'the names box must not sit by the music or the main button');
   assert.match(source,/\$\{s\.names\?'<p class="sv-note" role="status">שמות מוצגים בסרטון<\/p>':''\}/);
 });
-await test('version 1.5 and this file is in the suite',()=>{assert.equal(pkg.version,'1.5');assert(pkg.scripts.test.includes('node tests/release-1-5.mjs'))});
+await test('version 1.5 and this file is in the suite',()=>{assert(['1.5','1.5.1'].includes(pkg.version));assert(pkg.scripts.test.includes('node tests/release-1-5.mjs'))});
 
 const found=(path,foundAt)=>({photoPath:path,foundAt});
 const state={trip:{id:'t',name:'תאילנד',startDate:'2027-01-07',endDate:'2027-01-26',destinationCountries:['תאילנד']},
@@ -120,12 +120,12 @@ await test('privacy and scope: nothing is sent or stored; the games are only rea
   assert(screen.includes('JSON.parse(JSON.stringify(state))'),'the screen works on a copy');
   assert.equal(fileName({name:'תאילנד 2027',endDate:'2027-01-26'}),'FamilyTrips-תאילנד-2027-2027.mp4');
 });
-await test('regression: Today is the 1.4 one apart from the approved 1.4.1 packing block',()=>{
+await test('regression: Today is the 1.4 one apart from the approved 1.4.1 packing block and the 1.5.1 card position',()=>{
   const cut=(from,to)=>{const a=app.indexOf(from),b=app.indexOf(to,a);assert(a>=0&&b>a,from);return app.slice(a,b)};
   const hash=text=>crypto.createHash('sha256').update(text).digest('hex').slice(0,16);
   const today14=cut('function todayView(){','// Beta 0.9.4.1: ציר הזמן redesign').replace(/  const packing=packingHeroHtml\(.*\n/,'').replace('!packing&&','').replace('${packing}','')
     .replace(/  const countdown=countdownHtml\(.*\n/,'').replace('${countdown?countdown:`${upNextBlock}${emptyNote}`}','${upNextBlock}${emptyNote}'); // 1.4.1
   assert.equal(hash(today14),'c8605ad757a4893a');
-  assert.equal(hash(cut('function todayWithChallenge(){','\n}\n')),'c509e3b4873fa95c');
+  assert.equal(hash(cut('function todayWithChallenge(){','\n}\n')),'5d53150ab573238a');
 });
 console.log(`release 1.5 tests passed (${count})`);

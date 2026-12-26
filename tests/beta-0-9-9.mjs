@@ -302,7 +302,7 @@ test('the wiring: every pk- action exists and is routed, the checkboxes and the 
 });
 test('styles exist for every screen, and the version and the suite are registered',()=>{
   for(const selector of ['.pk-entry','.pk-spark','.pk-mark','.pk-notice','.pk-screen','.pk-card','.pk-card.editing','.pk-cat','.pk-reason','.pk-people','.pk-one','.pk-card-actions','.pk-state','.pk-state-actions','.pk-all-done'])assert(css.includes(selector),selector);
-  assert.match(pkg.version,/^(0\.9\.9|1\.([012345]|4\.[12]))$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-9.mjs')&&pkg.scripts.check.includes('node tests/beta-0-9-9.mjs')||pkg.scripts.check.includes('npm test'));
+  assert.match(pkg.version,/^(0\.9\.9|1\.([012345]|4\.[12]|5\.1))$/);assert(pkg.scripts.test.includes('node tests/beta-0-9-9.mjs')&&pkg.scripts.check.includes('node tests/beta-0-9-9.mjs')||pkg.scripts.check.includes('npm test'));
   for(const file of ['netlify/functions/_shared/packing-suggestions.mjs','src/packing-suggestions.js','src/packing-suggestions-view.js'])assert(pkg.scripts.check.includes(`node --check ${file}`),file);
 });
 

@@ -1352,7 +1352,10 @@ function todayWithChallenge(){
   if(!state.trip||!dcGame())return base;
   const card=dcTodayCardHtml(dcTodayCard({trip:state.trip,items:state.items,daily:dcDaily(),todayKey:today(),online:navigator.onLine}),{esc,tabler});   // only on a trip in progress; todayView itself is untouched
   if(!card)return base;
-  const cut=base.indexOf('</section>');   // right under the first (hero) block, as in the mockup
+  // 1.5.1: today's challenge comes before anything of a later day (the countdown, or "next in line")
+  const later=base.search(/<div class="countdown">|<div class="today-section-label">הבא בתור<|<div class="up-next-card">|<button class="up-next"/);
+  if(later>=0)return base.slice(0,later)+card+base.slice(later);
+  const cut=base.indexOf('</section>');   // otherwise right under the first (hero) block, as in the mockup
   return cut<0?base+card:base.slice(0,cut+10)+card+base.slice(cut+10);
 }
 function dcRowText(){
