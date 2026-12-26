@@ -59,3 +59,11 @@ A track is fetched only when a video is built with it. If it does not arrive, th
 
 ## Rollback
 Restore deploy `6b2aead16b3705745aa902cd` (1.4). No data, rules or function changes to undo.
+
+## Promotion to Production, 2026-12-26
+- Approved by the Product Owner: "promote 1.5".
+- Published the tested qa deploy `6b2f695b3e4e7648c7059b56` without a rebuild: build `1.5-49c48a70`.
+- Rollback: 1.4.2 deploy `6b2e35c1deb0f636c002775c`.
+- Checked: published deploy id matches; 16 of 16 files identical to qa; functions 401.
+- Known gaps at promotion (from QA): no iPhone-filmed video was used in a build; the names line was seen in the browser only; this build was not run on Android.
+- Open low findings: 2, 3 and 4.
