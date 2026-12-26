@@ -1,12 +1,41 @@
-# 1.5 for the planning assistant (2026-12-24)
+# For the planning assistant (2026-12-26)
 
-- **Build:** `1.5-ae19e0e` on `qa` only. Production still `1.4-6552d8c4`. Commits `83eabdc`, `4a9eff0`, `9c0b76c` pushed; `ae19e0e` (music) not yet.
-- **Works on desktop:** card, preview, 30 s and 60 s MP4 on the QA trip. Gate passes.
-- **Open:**
-  1. Phone results (time, memory, Hebrew, Instagram), due 26 December.
-  2. Music is in: Apple Cider and Apple Cider Juiced (CC0). "בלי מוזיקה" is still the default.
-  3. Family iPhones set to "Most Compatible".
-  4. QA phone run (`QA_PHONE_CHECKLIST_1_5.md`); the QA trip counts as ended from 26 December.
-  5. One sentence per day means few cards if the family plays on few days. A Product Owner call if more are wanted.
-- **4 January gate:** reachable if the phone checks happen by about 28 December, leaving a week for fixes. The risk is what the phones show, which desktop cannot.
-- **Pre-flight:** iPhones to Most Compatible; open the app once online on each phone.
+Replaces the 24 December summary.
+
+## Where things stand
+- **Production:** `1.5-49c48a70` (deploy `6b2f695b3e4e7648c7059b56`), approved by the Product Owner on 26 December, ahead of the 4 January gate. The trip (7–26 January) runs on 1.5.
+- **qa:** the same build.
+- **Rollback:** 1.4.2, deploy `6b2e35c1deb0f636c002775c`. No data, rules or function changes to undo.
+- **QA's Production check:** requested, result not in yet.
+- `version/V7` on GitHub holds the code, the promotion record and QA's results.
+
+## Since 1.4.1
+- **1.4.2, flight check-in:** in Production on 25 December, QA closed.
+- **1.5, trip summary video:** 30 or 60 second video from Bingo and Daily Challenge photos and videos, with the family's sentences and optional music. The app chooses, the family can change.
+
+## Changed from the 1.5 scope
+- A video is kept to its length. On long trips some days are left out, so "at least one shot per day" does not hold there.
+- Sentence cards are limited to 3 (30 s) or 6 (60 s), at most one per day unless added by hand.
+- "להציג שמות" moved to "מה נכנס" after it was ticked by mistake in the phone test; the preview now says when names are on. It is off every time the screen opens.
+
+## Known gaps in testing
+- A video filmed on an iPhone was never used in a build.
+- The names line in the preview was seen in the browser only.
+- The final build was not run on Android (the previous one passed on Android and iPhone).
+
+## Open, low, for a later version
+| Version | Finding |
+|---|---|
+| 1.4.2 #2 | An overnight return landing after the trip ends gets no day-before check-in button when nothing else is next |
+| 1.5 #2 | "משפט אחר" on a sentence added by hand changes a different card |
+| 1.5 #3 | A removed photo or sentence cannot be restored |
+| 1.5 #4 | "TLV → BKK" wrapping after the arrow leaves it pointing at TLV |
+
+## Before the trip
+1. Each family member closes and reopens the app once online, to pick up 1.5.
+2. iPhones: camera format "Most Compatible".
+3. Make one video that includes a clip filmed on an iPhone.
+
+## To decide
+- **Freeze until after the trip?** Developer's recommendation: yes, fix only what blocks use.
+- **QA trips:** "QA סרטון סיכום" and "QA 1.4.2 טלפון" are still in the shared database (qa and Production use the same one). Delete them before the trip, or keep them.
