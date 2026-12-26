@@ -2,7 +2,8 @@
 
 **Date:** 26 December 2026. **Build:** `1.5-49c48a70` on qa (commit `49c48a7`).
 **Browser result:** finding 5 is fixed. No new findings, nothing blocks promotion.
-**Still open:** a short phone check of this build. Do not promote before it and the Product Owner's approval.
+**iPhone result:** passed, with one item not confirmed on a phone (below). QA on qa is complete.
+Promotion still needs the Product Owner's direct approval.
 QA changed no code.
 
 ## Checked at 390x844 on "QA סרטון סיכום"
@@ -18,8 +19,15 @@ QA changed no code.
 
 The code change is limited to `src/summary-video-screen.js` and one test, so earlier checks were not repeated.
 
-## Phone check still to do (one phone, about 2 minutes)
-Version, position of the box, the message with names on, no message and no names with it off, one build.
+## iPhone check of this build, 26 December
+| Check | Result |
+|---|---|
+| New version, position of "להציג שמות" | Pass, reported by the Product Owner |
+| 30 s video without music, file checked by QA: 30.2 s, all 10 days, no names, no black or frozen parts | Pass |
+| The preview message with names on, and the box empty after opening again | Not confirmed on a phone; passed in the browser |
+
+This build was not checked on Android. The full phone check on both phones was on `1.5-093be2e6` (`QA_RESULTS_1_5_PHONE_V1.md`).
+Known gap: a video filmed on an iPhone was never used in a build.
 
 ## Still open, low (not approved for this build)
 Findings 2, 3 and 4.
