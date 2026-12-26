@@ -39,3 +39,12 @@ The report and checklist name the older build `1.5-ae19e0e`; test `1.5-76714d32`
 - Checked: `npm run check` exit 0 with a new test (10, 14 and 20 days with a video every day, both lengths); 12 of 12 qa files identical; functions 401; one live 30 s build on "QA סרטון סיכום": 12 shots, 1 card, 30.2 s.
 - Not checked: a long trip in the browser, the 60 s build on this code, anything on a phone.
 - Findings 2 and 3 are not approved and are unchanged.
+
+## Update: QA finding 5 (names option), approved by the Product Owner
+- **Test this build:** `1.5-49c48a70`, deploy `6b2f695b3e4e7648c7059b56` (commit `49c48a7`).
+- "להציג שמות" moved up to "מה נכנס", under the sentences. It is still off each time the screen opens.
+- With names on, the preview starts with "שמות מוצגים בסרטון". With names off, nothing is added.
+- Changed: `src/summary-video-screen.js`, `tests/release-1-5.mjs`.
+- Checked: `npm run check` exit 0; 16 of 16 qa files identical; functions 401; on qa in the desktop pane, the box position and the preview with names on and off.
+- Not checked: a video build on this code, anything on a phone.
+- Findings 2, 3 and 4 are unchanged.
