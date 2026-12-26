@@ -6,7 +6,7 @@ Replaces the 24 December summary.
 - **Production:** `1.5-49c48a70` (deploy `6b2f695b3e4e7648c7059b56`), approved by the Product Owner on 26 December, ahead of the 4 January gate. The trip (7–26 January) runs on 1.5.
 - **qa:** the same build.
 - **Rollback:** 1.4.2, deploy `6b2e35c1deb0f636c002775c`. No data, rules or function changes to undo.
-- **QA's Production check:** passed in the browser. The phone check is still open; it also covers whether phones stayed signed in (QA's test browser lost its Production sign-in once, cause unknown).
+- **QA:** closed. Production passed in the browser and on the phone (4/4); phones stayed signed in.
 - `version/V7` on GitHub holds the code, the promotion record and QA's results.
 
 ## Since 1.4.1
