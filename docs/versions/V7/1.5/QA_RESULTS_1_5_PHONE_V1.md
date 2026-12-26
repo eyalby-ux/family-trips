@@ -24,3 +24,11 @@ Build times were not reported.
 
 ## Still open, low (not approved for this build)
 Findings 2 and 3 from round 1.
+
+## The video built on Android, checked after WhatsApp
+The Product Owner sent the "דקה" video. QA checked the file and its frames:
+- 59.8 s, H.264 and AAC, music to the end with a fade out. No black or frozen parts. No location in the file.
+- All 10 days in order, 24 shots, 3 sentence cards and the end card. Hebrew, English, Thai and Japanese text is readable and inside the frame.
+- WhatsApp reduced it to 478x850, so this is not a check of the original 1080x1920 file.
+
+**Finding 4, low, cosmetic (not approved for this build):** when a title with "TLV → BKK" wraps after the arrow, the first line ends with an arrow pointing back at TLV, and BKK is alone on the second line. Seen on day 1, in the day title and the caption. On one line it is correct.
