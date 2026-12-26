@@ -14,3 +14,4 @@ for(const later of ['<div class="countdown">','<div class="today-section-label">
 assert.equal(page('<section>today</section><section>quick</section>'),'<section>today</section>[challenge]<section>quick</section>','nothing later: under the first block, as before');
 assert.equal(page('<section><div class="countdown"></div></section>',''),'<section><div class="countdown"></div></section>','no card: unchanged');
 console.log('release 1.5.1 tests passed');
+assert.match(read('../src/foundation.css'),/\.preserve-lines\{white-space:pre-wrap;overflow-wrap:anywhere\}/,'a long link in notes wraps instead of widening the page');
